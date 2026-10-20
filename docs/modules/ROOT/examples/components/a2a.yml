@@ -9,5 +9,5 @@ cqJvmSince: 3.38.0
 cqNativeSince: 3.38.0
 cqCamelPartName: a2a
 cqCamelPartTitle: A2A
-cqCamelPartDescription: A2A endpoint for agent-to-agent communication.
+cqCamelPartDescription: Expose a route as an agent and call remote agents with the Agent2Agent (A2A) protocol.
 cqExtensionPageTitle: A2A

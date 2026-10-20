@@ -9,5 +9,5 @@ cqJvmSince: 1.8.0
 cqNativeSince: n/a
 cqCamelPartName: stitch
 cqCamelPartTitle: Stitch
-cqCamelPartDescription: Stitch is a cloud ETL service that integrates various data sources into a central data warehouse through various integrations.
+cqCamelPartDescription: Send batches of records to the Stitch Import API, which loads them into a table of the destination data warehouse.
 cqExtensionPageTitle: Stitch

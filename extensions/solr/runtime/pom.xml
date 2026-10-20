@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-solr</artifactId>
     <name>Camel Quarkus :: Solr :: Runtime</name>
-    <description>Perform operations against Apache Lucene Solr.</description>
+    <description>Index, search and delete documents in Apache Solr.</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.19.0</camel.quarkus.jvmSince>

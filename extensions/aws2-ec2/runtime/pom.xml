@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-aws2-ec2</artifactId>
     <name>Camel Quarkus :: AWS 2 Elastic Compute Cloud (EC2) :: Runtime</name>
-    <description>Manage AWS EC2 instances.</description>
+    <description>Launch, start, stop, reboot, terminate, describe, monitor and tag instances in AWS Elastic Compute Cloud (EC2).</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

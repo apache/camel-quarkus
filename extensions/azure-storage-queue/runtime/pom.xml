@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-azure-storage-queue</artifactId>
     <name>Camel Quarkus :: Azure Storage Queue Service :: Runtime</name>
-    <description>Stores and retrieves messages to/from Azure Storage Queue.</description>
+    <description>Send messages to and receive messages from the queues of Azure Queue Storage.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

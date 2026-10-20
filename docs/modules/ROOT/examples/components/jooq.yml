@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: jooq
 cqCamelPartTitle: JOOQ
-cqCamelPartDescription: Store and retrieve Java objects from an SQL database using JOOQ.
+cqCamelPartDescription: Store and consume jOOQ records in an SQL database, and run jOOQ or plain SQL queries.
 cqExtensionPageTitle: JOOQ

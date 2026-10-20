@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-rocketmq</artifactId>
     <name>Camel Quarkus :: RocketMQ :: Runtime</name>
-    <description>Send and receive messages from RocketMQ cluster.</description>
+    <description>Send messages to and receive messages from Apache RocketMQ topics.</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.36.0</camel.quarkus.jvmSince>

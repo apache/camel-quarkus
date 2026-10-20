@@ -9,5 +9,5 @@ cqJvmSince: 1.8.0
 cqNativeSince: n/a
 cqCamelPartName: hwcloud-smn
 cqCamelPartTitle: Huawei Simple Message Notification (SMN)
-cqCamelPartDescription: To broadcast messages and connect cloud services through notifications on Huawei Cloud
+cqCamelPartDescription: Publish messages to topics of Huawei Cloud Simple Message Notification (SMN).
 cqExtensionPageTitle: SimpleNotification

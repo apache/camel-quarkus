@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-jolt</artifactId>
     <name>Camel Quarkus :: JOLT :: Runtime</name>
-    <description>JSON to JSON transformation using JOLT.</description>
+    <description>Transform JSON to JSON with a JOLT specification.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

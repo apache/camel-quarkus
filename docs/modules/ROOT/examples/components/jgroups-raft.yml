@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: jgroups-raft
 cqCamelPartTitle: JGroups raft
-cqCamelPartDescription: Exchange messages with JGroups-raft clusters.
+cqCamelPartDescription: Append data to the replicated log of a JGroups-raft cluster, and receive the leader and follower role changes of the local member.
 cqExtensionPageTitle: JGroups raft

@@ -7,7 +7,7 @@
 :cq-native-supported: false
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Exchange messages with JGroups-raft clusters.
+:cq-description: Append data to the replicated log of a JGroups-raft cluster, and receive the leader and follower role changes of the local member.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: n/a
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
 endif::[]
 
-Exchange messages with JGroups-raft clusters.
+Append data to the replicated log of a JGroups-raft cluster, and receive the leader and follower role changes of the local member.
 
 [id="extensions-jgroups-raft-whats-inside"]
 == What's inside

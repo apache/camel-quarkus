@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Send and receive messages from RocketMQ cluster.
+:cq-description: Send messages to and receive messages from Apache RocketMQ topics.
 :cq-deprecated: false
 :cq-jvm-since: 3.36.0
 :cq-native-since: 3.36.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.36.0## [.badge-key]##Native since##[.badge-supported]##3.36.0##
 endif::[]
 
-Send and receive messages from RocketMQ cluster.
+Send messages to and receive messages from Apache RocketMQ topics.
 
 [id="extensions-rocketmq-whats-inside"]
 == What's inside

@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: LangChain4j Agent component
+:cq-description: Send a message to an AI agent of LangChain4j, which can call Camel routes and MCP servers as tools, and return its answer.
 :cq-deprecated: false
 :cq-jvm-since: 3.26.0
 :cq-native-since: 3.27.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.26.0## [.badge-key]##Native since##[.badge-supported]##3.27.0##
 endif::[]
 
-LangChain4j Agent component
+Send a message to an AI agent of LangChain4j, which can call Camel routes and MCP servers as tools, and return its answer.
 
 [id="extensions-langchain4j-agent-whats-inside"]
 == What's inside

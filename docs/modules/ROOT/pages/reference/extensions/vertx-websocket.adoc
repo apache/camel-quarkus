@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Expose WebSocket endpoints and connect to remote WebSocket servers using Vert.x
+:cq-description: Receive and send WebSocket messages with Vert.x, as a WebSocket server or as a client of a remote WebSocket server.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 1.1.0

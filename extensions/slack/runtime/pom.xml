@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-slack</artifactId>
     <name>Camel Quarkus :: Slack :: Runtime</name>
-    <description>Send and receive messages to/from Slack.</description>
+    <description>Send messages to a Slack channel or user, and receive the new messages of a Slack conversation.</description>
 
     <properties>
         <camel.quarkus.jvmSince>0.3.0</camel.quarkus.jvmSince>

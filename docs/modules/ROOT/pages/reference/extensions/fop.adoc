@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Render messages into PDF and other output formats supported by Apache FOP.
+:cq-description: Render XSL-FO documents into PDF, PostScript, PNG and other output formats with Apache FOP.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 1.2.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native since##[.badge-supported]##1.2.0##
 endif::[]
 
-Render messages into PDF and other output formats supported by Apache FOP.
+Render XSL-FO documents into PDF, PostScript, PNG and other output formats with Apache FOP.
 
 [id="extensions-fop-whats-inside"]
 == What's inside

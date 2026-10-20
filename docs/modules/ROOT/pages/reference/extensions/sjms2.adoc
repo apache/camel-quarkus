@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Send and receive messages to/from a JMS Queue or Topic using plain JMS 2.x API.
+:cq-description: Send messages to and receive messages from a JMS queue or topic using the plain JMS 2.x API, without Spring JMS.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-Send and receive messages to/from a JMS Queue or Topic using plain JMS 2.x API.
+Send messages to and receive messages from a JMS queue or topic using the plain JMS 2.x API, without Spring JMS.
 
 [id="extensions-sjms2-whats-inside"]
 == What's inside

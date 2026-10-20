@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-pg-replication-slot</artifactId>
     <name>Camel Quarkus :: PostgresSQL Replication Slot :: Runtime</name>
-    <description>Poll for PostgreSQL Write-Ahead Log (WAL) records using Streaming Replication Slots.</description>
+    <description>Receive the changes of a PostgreSQL database from a logical replication slot.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

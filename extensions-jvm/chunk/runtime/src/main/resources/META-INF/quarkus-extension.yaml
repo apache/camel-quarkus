@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel Chunk"
-description: "Transform messages using Chunk templating engine"
+description: "Transform a message into text with a Chunk template"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

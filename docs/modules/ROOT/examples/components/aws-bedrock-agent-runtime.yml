@@ -9,5 +9,5 @@ cqJvmSince: 3.10.0
 cqNativeSince: 3.10.0
 cqCamelPartName: aws-bedrock-agent-runtime
 cqCamelPartTitle: AWS Bedrock Agent Runtime
-cqCamelPartDescription: Invoke Model of AWS Bedrock Agent Runtime service.
+cqCamelPartDescription: Query Amazon Bedrock knowledge bases, and invoke Amazon Bedrock agents, inline agents and flows.
 cqExtensionPageTitle: AWS Bedrock

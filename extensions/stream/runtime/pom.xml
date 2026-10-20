@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-stream</artifactId>
     <name>Camel Quarkus :: Stream :: Runtime</name>
-    <description>Read from system-in and write to system-out and system-err streams.</description>
+    <description>Read from System.in, a file or an HTTP URL, and write to System.out, System.err, a file or an output stream in a message header.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

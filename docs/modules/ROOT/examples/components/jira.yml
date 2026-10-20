@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: jira
 cqCamelPartTitle: Jira
-cqCamelPartDescription: Interact with JIRA issue tracker.
+cqCamelPartDescription: Create, update and query issues in Atlassian Jira, and poll Jira for new issues, new comments and changed fields.
 cqExtensionPageTitle: Jira

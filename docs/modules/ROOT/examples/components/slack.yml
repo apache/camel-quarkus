@@ -9,5 +9,5 @@ cqJvmSince: 0.3.0
 cqNativeSince: 0.3.0
 cqCamelPartName: slack
 cqCamelPartTitle: Slack
-cqCamelPartDescription: Send and receive messages to/from Slack.
+cqCamelPartDescription: Send messages to a Slack channel or user, and receive the new messages of a Slack conversation.
 cqExtensionPageTitle: Slack

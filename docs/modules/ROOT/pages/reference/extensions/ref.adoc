@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Route messages to an endpoint looked up dynamically by name in the Camel Registry.
+:cq-description: Send messages to, or receive messages from, an endpoint that is looked up by name in the Camel registry.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-Route messages to an endpoint looked up dynamically by name in the Camel Registry.
+Send messages to, or receive messages from, an endpoint that is looked up by name in the Camel registry.
 
 [id="extensions-ref-whats-inside"]
 == What's inside

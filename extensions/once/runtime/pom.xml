@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-once</artifactId>
     <name>Camel Quarkus :: Once :: Runtime</name>
-    <description>Trigger a single message only once at startup (useful for development and testing purposes).</description>
+    <description>Send a single message to the route once, after the route starts, which is useful for development and testing.</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.31.0</camel.quarkus.jvmSince>

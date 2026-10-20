@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.1.0
 cqCamelPartName: weather
 cqCamelPartTitle: Weather
-cqCamelPartDescription: Poll the weather information from Open Weather Map.
+cqCamelPartDescription: Query the current weather and weather forecasts from OpenWeatherMap.
 cqExtensionPageTitle: Weather

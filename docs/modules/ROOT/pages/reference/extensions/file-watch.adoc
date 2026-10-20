@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Get notified about file events in a directory using java.nio.file.WatchService.
+:cq-description: Receive an event when a file or directory is created, modified or deleted in a directory of the file system.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-Get notified about file events in a directory using java.nio.file.WatchService.
+Receive an event when a file or directory is created, modified or deleted in a directory of the file system.
 
 [id="extensions-file-watch-whats-inside"]
 == What's inside

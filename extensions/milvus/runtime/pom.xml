@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-milvus</artifactId>
     <name>Camel Quarkus :: Milvus :: Runtime</name>
-    <description>Perform operations on the Milvus Vector Database.</description>
+    <description>Create collections and indexes, and insert, upsert, delete, search and query entities in the Milvus vector database.</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.10.0</camel.quarkus.jvmSince>

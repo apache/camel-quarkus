@@ -9,5 +9,5 @@ cqJvmSince: 3.36.0
 cqNativeSince: 3.36.0
 cqCamelPartName: rocketmq
 cqCamelPartTitle: RocketMQ
-cqCamelPartDescription: Send and receive messages from RocketMQ cluster.
+cqCamelPartDescription: Send messages to and receive messages from Apache RocketMQ topics.
 cqExtensionPageTitle: RocketMQ

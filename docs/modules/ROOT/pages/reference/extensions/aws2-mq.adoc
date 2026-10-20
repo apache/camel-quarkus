@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Send messages to AWS MQ.
+:cq-description: Create, describe, update, reboot, delete and list brokers in Amazon MQ.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-Send messages to AWS MQ.
+Create, describe, update, reboot, delete and list brokers in Amazon MQ.
 
 [id="extensions-aws2-mq-whats-inside"]
 == What's inside

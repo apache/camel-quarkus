@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: A generic interface for triggering events at times specified through the Unix cron syntax.
+:cq-description: Trigger events at the times of a cron expression, using a cron implementation such as camel-quartz or camel-spring.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-A generic interface for triggering events at times specified through the Unix cron syntax.
+Trigger events at the times of a cron expression, using a cron implementation such as camel-quartz or camel-spring.
 
 [id="extensions-cron-whats-inside"]
 == What's inside

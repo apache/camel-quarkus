@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.4.0
 cqCamelPartName: saga
 cqCamelPartTitle: Saga
-cqCamelPartDescription: Execute custom actions within a route using the Saga EIP.
+cqCamelPartDescription: Complete or compensate the saga that an exchange takes part in through the Saga EIP.
 cqExtensionPageTitle: Saga

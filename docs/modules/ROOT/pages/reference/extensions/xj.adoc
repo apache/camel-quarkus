@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Transform JSON and XML message using a XSLT.
+:cq-description: Transform JSON to XML and XML to JSON with an XSLT stylesheet.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 3.7.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native since##[.badge-supported]##3.7.0##
 endif::[]
 
-Transform JSON and XML message using a XSLT.
+Transform JSON to XML and XML to JSON with an XSLT stylesheet.
 
 [id="extensions-xj-whats-inside"]
 == What's inside

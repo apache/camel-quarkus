@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Integrate with Consul service discovery and configuration store.
+:cq-description: Read, write and watch keys and events in Consul, and query or register its services, nodes, health checks and sessions.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-Integrate with Consul service discovery and configuration store.
+Read, write and watch keys and events in Consul, and query or register its services, nodes, health checks and sessions.
 
 [id="extensions-consul-whats-inside"]
 == What's inside

@@ -9,5 +9,5 @@ cqJvmSince: 1.6.0
 cqNativeSince: 1.6.0
 cqCamelPartName: jsonata
 cqCamelPartTitle: JSONata
-cqCamelPartDescription: Transforms JSON payload using JSONata transformation.
+cqCamelPartDescription: Transform JSON data with a JSONata expression.
 cqExtensionPageTitle: JSONATA

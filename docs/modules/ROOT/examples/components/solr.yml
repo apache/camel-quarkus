@@ -9,5 +9,5 @@ cqJvmSince: 3.19.0
 cqNativeSince: 3.19.0
 cqCamelPartName: solr
 cqCamelPartTitle: Solr
-cqCamelPartDescription: Perform operations against Apache Lucene Solr.
+cqCamelPartDescription: Index, search and delete documents in Apache Solr.
 cqExtensionPageTitle: Solr

@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Interact with MongoDB GridFS.
+:cq-description: Store, read and remove files in a MongoDB GridFS bucket, and receive the files that are uploaded to it.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-Interact with MongoDB GridFS.
+Store, read and remove files in a MongoDB GridFS bucket, and receive the files that are uploaded to it.
 
 [id="extensions-mongodb-gridfs-whats-inside"]
 == What's inside

@@ -9,5 +9,5 @@ cqJvmSince: 3.10.0
 cqNativeSince: 3.33.0
 cqCamelPartName: milvus
 cqCamelPartTitle: Milvus
-cqCamelPartDescription: Perform operations on the Milvus Vector Database.
+cqCamelPartDescription: Create collections and indexes, and insert, upsert, delete, search and query entities in the Milvus vector database.
 cqExtensionPageTitle: Milvus

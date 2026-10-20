@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Consume events from Amazon CloudTrail using AWS SDK version 2.x.
+:cq-description: Receive the management events of an AWS account from Amazon CloudTrail.
 :cq-deprecated: false
 :cq-jvm-since: 3.38.0
 :cq-native-since: 3.38.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.38.0## [.badge-key]##Native since##[.badge-supported]##3.38.0##
 endif::[]
 
-Consume events from Amazon CloudTrail using AWS SDK version 2.x.
+Receive the management events of an AWS account from Amazon CloudTrail.
 
 [id="extensions-aws-cloudtrail-whats-inside"]
 == What's inside

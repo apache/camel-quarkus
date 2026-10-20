@@ -9,5 +9,5 @@ cqJvmSince: 0.0.1
 cqNativeSince: 0.0.1
 cqCamelPartName: rest-api
 cqCamelPartTitle: REST API
-cqCamelPartDescription: Expose OpenAPI Specification of the REST services defined using Camel REST DSL.
+cqCamelPartDescription: Expose the OpenAPI document of the REST services that are defined with the Rest DSL.
 cqExtensionPageTitle: Rest

@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.2.0
 cqCamelPartName: browse
 cqCamelPartTitle: Browse
-cqCamelPartDescription: Inspect the messages received on endpoints supporting BrowsableEndpoint.
+cqCamelPartDescription: Keep the messages sent to the endpoint in memory, so that tests, tools and the developer console can browse them.
 cqExtensionPageTitle: Browse

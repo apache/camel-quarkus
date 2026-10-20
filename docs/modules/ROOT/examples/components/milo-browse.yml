@@ -9,5 +9,5 @@ cqJvmSince: 3.31.0
 cqNativeSince: 3.31.0
 cqCamelPartName: milo-browse
 cqCamelPartTitle: OPC UA Browser
-cqCamelPartDescription: Connect to OPC UA servers using the binary protocol for browsing the node tree.
+cqCamelPartDescription: Browse the nodes of an OPC UA server and the references between them.
 cqExtensionPageTitle: OPC UA Browser

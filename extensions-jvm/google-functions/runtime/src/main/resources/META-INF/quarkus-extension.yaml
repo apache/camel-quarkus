@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel GoogleCloudFunctions"
-description: "Manage and invoke Google Cloud Functions"
+description: "Manage and call functions in Google Cloud Functions"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

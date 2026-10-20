@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: stub
 cqCamelPartTitle: Stub
-cqCamelPartDescription: Stub out any physical endpoints while in development or testing.
+cqCamelPartDescription: 'Replace any endpoint with an in-memory queue while developing or testing, by adding stub: in front of its URI.'
 cqExtensionPageTitle: Stub

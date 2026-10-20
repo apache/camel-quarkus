@@ -9,5 +9,5 @@ cqJvmSince: 3.31.0
 cqNativeSince: 3.31.0
 cqCamelPartName: milo-client
 cqCamelPartTitle: OPC UA Client
-cqCamelPartDescription: Connect to OPC UA servers using the binary protocol for acquiring telemetry data.
+cqCamelPartDescription: Read, write and monitor the values of nodes, and call methods, on an OPC UA server.
 cqExtensionPageTitle: OPC UA Browser

@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Retrieve secrets from CyberArk Conjur Vault.
+:cq-description: Retrieve and store secrets in CyberArk Conjur.
 :cq-deprecated: false
 :cq-jvm-since: 3.31.0
 :cq-native-since: 3.31.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.31.0## [.badge-key]##Native since##[.badge-supported]##3.31.0##
 endif::[]
 
-Retrieve secrets from CyberArk Conjur Vault.
+Retrieve and store secrets in CyberArk Conjur.
 
 [id="extensions-cyberark-vault-whats-inside"]
 == What's inside

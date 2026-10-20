@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: grpc
 cqCamelPartTitle: gRPC
-cqCamelPartDescription: Expose gRPC endpoints and access external gRPC endpoints.
+cqCamelPartDescription: Expose gRPC services and call remote gRPC services, with Protocol Buffers messages over HTTP/2.
 cqExtensionPageTitle: gRPC

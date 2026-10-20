@@ -9,5 +9,5 @@ cqJvmSince: 3.26.0
 cqNativeSince: 3.27.0
 cqCamelPartName: langchain4j-agent
 cqCamelPartTitle: LangChain4j Agent
-cqCamelPartDescription: LangChain4j Agent component
+cqCamelPartDescription: Send a message to an AI agent of LangChain4j, which can call Camel routes and MCP servers as tools, and return its answer.
 cqExtensionPageTitle: LangChain4j Agent

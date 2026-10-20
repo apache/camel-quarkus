@@ -7,7 +7,7 @@
 :cq-native-supported: false
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Stitch is a cloud ETL service that integrates various data sources into a central data warehouse through various integrations.
+:cq-description: Send batches of records to the Stitch Import API, which loads them into a table of the destination data warehouse.
 :cq-deprecated: false
 :cq-jvm-since: 1.8.0
 :cq-native-since: n/a
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.8.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
 endif::[]
 
-Stitch is a cloud ETL service that integrates various data sources into a central data warehouse through various integrations.
+Send batches of records to the Stitch Import API, which loads them into a table of the destination data warehouse.
 
 [id="extensions-stitch-whats-inside"]
 == What's inside

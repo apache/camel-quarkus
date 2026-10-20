@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-azure-cosmosdb</artifactId>
     <name>Camel Quarkus :: Azure CosmosDB :: Runtime</name>
-    <description>To read and write records to the CosmosDB database on Azure cloud platform.</description>
+    <description>Store, read and query items in Azure Cosmos DB, and receive the changes of a container from its change feed.</description>
 
     <properties>
         <camel.quarkus.jvmSince>2.0.0</camel.quarkus.jvmSince>
