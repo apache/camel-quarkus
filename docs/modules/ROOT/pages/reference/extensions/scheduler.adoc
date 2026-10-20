@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Generate messages in specified intervals using java.util.concurrent.ScheduledExecutorService.
+:cq-description: Generate messages on a schedule, by default at a fixed delay using a java.util.concurrent.ScheduledExecutorService.
 :cq-deprecated: false
 :cq-jvm-since: 0.4.0
 :cq-native-since: 0.4.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##0.4.0## [.badge-key]##Native since##[.badge-supported]##0.4.0##
 endif::[]
 
-Generate messages in specified intervals using java.util.concurrent.ScheduledExecutorService.
+Generate messages on a schedule, by default at a fixed delay using a java.util.concurrent.ScheduledExecutorService.
 
 [id="extensions-scheduler-whats-inside"]
 == What's inside

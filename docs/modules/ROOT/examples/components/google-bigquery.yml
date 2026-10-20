@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.6.0
 cqCamelPartName: google-bigquery
 cqCamelPartTitle: Google BigQuery
-cqCamelPartDescription: Google BigQuery data warehouse for analytics.
+cqCamelPartDescription: Insert rows into Google BigQuery tables.
 cqExtensionPageTitle: Google BigQuery

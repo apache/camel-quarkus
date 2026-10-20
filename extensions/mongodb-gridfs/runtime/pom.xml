@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-mongodb-gridfs</artifactId>
     <name>Camel Quarkus :: MongoDB GridFS :: Runtime</name>
-    <description>Interact with MongoDB GridFS.</description>
+    <description>Store, read and remove files in a MongoDB GridFS bucket, and receive the files that are uploaded to it.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

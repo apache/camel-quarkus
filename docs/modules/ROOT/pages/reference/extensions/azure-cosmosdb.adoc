@@ -7,7 +7,7 @@
 :cq-native-supported: false
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: To read and write records to the CosmosDB database on Azure cloud platform.
+:cq-description: Store, read and query items in Azure Cosmos DB, and receive the changes of a container from its change feed.
 :cq-deprecated: false
 :cq-jvm-since: 2.0.0
 :cq-native-since: n/a
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##2.0.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
 endif::[]
 
-To read and write records to the CosmosDB database on Azure cloud platform.
+Store, read and query items in Azure Cosmos DB, and receive the changes of a container from its change feed.
 
 [id="extensions-azure-cosmosdb-whats-inside"]
 == What's inside

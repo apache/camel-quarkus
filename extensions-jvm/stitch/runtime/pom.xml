@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-stitch</artifactId>
     <name>Camel Quarkus :: Stitch :: Runtime</name>
-    <description>Stitch is a cloud ETL service that integrates various data sources into a central data warehouse through various integrations.</description>
+    <description>Send batches of records to the Stitch Import API, which loads them into a table of the destination data warehouse.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.8.0</camel.quarkus.jvmSince>

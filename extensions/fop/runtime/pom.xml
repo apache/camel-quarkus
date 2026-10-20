@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-fop</artifactId>
     <name>Camel Quarkus :: FOP :: Runtime</name>
-    <description>Render messages into PDF and other output formats supported by Apache FOP.</description>
+    <description>Render XSL-FO documents into PDF, PostScript, PNG and other output formats with Apache FOP.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

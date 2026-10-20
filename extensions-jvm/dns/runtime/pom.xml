@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-dns</artifactId>
     <name>Camel Quarkus :: DNS :: Runtime</name>
-    <description>Perform DNS queries using DNSJava.</description>
+    <description>Query DNS records and resolve host names to IP addresses, using the dnsjava library.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

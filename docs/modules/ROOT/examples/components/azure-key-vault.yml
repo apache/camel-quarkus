@@ -9,5 +9,5 @@ cqJvmSince: 2.10.0
 cqNativeSince: 3.13.0
 cqCamelPartName: azure-key-vault
 cqCamelPartTitle: Azure Key Vault
-cqCamelPartDescription: Manage secrets and keys in Azure Key Vault Service
+cqCamelPartDescription: Create, get, update, delete and purge secrets in Azure Key Vault.
 cqExtensionPageTitle: Azure Key Vault

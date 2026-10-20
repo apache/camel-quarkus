@@ -9,5 +9,5 @@ cqJvmSince: 3.15.0
 cqNativeSince: 3.24.0
 cqCamelPartName: langchain4j-web-search
 cqCamelPartTitle: LangChain4j Web Search
-cqCamelPartDescription: LangChain4j Web Search Engine
+cqCamelPartDescription: Search the web with a LangChain4j web search engine, such as Tavily or Google Custom Search.
 cqExtensionPageTitle: LangChain4j Web Search

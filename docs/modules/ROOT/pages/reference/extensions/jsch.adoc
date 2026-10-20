@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Copy files to/from remote hosts using the secure copy protocol (SCP).
+:cq-description: Copy files to remote hosts using the secure copy protocol (SCP).
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 1.5.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native since##[.badge-supported]##1.5.0##
 endif::[]
 
-Copy files to/from remote hosts using the secure copy protocol (SCP).
+Copy files to remote hosts using the secure copy protocol (SCP).
 
 [id="extensions-jsch-whats-inside"]
 == What's inside

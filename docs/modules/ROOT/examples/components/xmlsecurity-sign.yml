@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.7.0
 cqCamelPartName: xmlsecurity-sign
 cqCamelPartTitle: XML Security Sign
-cqCamelPartDescription: Sign XML payloads using the XML signature specification.
+cqCamelPartDescription: Sign an XML document or plain text with an enveloped, enveloping or detached XML signature.
 cqExtensionPageTitle: XML Security Sign

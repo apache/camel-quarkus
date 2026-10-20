@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: consul
 cqCamelPartTitle: Consul
-cqCamelPartDescription: Integrate with Consul service discovery and configuration store.
+cqCamelPartDescription: Read, write and watch keys and events in Consul, and query or register its services, nodes, health checks and sessions.
 cqExtensionPageTitle: Consul

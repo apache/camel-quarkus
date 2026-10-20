@@ -7,7 +7,7 @@
 :cq-native-supported: false
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Send print jobs to printers.
+:cq-description: Send documents as print jobs to local or network printers by using the Java Print Service API.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: n/a
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
 endif::[]
 
-Send print jobs to printers.
+Send documents as print jobs to local or network printers by using the Java Print Service API.
 
 [id="extensions-printer-whats-inside"]
 == What's inside

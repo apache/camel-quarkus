@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: mongodb-gridfs
 cqCamelPartTitle: MongoDB GridFS
-cqCamelPartDescription: Interact with MongoDB GridFS.
+cqCamelPartDescription: Store, read and remove files in a MongoDB GridFS bucket, and receive the files that are uploaded to it.
 cqExtensionPageTitle: MongoDB GridFS

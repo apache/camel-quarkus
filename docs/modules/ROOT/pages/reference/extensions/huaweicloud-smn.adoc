@@ -7,7 +7,7 @@
 :cq-native-supported: false
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: To broadcast messages and connect cloud services through notifications on Huawei Cloud
+:cq-description: Publish messages to topics of Huawei Cloud Simple Message Notification (SMN).
 :cq-deprecated: false
 :cq-jvm-since: 1.8.0
 :cq-native-since: n/a
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.8.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
 endif::[]
 
-To broadcast messages and connect cloud services through notifications on Huawei Cloud
+Publish messages to topics of Huawei Cloud Simple Message Notification (SMN).
 
 [id="extensions-huaweicloud-smn-whats-inside"]
 == What's inside

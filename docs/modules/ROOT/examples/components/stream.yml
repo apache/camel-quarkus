@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: stream
 cqCamelPartTitle: Stream
-cqCamelPartDescription: Read from system-in and write to system-out and system-err streams.
+cqCamelPartDescription: Read from System.in, a file or an HTTP URL, and write to System.out, System.err, a file or an output stream in a message header.
 cqExtensionPageTitle: Stream

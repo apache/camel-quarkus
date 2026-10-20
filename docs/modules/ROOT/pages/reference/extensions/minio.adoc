@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable Deprecated
-:cq-description: Store and retrieve objects from Minio Storage Service using Minio SDK.
+:cq-description: Store and retrieve objects in MinIO or another Amazon S3 compatible object storage.
 :cq-deprecated: true
 :cq-jvm-since: 1.5.0
 :cq-native-since: 1.6.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.5.0## [.badge-key]##Native since##[.badge-supported]##1.6.0## [.badge-key]##⚠️##[.badge-unsupported]##Deprecated##
 endif::[]
 
-Store and retrieve objects from Minio Storage Service using Minio SDK.
+Store and retrieve objects in MinIO or another Amazon S3 compatible object storage.
 
 [id="extensions-minio-whats-inside"]
 == What's inside

@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-mustache</artifactId>
     <name>Camel Quarkus :: Mustache :: Runtime</name>
-    <description>Transform messages using a Mustache template.</description>
+    <description>Render a Mustache template with the data of the message and use the text it writes as the new message body.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

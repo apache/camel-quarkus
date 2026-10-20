@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-cometd</artifactId>
     <name>Camel Quarkus :: CometD :: Runtime</name>
-    <description>Offers publish/subscribe, peer-to-peer (via a server), and RPC style messaging using the CometD/Bayeux protocol.</description>
+    <description>Publish messages to web clients and receive their messages with the CometD/Bayeux protocol, through an embedded Jetty server.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

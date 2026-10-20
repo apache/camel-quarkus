@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: JSON to JSON transformation using JOLT.
+:cq-description: Transform JSON to JSON with a JOLT specification.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-JSON to JSON transformation using JOLT.
+Transform JSON to JSON with a JOLT specification.
 
 [id="extensions-jolt-whats-inside"]
 == What's inside

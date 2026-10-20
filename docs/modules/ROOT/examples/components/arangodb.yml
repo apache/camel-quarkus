@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.1.0
 cqCamelPartName: arangodb
 cqCamelPartTitle: ArangoDb
-cqCamelPartDescription: Perform operations on ArangoDb when used as a Document Database, or as a Graph Database
+cqCamelPartDescription: Store, find, update and delete documents, vertices and edges in an ArangoDB database, and run AQL queries.
 cqExtensionPageTitle: ArangoDb

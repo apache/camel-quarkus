@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: file-watch
 cqCamelPartTitle: File Watch
-cqCamelPartDescription: Get notified about file events in a directory using java.nio.file.WatchService.
+cqCamelPartDescription: Receive an event when a file or directory is created, modified or deleted in a directory of the file system.
 cqExtensionPageTitle: File Watch

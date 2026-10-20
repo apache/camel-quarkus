@@ -9,5 +9,5 @@ cqJvmSince: 3.10.0
 cqNativeSince: 3.10.0
 cqCamelPartName: aws-bedrock-agent
 cqCamelPartTitle: AWS Bedrock Agent
-cqCamelPartDescription: Operate on AWS Bedrock through its Agent.
+cqCamelPartDescription: Start and list the ingestion jobs that sync a data source into an Amazon Bedrock knowledge base, and poll the status of one.
 cqExtensionPageTitle: AWS Bedrock

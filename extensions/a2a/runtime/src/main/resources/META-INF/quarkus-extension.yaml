@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel A2A"
-description: "A2A endpoint for agent-to-agent communication"
+description: "Expose a route as an agent and call remote agents with the Agent2Agent (A2A) protocol"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

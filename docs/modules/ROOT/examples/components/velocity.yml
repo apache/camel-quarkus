@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.2.0
 cqCamelPartName: velocity
 cqCamelPartTitle: Velocity
-cqCamelPartDescription: Transform messages using a Velocity template.
+cqCamelPartDescription: Render a Velocity template with the data of the message and use the text it writes as the new message body.
 cqExtensionPageTitle: Velocity

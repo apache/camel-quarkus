@@ -9,5 +9,5 @@ cqJvmSince: 3.39.0
 cqNativeSince: 3.39.0
 cqCamelPartName: ai-tool
 cqCamelPartTitle: AI Tool
-cqCamelPartDescription: Framework-agnostic consumer endpoint that registers a Camel route as an LLM tool in the shared AiToolRegistry.
+cqCamelPartDescription: Expose a Camel route as a tool that a model calls through a Camel AI producer, or that MCP clients call through the Camel MCP server.
 cqExtensionPageTitle: AI Tool

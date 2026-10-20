@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: ref
 cqCamelPartTitle: Ref
-cqCamelPartDescription: Route messages to an endpoint looked up dynamically by name in the Camel Registry.
+cqCamelPartDescription: Send messages to, or receive messages from, an endpoint that is looked up by name in the Camel registry.
 cqExtensionPageTitle: Ref

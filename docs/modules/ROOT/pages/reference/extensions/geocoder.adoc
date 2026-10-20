@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Find geocodes (latitude and longitude) for a given address or the other way round.
+:cq-description: Look up the latitude and longitude of an address, or the address of a latitude and longitude, with Google or a Nominatim server.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 1.2.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native since##[.badge-supported]##1.2.0##
 endif::[]
 
-Find geocodes (latitude and longitude) for a given address or the other way round.
+Look up the latitude and longitude of an address, or the address of a latitude and longitude, with Google or a Nominatim server.
 
 [id="extensions-geocoder-whats-inside"]
 == What's inside

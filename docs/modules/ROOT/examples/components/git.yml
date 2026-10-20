@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.1.0
 cqCamelPartName: git
 cqCamelPartTitle: Git
-cqCamelPartDescription: Perform operations on git repositories.
+cqCamelPartDescription: Run git operations, such as clone, commit, push and pull, on a local repository with JGit, and receive its commits, branches and tags.
 cqExtensionPageTitle: Git

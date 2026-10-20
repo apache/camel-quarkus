@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: aws2-sns
 cqCamelPartTitle: AWS Simple Notification System (SNS)
-cqCamelPartDescription: Send messages to AWS Simple Notification Topic.
+cqCamelPartDescription: Publish messages to a topic of Amazon Simple Notification Service (SNS).
 cqExtensionPageTitle: AWS 2 Simple Notification System (SNS)

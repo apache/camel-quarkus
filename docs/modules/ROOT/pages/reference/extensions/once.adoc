@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Trigger a single message only once at startup (useful for development and testing purposes).
+:cq-description: Send a single message to the route once, after the route starts, which is useful for development and testing.
 :cq-deprecated: false
 :cq-jvm-since: 3.31.0
 :cq-native-since: 3.31.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.31.0## [.badge-key]##Native since##[.badge-supported]##3.31.0##
 endif::[]
 
-Trigger a single message only once at startup (useful for development and testing purposes).
+Send a single message to the route once, after the route starts, which is useful for development and testing.
 
 [id="extensions-once-whats-inside"]
 == What's inside

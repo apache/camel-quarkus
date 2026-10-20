@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-azure-files</artifactId>
     <name>Camel Quarkus :: Azure Files :: Runtime</name>
-    <description>Send and receive files to Azure storage file share</description>
+    <description>Read files from and write files to a file share in Azure Files.</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.22.0</camel.quarkus.jvmSince>

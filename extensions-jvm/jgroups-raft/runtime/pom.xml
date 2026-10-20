@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-jgroups-raft</artifactId>
     <name>Camel Quarkus :: JGroups raft :: Runtime</name>
-    <description>Exchange messages with JGroups-raft clusters.</description>
+    <description>Append data to the replicated log of a JGroups-raft cluster, and receive the leader and follower role changes of the local member.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

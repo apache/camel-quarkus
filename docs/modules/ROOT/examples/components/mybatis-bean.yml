@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 2.8.0
 cqCamelPartName: mybatis-bean
 cqCamelPartTitle: MyBatis Bean
-cqCamelPartDescription: Perform queries, inserts, updates or deletes in a relational database using MyBatis.
+cqCamelPartDescription: Call a method of a MyBatis mapper interface to query, insert, update or delete rows in a relational database.
 cqExtensionPageTitle: MyBatis

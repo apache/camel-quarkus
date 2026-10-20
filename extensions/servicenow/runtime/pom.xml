@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-servicenow</artifactId>
     <name>Camel Quarkus :: ServiceNow :: Runtime</name>
-    <description>Interact with ServiceNow via its REST API.</description>
+    <description>Query and change records, attachments, import sets and service catalog items of a ServiceNow instance through its REST API.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

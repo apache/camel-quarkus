@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel Stream"
-description: "Read from system-in and write to system-out and system-err streams"
+description: "Read from System.in, a file or an HTTP URL, and write to System.out, System.err, a file or an output stream in a message header"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

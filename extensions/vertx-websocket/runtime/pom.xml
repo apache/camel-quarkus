@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-vertx-websocket</artifactId>
     <name>Camel Quarkus :: Vert.x WebSocket :: Runtime</name>
-    <description>Expose WebSocket endpoints and connect to remote WebSocket servers using Vert.x</description>
+    <description>Receive and send WebSocket messages with Vert.x, as a WebSocket server or as a client of a remote WebSocket server.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: cron
 cqCamelPartTitle: Cron
-cqCamelPartDescription: A generic interface for triggering events at times specified through the Unix cron syntax.
+cqCamelPartDescription: Trigger events at the times of a cron expression, using a cron implementation such as camel-quartz or camel-spring.
 cqExtensionPageTitle: Cron

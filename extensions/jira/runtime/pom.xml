@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-jira</artifactId>
     <name>Camel Quarkus :: Jira :: Runtime</name>
-    <description>Interact with JIRA issue tracker.</description>
+    <description>Create, update and query issues in Atlassian Jira, and poll Jira for new issues, new comments and changed fields.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

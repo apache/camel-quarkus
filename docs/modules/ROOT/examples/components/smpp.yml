@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: smpp
 cqCamelPartTitle: SMPP
-cqCamelPartDescription: Send and receive SMS messages using a SMSC (Short Message Service Center).
+cqCamelPartDescription: Send and receive SMS messages through an SMSC (Short Message Service Center) with the SMPP protocol.
 cqExtensionPageTitle: SMPP
