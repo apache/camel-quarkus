@@ -9,5 +9,5 @@ cqJvmSince: 3.6.0
 cqNativeSince: n/a
 cqCamelPartName: spring-redis
 cqCamelPartTitle: Spring Redis
-cqCamelPartDescription: Send and receive messages from Redis.
+cqCamelPartDescription: Send commands to Redis and receive the messages of Redis Pub/Sub channels, using Spring Data Redis.
 cqExtensionPageTitle: Spring Redis

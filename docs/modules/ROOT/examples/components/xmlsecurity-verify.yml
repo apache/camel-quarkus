@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.7.0
 cqCamelPartName: xmlsecurity-verify
 cqCamelPartTitle: XML Security Verify
-cqCamelPartDescription: Verify XML payloads using the XML signature specification.
+cqCamelPartDescription: Verify the XML signatures of an XML document and return the signed content.
 cqExtensionPageTitle: XML Security Sign

@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: asterisk
 cqCamelPartTitle: Asterisk
-cqCamelPartDescription: Interact with Asterisk PBX Server (VoIP).
+cqCamelPartDescription: Receive events from an Asterisk PBX server and send actions to it over the Asterisk Manager Interface (AMI).
 cqExtensionPageTitle: Asterisk

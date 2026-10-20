@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel Once"
-description: "Trigger a single message only once at startup (useful for development and testing purposes)"
+description: "Send a single message to the route once, after the route starts, which is useful for development and testing"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

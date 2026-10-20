@@ -9,5 +9,5 @@ cqJvmSince: 3.31.0
 cqNativeSince: 3.31.0
 cqCamelPartName: milo-server
 cqCamelPartTitle: OPC UA Server
-cqCamelPartDescription: Make telemetry data available as an OPC UA server.
+cqCamelPartDescription: Expose values as variable nodes of an embedded OPC UA server, which OPC UA clients can read and write.
 cqExtensionPageTitle: OPC UA Browser

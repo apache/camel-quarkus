@@ -9,5 +9,5 @@ cqJvmSince: 3.31.0
 cqNativeSince: 3.31.0
 cqCamelPartName: cyberark-vault
 cqCamelPartTitle: CyberArk Vault
-cqCamelPartDescription: Retrieve secrets from CyberArk Conjur Vault.
+cqCamelPartDescription: Retrieve and store secrets in CyberArk Conjur.
 cqExtensionPageTitle: CyberArk Vault

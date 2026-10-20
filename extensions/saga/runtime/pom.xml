@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-saga</artifactId>
     <name>Camel Quarkus :: Saga :: Runtime</name>
-    <description>Execute custom actions within a route using the Saga EIP.</description>
+    <description>Complete or compensate the saga that an exchange takes part in through the Saga EIP.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

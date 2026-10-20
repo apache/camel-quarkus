@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Poll for PostgreSQL Write-Ahead Log (WAL) records using Streaming Replication Slots.
+:cq-description: Receive the changes of a PostgreSQL database from a logical replication slot.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 1.2.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native since##[.badge-supported]##1.2.0##
 endif::[]
 
-Poll for PostgreSQL Write-Ahead Log (WAL) records using Streaming Replication Slots.
+Receive the changes of a PostgreSQL database from a logical replication slot.
 
 [id="extensions-pg-replication-slot-whats-inside"]
 == What's inside

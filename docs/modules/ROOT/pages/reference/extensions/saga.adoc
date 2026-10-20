@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Execute custom actions within a route using the Saga EIP.
+:cq-description: Complete or compensate the saga that an exchange takes part in through the Saga EIP.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 1.4.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native since##[.badge-supported]##1.4.0##
 endif::[]
 
-Execute custom actions within a route using the Saga EIP.
+Complete or compensate the saga that an exchange takes part in through the Saga EIP.
 
 [id="extensions-saga-whats-inside"]
 == What's inside

@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: xmpp
 cqCamelPartTitle: XMPP
-cqCamelPartDescription: Send and receive messages to/from an XMPP chat server.
+cqCamelPartDescription: Send and receive XMPP (Jabber) messages, in private chats and in multi-user chat rooms.
 cqExtensionPageTitle: XMPP

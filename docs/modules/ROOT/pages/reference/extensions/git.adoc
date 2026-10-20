@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Perform operations on git repositories.
+:cq-description: Run git operations, such as clone, commit, push and pull, on a local repository with JGit, and receive its commits, branches and tags.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 1.1.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native since##[.badge-supported]##1.1.0##
 endif::[]
 
-Perform operations on git repositories.
+Run git operations, such as clone, commit, push and pull, on a local repository with JGit, and receive its commits, branches and tags.
 
 [id="extensions-git-whats-inside"]
 == What's inside

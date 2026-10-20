@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel JOOQ"
-description: "Store and retrieve Java objects from an SQL database using JOOQ"
+description: "Store and consume jOOQ records in an SQL database, and run jOOQ or plain SQL queries"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: mustache
 cqCamelPartTitle: Mustache
-cqCamelPartDescription: Transform messages using a Mustache template.
+cqCamelPartDescription: Render a Mustache template with the data of the message and use the text it writes as the new message body.
 cqExtensionPageTitle: Mustache

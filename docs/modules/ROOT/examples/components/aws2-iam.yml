@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: aws2-iam
 cqCamelPartTitle: AWS Identity and Access Management (IAM)
-cqCamelPartDescription: Manage AWS IAM instances.
+cqCamelPartDescription: Manage users, groups, roles, managed policies, access keys and instance profiles in AWS Identity and Access Management (IAM).
 cqExtensionPageTitle: AWS 2 Identity and Access Management (IAM)

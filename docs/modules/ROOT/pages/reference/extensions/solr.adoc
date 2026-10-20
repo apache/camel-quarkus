@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Perform operations against Apache Lucene Solr.
+:cq-description: Index, search and delete documents in Apache Solr.
 :cq-deprecated: false
 :cq-jvm-since: 3.19.0
 :cq-native-since: 3.19.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.19.0## [.badge-key]##Native since##[.badge-supported]##3.19.0##
 endif::[]
 
-Perform operations against Apache Lucene Solr.
+Index, search and delete documents in Apache Solr.
 
 [id="extensions-solr-whats-inside"]
 == What's inside

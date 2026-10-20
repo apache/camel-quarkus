@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-git</artifactId>
     <name>Camel Quarkus :: Git :: Runtime</name>
-    <description>Perform operations on git repositories.</description>
+    <description>Run git operations, such as clone, commit, push and pull, on a local repository with JGit, and receive its commits, branches and tags.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

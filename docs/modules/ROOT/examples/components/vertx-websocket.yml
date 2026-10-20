@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.1.0
 cqCamelPartName: vertx-websocket
 cqCamelPartTitle: Vert.x WebSocket
-cqCamelPartDescription: Expose WebSocket endpoints and connect to remote WebSocket servers using Vert.x
+cqCamelPartDescription: Receive and send WebSocket messages with Vert.x, as a WebSocket server or as a client of a remote WebSocket server.
 cqExtensionPageTitle: Vert.x WebSocket

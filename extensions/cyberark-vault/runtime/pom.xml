@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-cyberark-vault</artifactId>
     <name>Camel Quarkus :: CyberArk Vault :: Runtime</name>
-    <description>Retrieve secrets from CyberArk Conjur Vault.</description>
+    <description>Retrieve and store secrets in CyberArk Conjur.</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.31.0</camel.quarkus.jvmSince>

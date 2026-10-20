@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-huaweicloud-smn</artifactId>
     <name>Camel Quarkus :: SimpleNotification :: Runtime</name>
-    <description>To broadcast messages and connect cloud services through notifications on Huawei Cloud</description>
+    <description>Publish messages to topics of Huawei Cloud Simple Message Notification (SMN).</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.8.0</camel.quarkus.jvmSince>

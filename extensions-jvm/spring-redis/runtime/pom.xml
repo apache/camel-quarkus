@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-spring-redis</artifactId>
     <name>Camel Quarkus :: Spring Redis :: Runtime</name>
-    <description>Send and receive messages from Redis.</description>
+    <description>Send commands to Redis and receive the messages of Redis Pub/Sub channels, using Spring Data Redis.</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.6.0</camel.quarkus.jvmSince>

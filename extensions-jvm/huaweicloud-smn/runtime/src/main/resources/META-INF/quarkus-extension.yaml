@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel SimpleNotification"
-description: "To broadcast messages and connect cloud services through notifications on Huawei Cloud"
+description: "Publish messages to topics of Huawei Cloud Simple Message Notification (SMN)"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

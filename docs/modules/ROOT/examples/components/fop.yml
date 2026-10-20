@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.2.0
 cqCamelPartName: fop
 cqCamelPartTitle: FOP
-cqCamelPartDescription: Render messages into PDF and other output formats supported by Apache FOP.
+cqCamelPartDescription: Render XSL-FO documents into PDF, PostScript, PNG and other output formats with Apache FOP.
 cqExtensionPageTitle: FOP

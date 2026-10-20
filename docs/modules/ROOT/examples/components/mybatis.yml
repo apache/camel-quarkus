@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 2.8.0
 cqCamelPartName: mybatis
 cqCamelPartTitle: MyBatis
-cqCamelPartDescription: Performs a query, poll, insert, update or delete in a relational database using MyBatis.
+cqCamelPartDescription: Query, insert, update or delete rows in a relational database, or poll it for rows, with MyBatis mapped statements.
 cqExtensionPageTitle: MyBatis

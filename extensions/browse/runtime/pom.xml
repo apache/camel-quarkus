@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-browse</artifactId>
     <name>Camel Quarkus :: Browse :: Runtime</name>
-    <description>Inspect the messages received on endpoints supporting BrowsableEndpoint.</description>
+    <description>Keep the messages sent to the endpoint in memory, so that tests, tools and the developer console can browse them.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

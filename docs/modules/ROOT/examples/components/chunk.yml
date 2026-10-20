@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: chunk
 cqCamelPartTitle: Chunk
-cqCamelPartDescription: Transform messages using Chunk templating engine.
+cqCamelPartDescription: Transform a message into text with a Chunk template.
 cqExtensionPageTitle: Chunk

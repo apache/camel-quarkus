@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Inspect the messages received on endpoints supporting BrowsableEndpoint.
+:cq-description: Keep the messages sent to the endpoint in memory, so that tests, tools and the developer console can browse them.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 1.2.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native since##[.badge-supported]##1.2.0##
 endif::[]
 
-Inspect the messages received on endpoints supporting BrowsableEndpoint.
+Keep the messages sent to the endpoint in memory, so that tests, tools and the developer console can browse them.
 
 [id="extensions-browse-whats-inside"]
 == What's inside

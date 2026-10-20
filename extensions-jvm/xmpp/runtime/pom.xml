@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-xmpp</artifactId>
     <name>Camel Quarkus :: XMPP :: Runtime</name>
-    <description>Send and receive messages to/from an XMPP chat server.</description>
+    <description>Send and receive XMPP (Jabber) messages, in private chats and in multi-user chat rooms.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

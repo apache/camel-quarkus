@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Send and receive messages to/from Slack.
+:cq-description: Send messages to a Slack channel or user, and receive the new messages of a Slack conversation.
 :cq-deprecated: false
 :cq-jvm-since: 0.3.0
 :cq-native-since: 0.3.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##0.3.0## [.badge-key]##Native since##[.badge-supported]##0.3.0##
 endif::[]
 
-Send and receive messages to/from Slack.
+Send messages to a Slack channel or user, and receive the new messages of a Slack conversation.
 
 [id="extensions-slack-whats-inside"]
 == What's inside

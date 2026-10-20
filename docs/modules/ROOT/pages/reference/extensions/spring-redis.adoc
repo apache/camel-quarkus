@@ -7,7 +7,7 @@
 :cq-native-supported: false
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Send and receive messages from Redis.
+:cq-description: Send commands to Redis and receive the messages of Redis Pub/Sub channels, using Spring Data Redis.
 :cq-deprecated: false
 :cq-jvm-since: 3.6.0
 :cq-native-since: n/a
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.6.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
 endif::[]
 
-Send and receive messages from Redis.
+Send commands to Redis and receive the messages of Redis Pub/Sub channels, using Spring Data Redis.
 
 [id="extensions-spring-redis-whats-inside"]
 == What's inside

@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-jsch</artifactId>
     <name>Camel Quarkus :: SCP :: Runtime</name>
-    <description>Copy files to/from remote hosts using the secure copy protocol (SCP).</description>
+    <description>Copy files to remote hosts using the secure copy protocol (SCP).</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

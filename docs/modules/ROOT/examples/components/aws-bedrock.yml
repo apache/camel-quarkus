@@ -9,5 +9,5 @@ cqJvmSince: 3.10.0
 cqNativeSince: 3.10.0
 cqCamelPartName: aws-bedrock
 cqCamelPartTitle: AWS Bedrock
-cqCamelPartDescription: Invoke Model of AWS Bedrock service.
+cqCamelPartDescription: Invoke Amazon Bedrock foundation models with the InvokeModel and Converse APIs, and check content with Bedrock guardrails.
 cqExtensionPageTitle: AWS Bedrock

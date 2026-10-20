@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel SMPP"
-description: "Send and receive SMS messages using a SMSC (Short Message Service Center)"
+description: "Send and receive SMS messages through an SMSC (Short Message Service Center) with the SMPP protocol"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

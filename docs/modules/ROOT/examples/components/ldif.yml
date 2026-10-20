@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: ldif
 cqCamelPartTitle: LDIF
-cqCamelPartDescription: Perform updates on an LDAP server from an LDIF body content.
+cqCamelPartDescription: Apply the changes of an LDIF message body to an LDAP server.
 cqExtensionPageTitle: LDIF

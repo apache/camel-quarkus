@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.2.0
 cqCamelPartName: geocoder
 cqCamelPartTitle: Geocoder
-cqCamelPartDescription: Find geocodes (latitude and longitude) for a given address or the other way round.
+cqCamelPartDescription: Look up the latitude and longitude of an address, or the address of a latitude and longitude, with Google or a Nominatim server.
 cqExtensionPageTitle: Geocoder

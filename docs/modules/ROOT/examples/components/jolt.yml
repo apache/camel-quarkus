@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: jolt
 cqCamelPartTitle: JOLT
-cqCamelPartDescription: JSON to JSON transformation using JOLT.
+cqCamelPartDescription: Transform JSON to JSON with a JOLT specification.
 cqExtensionPageTitle: JOLT

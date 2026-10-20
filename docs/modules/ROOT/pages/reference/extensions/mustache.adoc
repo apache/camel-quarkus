@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Transform messages using a Mustache template.
+:cq-description: Render a Mustache template with the data of the message and use the text it writes as the new message body.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-Transform messages using a Mustache template.
+Render a Mustache template with the data of the message and use the text it writes as the new message body.
 
 [id="extensions-mustache-whats-inside"]
 == What's inside

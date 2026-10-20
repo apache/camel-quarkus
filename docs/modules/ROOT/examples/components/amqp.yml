@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: amqp
 cqCamelPartTitle: AMQP
-cqCamelPartDescription: Messaging with AMQP protocol using Apache Qpid Client.
+cqCamelPartDescription: Send and receive messages over AMQP 1.0 with the Apache Qpid JMS client.
 cqExtensionPageTitle: AMQP

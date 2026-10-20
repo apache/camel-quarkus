@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Manage secrets and keys in Azure Key Vault Service
+:cq-description: Create, get, update, delete and purge secrets in Azure Key Vault.
 :cq-deprecated: false
 :cq-jvm-since: 2.10.0
 :cq-native-since: 3.13.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##2.10.0## [.badge-key]##Native since##[.badge-supported]##3.13.0##
 endif::[]
 
-Manage secrets and keys in Azure Key Vault Service
+Create, get, update, delete and purge secrets in Azure Key Vault.
 
 [id="extensions-azure-key-vault-whats-inside"]
 == What's inside

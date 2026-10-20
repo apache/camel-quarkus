@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-json-validator</artifactId>
     <name>Camel Quarkus :: JSON Schema Validator :: Runtime</name>
-    <description>Validate JSON payloads using NetworkNT JSON Schema.</description>
+    <description>Validate the JSON in the message body or in a header against a JSON Schema, with the NetworkNT JSON Schema Validator.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

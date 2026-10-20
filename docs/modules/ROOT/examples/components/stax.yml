@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.7.0
 cqCamelPartName: stax
 cqCamelPartTitle: StAX
-cqCamelPartDescription: Process XML payloads by a SAX ContentHandler.
+cqCamelPartDescription: Parse XML payloads with a StAX reader and send the parse events to a SAX ContentHandler.
 cqExtensionPageTitle: StAX

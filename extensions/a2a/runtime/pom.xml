@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-a2a</artifactId>
     <name>Camel Quarkus :: A2A :: Runtime</name>
-    <description>A2A endpoint for agent-to-agent communication.</description>
+    <description>Expose a route as an agent and call remote agents with the Agent2Agent (A2A) protocol.</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.38.0</camel.quarkus.jvmSince>

@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: dns
 cqCamelPartTitle: DNS
-cqCamelPartDescription: Perform DNS queries using DNSJava.
+cqCamelPartDescription: Query DNS records and resolve host names to IP addresses, using the dnsjava library.
 cqExtensionPageTitle: DNS

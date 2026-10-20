@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-minio</artifactId>
     <name>Camel Quarkus :: Minio :: Runtime</name>
-    <description>Store and retrieve objects from Minio Storage Service using Minio SDK.</description>
+    <description>Store and retrieve objects in MinIO or another Amazon S3 compatible object storage.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.5.0</camel.quarkus.jvmSince>

@@ -9,5 +9,5 @@ cqJvmSince: 3.31.0
 cqNativeSince: 3.31.0
 cqCamelPartName: once
 cqCamelPartTitle: Once
-cqCamelPartDescription: Trigger a single message only once at startup (useful for development and testing purposes).
+cqCamelPartDescription: Send a single message to the route once, after the route starts, which is useful for development and testing.
 cqExtensionPageTitle: Once

@@ -9,5 +9,5 @@ cqJvmSince: 2.0.0
 cqNativeSince: n/a
 cqCamelPartName: azure-cosmosdb
 cqCamelPartTitle: Azure CosmosDB
-cqCamelPartDescription: To read and write records to the CosmosDB database on Azure cloud platform.
+cqCamelPartDescription: Store, read and query items in Azure Cosmos DB, and receive the changes of a container from its change feed.
 cqExtensionPageTitle: Azure CosmosDB

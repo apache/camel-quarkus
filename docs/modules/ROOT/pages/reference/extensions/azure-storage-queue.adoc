@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Stores and retrieves messages to/from Azure Storage Queue.
+:cq-description: Send messages to and receive messages from the queues of Azure Queue Storage.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 1.7.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native since##[.badge-supported]##1.7.0##
 endif::[]
 
-Stores and retrieves messages to/from Azure Storage Queue.
+Send messages to and receive messages from the queues of Azure Queue Storage.
 
 [id="extensions-azure-storage-queue-whats-inside"]
 == What's inside

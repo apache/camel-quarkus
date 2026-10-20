@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.7.0
 cqCamelPartName: azure-storage-queue
 cqCamelPartTitle: Azure Storage Queue Service
-cqCamelPartDescription: Stores and retrieves messages to/from Azure Storage Queue.
+cqCamelPartDescription: Send messages to and receive messages from the queues of Azure Queue Storage.
 cqExtensionPageTitle: Azure Storage Queue Service

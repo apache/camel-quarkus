@@ -4,10 +4,10 @@ cqArtifactId: camel-quarkus-ibm-watson-language
 cqArtifactIdBase: ibm-watson-language
 cqNativeSupported: true
 cqStatus: Stable
-cqDeprecated: false
+cqDeprecated: true
 cqJvmSince: 3.30.0
 cqNativeSince: 3.35.0
 cqCamelPartName: ibm-watson-language
 cqCamelPartTitle: IBM Watson Language
-cqCamelPartDescription: Perform natural language processing using IBM Watson Natural Language Understanding
+cqCamelPartDescription: Analyze text and web pages with IBM Watson Natural Language Understanding.
 cqExtensionPageTitle: IBM Watson Language

@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-consul</artifactId>
     <name>Camel Quarkus :: Consul :: Runtime</name>
-    <description>Integrate with Consul service discovery and configuration store.</description>
+    <description>Read, write and watch keys and events in Consul, and query or register its services, nodes, health checks and sessions.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

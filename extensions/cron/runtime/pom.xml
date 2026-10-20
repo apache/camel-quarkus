@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-cron</artifactId>
     <name>Camel Quarkus :: Cron :: Runtime</name>
-    <description>A generic interface for triggering events at times specified through the Unix cron syntax.</description>
+    <description>Trigger events at the times of a cron expression, using a cron implementation such as camel-quartz or camel-spring.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

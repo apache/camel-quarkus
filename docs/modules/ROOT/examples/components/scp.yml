@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.5.0
 cqCamelPartName: scp
 cqCamelPartTitle: SCP
-cqCamelPartDescription: Copy files to/from remote hosts using the secure copy protocol (SCP).
+cqCamelPartDescription: Copy files to remote hosts using the secure copy protocol (SCP).
 cqExtensionPageTitle: SCP

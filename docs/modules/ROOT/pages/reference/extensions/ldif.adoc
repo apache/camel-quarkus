@@ -7,7 +7,7 @@
 :cq-native-supported: false
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Perform updates on an LDAP server from an LDIF body content.
+:cq-description: Apply the changes of an LDIF message body to an LDAP server.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: n/a
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
 endif::[]
 
-Perform updates on an LDAP server from an LDIF body content.
+Apply the changes of an LDIF message body to an LDAP server.
 
 [id="extensions-ldif-whats-inside"]
 == What's inside

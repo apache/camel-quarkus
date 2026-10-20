@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.6.0
 cqCamelPartName: google-bigquery-sql
 cqCamelPartTitle: Google BigQuery Standard SQL
-cqCamelPartDescription: Access Google Cloud BigQuery service using SQL queries.
+cqCamelPartDescription: Run SQL queries and statements in Google BigQuery.
 cqExtensionPageTitle: Google BigQuery
