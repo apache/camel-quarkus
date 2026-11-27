@@ -86,6 +86,12 @@ public class CamelCoreDevConsoleProcessor {
                 .metadata(CamelDevUIConstants.CONSOLE_ID_METADATA_KEY, "inflight"));
 
         cardPageBuildItem.addPage(Page.webComponentPageBuilder()
+                .title("Message History")
+                .icon("font-awesome-solid:clock-rotate-left")
+                .componentLink("qwc-camel-core-message-history.js")
+                .metadata(CamelDevUIConstants.CONSOLE_ID_METADATA_KEY, "message-history"));
+
+        cardPageBuildItem.addPage(Page.webComponentPageBuilder()
                 .title("REST")
                 .icon("font-awesome-solid:circle-nodes")
                 .componentLink("qwc-camel-core-rest.js")
@@ -97,6 +103,13 @@ public class CamelCoreDevConsoleProcessor {
                 .componentLink("qwc-camel-core-routes.js")
                 .metadata(CamelDevUIConstants.CONSOLE_ID_METADATA_KEY, "route")
                 .metadata(CamelDevUIConstants.ALLOWED_OPTIONS_METADATA_KEY, "limit=*"));
+
+        cardPageBuildItem.addPage(Page.webComponentPageBuilder()
+                .title("Trace")
+                .icon("font-awesome-solid:shoe-prints")
+                .componentLink("qwc-camel-core-trace.js")
+                .metadata(CamelDevUIConstants.CONSOLE_ID_METADATA_KEY, "trace")
+                .metadata(CamelDevUIConstants.ALLOWED_OPTIONS_METADATA_KEY, "dump=true;enabled=true|false"));
 
         cardPageBuildItem.addPage(Page.webComponentPageBuilder()
                 .title("Variables")
