@@ -16,9 +16,14 @@
  */
 package org.apache.camel.quarkus.component.aws2.eks.it;
 
+import java.util.stream.Collectors;
+
 import org.apache.camel.quarkus.test.support.aws2.Aws2TestEnvContext;
 import org.apache.camel.quarkus.test.support.aws2.Aws2TestEnvCustomizer;
 import org.apache.camel.quarkus.test.support.aws2.Service;
+import software.amazon.awssdk.services.ec2.Ec2Client;
+import software.amazon.awssdk.services.ec2.model.Filter;
+import software.amazon.awssdk.services.ec2.model.Subnet;
 
 public class Aws2EksTestEnvCustomizer implements Aws2TestEnvCustomizer {
 
@@ -31,9 +36,18 @@ public class Aws2EksTestEnvCustomizer implements Aws2TestEnvCustomizer {
     public void customize(Aws2TestEnvContext envContext) {
         if (envContext.isMockBackend()) {
             // Floci validates that subnets exist, so use those from its default VPC
-            String region = envContext.getRegion();
-            envContext.property("aws.eks.subnets",
-                    String.format("subnet-default-%s-a,subnet-default-%s-b", region, region));
+            Ec2Client ec2Client = envContext.client(Service.EC2, Ec2Client::builder);
+            String subnets = ec2Client.describeSubnets(b -> b.filters(Filter.builder()
+                    .name("default-for-az")
+                    .values("true")
+                    .build()))
+                    .subnets()
+                    .stream()
+                    .map(Subnet::subnetId)
+                    .sorted()
+                    .limit(2)
+                    .collect(Collectors.joining(","));
+            envContext.property("aws.eks.subnets", subnets);
         }
     }
 }
