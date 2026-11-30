@@ -434,6 +434,7 @@ class IncrementalBuildMojoTest {
         assertEquals(true, output.get("incrementalBuild"));
         assertEquals(List.of("foo", "grp-grouped"), output.get("affectedModules"));
         assertEquals(Map.of("runTests", true, "modules", "bar"), output.get("integrationTestsJvm"));
+        assertEquals(false, output.get("runExamples"));
     }
 
     @Test
