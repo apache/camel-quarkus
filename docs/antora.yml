@@ -28,9 +28,9 @@ asciidoc:
     camel-version: 4.18.6 # replace ${camel.version}
     camel-docs-version: 4.18.x
     camel-quarkus-version: 3.33.5 # replace ${camel-quarkus.version}
-    quarkus-version: 3.33.4.1 # replace ${quarkus.version}
+    quarkus-version: 3.33.5 # replace ${quarkus.version}
     graalvm-version: 23.1.2 # replace ${graalvm.version}
-    graalvm-docs-version: jdk21 # replace ${graalvm-docs.version}
+    graalvm-docs-version: jdk25 # replace ${graalvm-docs.version}
     langchain4j-version: 1.11.11 # replace ${langchain4j.version}
     mapstruct-version: 1.6.3 # replace ${mapstruct.version}
     min-maven-version: 3.8.2 # replace ${min-maven-version}
