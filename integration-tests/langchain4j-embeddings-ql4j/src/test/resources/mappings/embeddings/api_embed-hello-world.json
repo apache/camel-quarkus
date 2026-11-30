@@ -5,7 +5,7 @@
     "url" : "/api/embed",
     "method" : "POST",
     "bodyPatterns" : [ {
-      "equalToJson" : "{\"model\":\"nomic-embed-text\",\"input\":\"Hello World\"}",
+      "equalToJson" : "{\"model\":\"nomic-embed-text\",\"input\":[\"Hello World\"]}",
       "ignoreArrayOrder" : true,
       "ignoreExtraElements" : true
     } ]

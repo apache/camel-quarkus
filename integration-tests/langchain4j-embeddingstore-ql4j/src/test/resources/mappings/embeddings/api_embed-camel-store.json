@@ -5,7 +5,7 @@
     "url" : "/api/embed",
     "method" : "POST",
     "bodyPatterns" : [ {
-      "equalToJson" : "{\"model\":\"nomic-embed-text\",\"input\":\"Hello Camel Quarkus LangChain4j Embedding Store\"}",
+      "equalToJson" : "{\"model\":\"nomic-embed-text\",\"input\":[\"Hello Camel Quarkus LangChain4j Embedding Store\"]}",
       "ignoreArrayOrder" : true,
       "ignoreExtraElements" : true
     } ]
