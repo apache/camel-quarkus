@@ -199,7 +199,7 @@ public class IncrementalBuildMojo extends AbstractMojo {
         result.put("functionalTestScope", detectFunctionalScope(report));
         result.put("functionalTestModules", detectFunctionalTestModules(report));
         result.put("integrationTestsJvm", detectJvmTests(report, containerModules));
-        result.put("runExamples", shouldRunExamples(report));
+        result.put("runExamples", shouldRunExamples(report, containerModules));
 
         return result;
     }
@@ -944,9 +944,18 @@ public class IncrementalBuildMojo extends AbstractMojo {
         return result;
     }
 
-    private boolean shouldRunExamples(ScalpelReport report) {
-        if (report == null || report.fullBuildTriggered || report.affectedModules.isEmpty()) {
+    private boolean shouldRunExamples(ScalpelReport report, ContainerAffectedModules containerModules) {
+        if (report == null || report.fullBuildTriggered) {
             return true;
+        }
+
+        if (report.affectedModules.isEmpty()) {
+            if (containerModules.nativeModules.isEmpty() && containerModules.jvmModules.isEmpty()) {
+                // Mirrors the full build fallback in filterModules
+                return true;
+            }
+            getLog().info("Examples will be skipped - only container image properties changed");
+            return false;
         }
 
         for (Map<String, Object> module : report.affectedModules) {
