@@ -72,6 +72,24 @@ class CamelBeansProcessor {
             "org.apache.camel.Predicate");
     private static final DotName SIMPLE_FUNCTION_TYPE = DotName.createSimple(
             "org.apache.camel.spi.SimpleFunction");
+    private static final DotName COMPONENT_CUSTOMIZER_TYPE = DotName.createSimple(
+            "org.apache.camel.spi.ComponentCustomizer");
+    private static final DotName COMPONENT_CUSTOMIZER_POLICY_TYPE = DotName.createSimple(
+            "org.apache.camel.spi.ComponentCustomizer$Policy");
+    private static final DotName DATA_FORMAT_CUSTOMIZER_TYPE = DotName.createSimple(
+            "org.apache.camel.spi.DataFormatCustomizer");
+    private static final DotName DATA_FORMAT_CUSTOMIZER_POLICY_TYPE = DotName.createSimple(
+            "org.apache.camel.spi.DataFormatCustomizer$Policy");
+    private static final DotName LANGUAGE_CUSTOMIZER_TYPE = DotName.createSimple(
+            "org.apache.camel.spi.LanguageCustomizer");
+    private static final DotName LANGUAGE_CUSTOMIZER_POLICY_TYPE = DotName.createSimple(
+            "org.apache.camel.spi.LanguageCustomizer$Policy");
+    private static final DotName STARTUP_CONDITION_TYPE = DotName.createSimple(
+            "org.apache.camel.spi.StartupCondition");
+    private static final DotName ROUTE_TEMPLATE_PARAMETER_SOURCE_TYPE = DotName.createSimple(
+            "org.apache.camel.spi.RouteTemplateParameterSource");
+    private static final DotName ON_CAMEL_CONTEXT_EVENT_TYPE = DotName.createSimple(
+            "org.apache.camel.spi.OnCamelContextEvent");
 
     private static final Set<DotName> UNREMOVABLE_BEANS_TYPES = CamelSupport.setOf(
             ROUTES_BUILDER_TYPE,
@@ -82,7 +100,16 @@ class CamelBeansProcessor {
             COMPONENT_TYPE,
             PRODUCER_TYPE,
             PREDICATE_TYPE,
-            SIMPLE_FUNCTION_TYPE);
+            SIMPLE_FUNCTION_TYPE,
+            COMPONENT_CUSTOMIZER_TYPE,
+            COMPONENT_CUSTOMIZER_POLICY_TYPE,
+            DATA_FORMAT_CUSTOMIZER_TYPE,
+            DATA_FORMAT_CUSTOMIZER_POLICY_TYPE,
+            LANGUAGE_CUSTOMIZER_TYPE,
+            LANGUAGE_CUSTOMIZER_POLICY_TYPE,
+            STARTUP_CONDITION_TYPE,
+            ROUTE_TEMPLATE_PARAMETER_SOURCE_TYPE,
+            ON_CAMEL_CONTEXT_EVENT_TYPE);
 
     private static final DotName[] CATALOG_SCHEMA_TYPES = {
             DotName.createSimple(Component.class.getName()),
