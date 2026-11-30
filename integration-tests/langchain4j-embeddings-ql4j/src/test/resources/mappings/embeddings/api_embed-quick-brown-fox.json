@@ -5,7 +5,7 @@
     "url" : "/api/embed",
     "method" : "POST",
     "bodyPatterns" : [ {
-      "equalToJson" : "{\"model\":\"nomic-embed-text\",\"input\":\"The quick brown fox jumps over the lazy dog\"}",
+      "equalToJson" : "{\"model\":\"nomic-embed-text\",\"input\":[\"The quick brown fox jumps over the lazy dog\"]}",
       "ignoreArrayOrder" : true,
       "ignoreExtraElements" : true
     } ]
