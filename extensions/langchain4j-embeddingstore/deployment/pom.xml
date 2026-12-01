@@ -40,11 +40,27 @@
         </dependency>
         <dependency>
             <groupId>org.apache.camel.quarkus</groupId>
+            <artifactId>camel-quarkus-support-langchain4j-content-retriever-spi-deployment</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.camel.quarkus</groupId>
             <artifactId>camel-quarkus-langchain4j-embeddingstore</artifactId>
+        </dependency>
+        <!-- the retriever-referencing augmentor tests need the content-retriever extension at runtime -->
+        <dependency>
+            <groupId>org.apache.camel.quarkus</groupId>
+            <artifactId>camel-quarkus-langchain4j-content-retriever-deployment</artifactId>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.apache.camel.quarkus</groupId>
             <artifactId>camel-quarkus-support-langchain4j-ql4j-deployment</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- the retriever a test declares resolves its direct endpoint at startup -->
+        <dependency>
+            <groupId>org.apache.camel.quarkus</groupId>
+            <artifactId>camel-quarkus-direct</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

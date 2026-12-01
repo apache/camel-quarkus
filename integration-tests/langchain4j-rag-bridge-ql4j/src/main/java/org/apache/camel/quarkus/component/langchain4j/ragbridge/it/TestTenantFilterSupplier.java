@@ -19,21 +19,22 @@ package org.apache.camel.quarkus.component.langchain4j.ragbridge.it;
 import dev.langchain4j.rag.query.Query;
 import dev.langchain4j.store.embedding.filter.Filter;
 import dev.langchain4j.store.embedding.filter.MetadataFilterBuilder;
-import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.context.RequestScoped;
 import org.apache.camel.quarkus.component.langchain4j.embeddingstore.RagRetrievalFilterSupplier;
 
 /**
  * The retrieval-side isolation hook under test: every retrieval through a produced augmentor is
- * filtered to one tenant's documents. The tenant comes either from state set out of band (via
- * REST) or from the query's {@code chatMemoryId} — the second source is the one that keeps
- * working when retrieval runs off the caller's thread, so both are exercised.
+ * filtered to one tenant's documents. The bean is deliberately {@code @RequestScoped}: the
+ * supplier runs during a REST request, so a request-scoped proxy only resolves when retrieval
+ * stays on the caller's thread, which is exactly what a mixed store + retriever augmentor must
+ * do. A hand-wired augmentor's default executor would break this test.
  *
  * <p>
  * The bean stays inert until a test switches it on: this is the only implementation in the
  * application, so a filter applied by default would silently strip the context out of every
  * other test's AI service call.
  */
-@ApplicationScoped
+@RequestScoped
 public class TestTenantFilterSupplier implements RagRetrievalFilterSupplier {
 
     /** Set to this instead of a tenant to take the tenant from the query's chat memory id. */

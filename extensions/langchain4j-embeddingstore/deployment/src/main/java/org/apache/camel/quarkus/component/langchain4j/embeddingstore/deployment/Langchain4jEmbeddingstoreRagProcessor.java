@@ -17,11 +17,13 @@
 package org.apache.camel.quarkus.component.langchain4j.embeddingstore.deployment;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -41,7 +43,9 @@ import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.annotations.BuildSteps;
 import io.quarkus.deployment.annotations.Consume;
 import io.quarkus.deployment.annotations.ExecutionTime;
+import io.quarkus.deployment.annotations.Produce;
 import io.quarkus.deployment.annotations.Record;
+import io.quarkus.deployment.pkg.builditem.ArtifactResultBuildItem;
 import io.quarkus.runtime.configuration.ConfigurationException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.context.Dependent;
@@ -51,6 +55,7 @@ import org.apache.camel.quarkus.component.langchain4j.embeddingstore.RagAugmento
 import org.apache.camel.quarkus.component.langchain4j.embeddingstore.RagBridgeConfig;
 import org.apache.camel.quarkus.component.langchain4j.embeddingstore.RagBridgeConfig.AugmentorConfig;
 import org.apache.camel.quarkus.component.langchain4j.embeddingstore.RagRetrievalFilterSupplier;
+import org.apache.camel.quarkus.component.support.langchain4j.content.retriever.spi.deployment.CamelRetrieverNamesBuildItem;
 import org.apache.camel.quarkus.core.deployment.spi.AnnouncedSyntheticBeanBuildItem;
 import org.apache.camel.quarkus.core.deployment.spi.CamelRegistryBuildItem;
 import org.apache.camel.quarkus.core.deployment.spi.CamelRuntimeTaskBuildItem;
@@ -84,8 +89,9 @@ class Langchain4jEmbeddingstoreRagProcessor {
     /**
      * The retrieval filter is an access control, so every way of disabling it silently is a build
      * failure or a warning: two implementations make the lookup ambiguous, a {@code @Dependent}
-     * one is resolved once and never destroyed, and a filter no produced augmentor will ever
-     * consult isolates nothing.
+     * one is resolved once and never destroyed, an augmentor that also retrieves from Camel
+     * routes would serve unfiltered content next to filtered content, and a filter no produced
+     * augmentor will ever consult isolates nothing.
      */
     @BuildStep
     void validateRagRetrievalFilterSupplier(BeanDiscoveryFinishedBuildItem beanDiscovery,
@@ -123,10 +129,28 @@ class Langchain4jEmbeddingstoreRagProcessor {
                     + "RetrievalAugmentors produced by this extension, and none is produced here (Easy RAG or an "
                     + "application-provided RetrievalAugmentor takes over). Retrieval is NOT filtered.",
                     supplier.getBeanClass());
-        } else if (defaultProvider != DefaultAugmentorProvider.NONE) {
+            return;
+        }
+        if (defaultProvider != DefaultAugmentorProvider.NONE) {
             LOG.warnf("RagRetrievalFilterSupplier bean %s filters only the RetrievalAugmentors produced by this "
                     + "extension, but %s. AI services that use the default RetrievalAugmentor are NOT filtered.",
                     supplier.getBeanClass(), defaultProvider.description);
+        }
+
+        List<String> retrieverAugmentors = ragBridgeConfig.augmentors().entrySet().stream()
+                .filter(entry -> !entry.getValue().retrievers().orElse(List.of()).isEmpty())
+                .map(Map.Entry::getKey)
+                .sorted()
+                .toList();
+        if (!retrieverAugmentors.isEmpty() && !ragBridgeConfig.allowUnfilteredRetrievers()) {
+            validationErrors.produce(new ValidationErrorBuildItem(new ConfigurationException(
+                    "RagRetrievalFilterSupplier bean " + supplier.getBeanClass()
+                            + " filters embedding-store retrieval only, but the retrieval augmentors "
+                            + retrieverAugmentors + " also retrieve from Camel retrievers, whose content would reach "
+                            + "the prompt unfiltered. A store filter cannot constrain a Camel route: enforce the same "
+                            + "isolation inside those routes with the invocation parameters, or set "
+                            + "quarkus.camel.langchain4j.rag.allow-unfiltered-retrievers=true to accept that the "
+                            + "retriever content is not filtered.")));
         }
     }
 
@@ -161,6 +185,39 @@ class Langchain4jEmbeddingstoreRagProcessor {
     QualifierRegistrarBuildItem registerRagAugmentorNameQualifier() {
         return new QualifierRegistrarBuildItem(
                 () -> Map.of(DotName.createSimple(RagAugmentorName.class.getName()), Set.of()));
+    }
+
+    /**
+     * Validates and warns about every declared augmentor, whether or not this extension produces the augmentor:
+     * registering them is skipped under Easy RAG, but a typo in a retriever name or a model without a store is
+     * still a configuration mistake and must not be accepted silently.
+     */
+    @BuildStep
+    @Produce(ArtifactResultBuildItem.class)
+    void validateAugmentorConfig(RagBridgeConfig ragBridgeConfig,
+            List<CamelRetrieverNamesBuildItem> camelRetrievers) {
+        boolean contentRetrieverPresent = !camelRetrievers.isEmpty();
+        Set<String> knownRetrievers = camelRetrievers.stream()
+                .flatMap(item -> item.getNames().stream())
+                .collect(Collectors.toSet());
+        for (Map.Entry<String, AugmentorConfig> entry : ragBridgeConfig.augmentors().entrySet()) {
+            AugmentorConfig cfg = entry.getValue();
+            List<String> retrieverNames = List.copyOf(cfg.retrievers().orElse(List.of()));
+            if (!retrieverNames.isEmpty() && !contentRetrieverPresent) {
+                throw new ConfigurationException("Retrieval augmentor '" + entry.getKey()
+                        + "' references Camel retrievers, but the camel-quarkus-langchain4j-content-retriever "
+                        + "extension is not present. Add the camel-quarkus-langchain4j-content-retriever dependency, "
+                        + "or remove quarkus.camel.langchain4j.rag.augmentors." + entry.getKey() + ".retrievers.");
+            }
+            validateAugmentor(entry.getKey(), new AugmentorDefinition(cfg.embeddingStoreName().orElse(null),
+                    cfg.embeddingModelName().orElse(null), cfg.defaultAugmentor(), retrieverNames),
+                    knownRetrievers);
+        }
+        if (new EasyRagPresent().getAsBoolean() && !ragBridgeConfig.augmentors().isEmpty()) {
+            LOG.warnf("Easy RAG is present, so the configured retrieval augmentors %s are ignored: Easy RAG builds "
+                    + "the augmentor. Remove quarkus.camel.langchain4j.rag.augmentors.* or disable Easy RAG.",
+                    new TreeSet<>(ragBridgeConfig.augmentors().keySet()));
+        }
     }
 
     /**
@@ -209,8 +266,10 @@ class Langchain4jEmbeddingstoreRagProcessor {
         Map<String, AugmentorDefinition> effective = new TreeMap<>();
         for (Map.Entry<String, AugmentorConfig> entry : ragBridgeConfig.augmentors().entrySet()) {
             AugmentorConfig cfg = entry.getValue();
-            effective.put(entry.getKey(), new AugmentorDefinition(
-                    cfg.embeddingStoreName(), cfg.embeddingModelName().orElse(null), cfg.defaultAugmentor()));
+            AugmentorDefinition def = new AugmentorDefinition(cfg.embeddingStoreName().orElse(null),
+                    cfg.embeddingModelName().orElse(null), cfg.defaultAugmentor(),
+                    List.copyOf(cfg.retrievers().orElse(List.of())));
+            effective.put(entry.getKey(), def);
         }
 
         if (!effective.isEmpty()) {
@@ -220,16 +279,21 @@ class Langchain4jEmbeddingstoreRagProcessor {
                 String name = entry.getKey();
                 AugmentorDefinition def = entry.getValue();
 
-                LOG.debugf("Registering named RetrievalAugmentor '%s' backed by EmbeddingStore '%s'%s",
-                        name, def.embeddingStoreName(), name.equals(designatedDefault) ? " (default)" : "");
+                String sources = def.embeddingStoreName() != null
+                        ? "EmbeddingStore '" + def.embeddingStoreName() + "'"
+                                + (def.retrieverNames().isEmpty() ? ""
+                                        : " and the Camel retrievers " + def.retrieverNames())
+                        : "the Camel retrievers " + def.retrieverNames();
+                LOG.debugf("Registering named RetrievalAugmentor '%s' backed by %s%s", name, sources,
+                        name.equals(designatedDefault) ? " (default)" : "");
 
                 SyntheticBeanBuildItem.ExtendedBeanConfigurator configurator = SyntheticBeanBuildItem
                         .configure(RetrievalAugmentor.class)
                         .scope(ApplicationScoped.class)
                         .addQualifier().annotation(Named.class).addValue("value", name).done()
                         .setRuntimeInit()
-                        .supplier(recorder.createRetrievalAugmentorSupplier(
-                                def.embeddingStoreName(), def.embeddingModelName(), name));
+                        .supplier(recorder.createConfiguredRetrievalAugmentorSupplier(name,
+                                def.embeddingStoreName(), def.embeddingModelName(), def.retrieverNames()));
 
                 if (name.equals(designatedDefault)) {
                     // keeps @Named only: the implicit @Default makes it the one candidate the
@@ -354,7 +418,54 @@ class Langchain4jEmbeddingstoreRagProcessor {
         }
     }
 
-    record AugmentorDefinition(String embeddingStoreName, String embeddingModelName, boolean markedDefault) {
+    /**
+     * An augmentor retrieves from an embedding store, from Camel retrievers, or both; a reference to a retriever
+     * that is not declared would fail every AI service call, so it fails the build.
+     */
+    static void validateAugmentor(String name, AugmentorDefinition def, Set<String> knownRetrievers) {
+        if (def.embeddingStoreName() == null && def.retrieverNames().isEmpty()) {
+            throw new ConfigurationException("Retrieval augmentor '" + name + "' has no source: set "
+                    + "quarkus.camel.langchain4j.rag.augmentors." + name + ".embedding-store-name, or reference a "
+                    + "Camel retriever with quarkus.camel.langchain4j.rag.augmentors." + name + ".retrievers");
+        }
+        if (def.embeddingStoreName() != null && def.retrieverNames().contains(def.embeddingStoreName())) {
+            throw new ConfigurationException("Retrieval augmentor '" + name + "' names the embedding store '"
+                    + def.embeddingStoreName() + "' and also references a Camel retriever of that name. Both would tag "
+                    + "their content with camel_retrieval_source '" + def.embeddingStoreName()
+                    + "', so an answer could not tell them apart. Rename the store or the retriever.");
+        }
+        Set<String> unique = new HashSet<>(def.retrieverNames());
+        if (unique.size() != def.retrieverNames().size()) {
+            List<String> duplicates = def.retrieverNames().stream()
+                    .filter(r -> def.retrieverNames().indexOf(r) != def.retrieverNames().lastIndexOf(r))
+                    .distinct()
+                    .toList();
+            throw new ConfigurationException("Retrieval augmentor '" + name + "' references the Camel retrievers "
+                    + duplicates + " more than once. Remove the duplicates from "
+                    + "quarkus.camel.langchain4j.rag.augmentors." + name + ".retrievers.");
+        }
+        if (def.embeddingStoreName() == null && def.embeddingModelName() != null) {
+            throw new ConfigurationException("Retrieval augmentor '" + name + "' sets "
+                    + "quarkus.camel.langchain4j.rag.augmentors." + name + ".embedding-model-name without "
+                    + ".embedding-store-name, so the model would never be used. Set .embedding-store-name, or "
+                    + "remove .embedding-model-name.");
+        }
+        List<String> unknown = def.retrieverNames().stream().filter(r -> !knownRetrievers.contains(r)).toList();
+        if (!unknown.isEmpty()) {
+            throw new ConfigurationException("Retrieval augmentor '" + name + "' references the Camel retrievers "
+                    + unknown + ", which are not declared. Declare them with "
+                    + "quarkus.camel.langchain4j.retriever.<name>.uri or @Retriever(\"<name>\"); declared: "
+                    + new TreeSet<>(knownRetrievers));
+        }
+    }
+
+    /** @param embeddingStoreName {@code null} when the augmentor retrieves from Camel retrievers only */
+    record AugmentorDefinition(String embeddingStoreName, String embeddingModelName, boolean markedDefault,
+            List<String> retrieverNames) {
+
+        AugmentorDefinition(String embeddingStoreName, String embeddingModelName, boolean markedDefault) {
+            this(embeddingStoreName, embeddingModelName, markedDefault, List.of());
+        }
     }
 
     /**

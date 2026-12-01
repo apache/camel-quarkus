@@ -16,6 +16,7 @@
  */
 package org.apache.camel.quarkus.component.langchain4j.embeddingstore;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -43,15 +44,38 @@ public interface RagBridgeConfig {
      */
     Map<String, AugmentorConfig> augmentors();
 
+    /**
+     * Allows a `RagRetrievalFilterSupplier` and an augmentor that references Camel retrievers to coexist. The filter
+     * can only constrain the embedding store: a store `Filter` cannot constrain a Camel route, so the content those
+     * retrievers return reaches the prompt unfiltered. The build fails by default rather than let an access control
+     * quietly stop applying to part of the answer.
+     *
+     * @asciidoclet
+     */
+    @WithName("allow-unfiltered-retrievers")
+    @WithDefault("false")
+    boolean allowUnfilteredRetrievers();
+
     interface AugmentorConfig {
 
         /**
          * CDI bean name of the `EmbeddingStore` to use.
          * Matches beans annotated with `@Named("name")` or `@EmbeddingStoreName("name")`.
+         * Optional when the augmentor references at least one Camel retriever.
          *
          * @asciidoclet
          */
-        String embeddingStoreName();
+        Optional<String> embeddingStoreName();
+
+        /**
+         * Camel retrievers this augmentor retrieves from, next to its embedding store, by the name they are declared
+         * with in `quarkus.camel.langchain4j.retriever.<name>` or `@Retriever("<name>")`, comma separated. Requires
+         * the `langchain4j-content-retriever` extension, which provides the named retriever beans; the build fails if
+         * it is missing.
+         *
+         * @asciidoclet
+         */
+        Optional<List<String>> retrievers();
 
         /**
          * CDI bean name of the `EmbeddingModel` to use.

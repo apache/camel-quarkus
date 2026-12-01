@@ -53,7 +53,7 @@ public interface SupportAssistant {
 
 === Filtering what retrieval may see
 
-Metadata stored next to a segment — a tenant key, a classification — isolates nothing unless retrieval filters on it. A single `RagRetrievalFilterSupplier` bean, if present, is consulted on every retrieval performed by a produced augmentor:
+Metadata stored next to a segment — a tenant key, a classification — isolates nothing unless retrieval filters on it. A single `RagRetrievalFilterSupplier` bean, if present, is consulted on every embedding-store retrieval performed by a produced augmentor:
 
 [source,java]
 ----
@@ -79,9 +79,27 @@ public class TenantFilterSupplier implements RagRetrievalFilterSupplier {
 
 The one bean serves every produced augmentor, so it is told which augmentor retrieves and which store is being searched; both are `null` for the auto-produced default augmentor, which is backed by the `@Default` beans. Filtering on a metadata key a store does not carry matches nothing, so return `null` for the stores an implementation does not know about.
 
-Returning `null` means unfiltered retrieval, as it does in LangChain4j itself, so an implementation that cannot determine the caller must throw instead. The tenant may equally come from `query.metadata().chatMemoryId()`, which is the only source that still works when retrieval does not run on the caller's thread. At most one implementation may exist, and it must not be `@Dependent`; both are build failures.
+Returning `null` means unfiltered retrieval, as it does in LangChain4j itself, so an implementation that cannot determine the caller must throw instead. The tenant may equally come from `query.metadata().chatMemoryId()`, which is the only source that still works when retrieval does not run on the caller's thread. A produced augmentor retrieves on the caller's thread, even when it has several sources, so a request-scoped bean such as `CurrentTenant` is usable; an augmentor wired by hand with LangChain4j's default executor retrieves on its own thread pool, where only the query metadata is available. At most one implementation may exist, and it must not be `@Dependent`; both are build failures.
 
-Two limits are worth knowing before treating this as an access control:
+Three limits are worth knowing before treating this as an access control:
 
 * The filter reaches only the augmentors this extension produces. Retrieval through Easy RAG, or through an application-provided `RetrievalAugmentor`, is not filtered, and the build logs a warning when either serves the default lookup.
+* It does not reach the Camel retrievers an augmentor references: a store `Filter` cannot constrain a Camel route, so enforce the same isolation inside those routes with the invocation parameters, as for any hand-wired retriever. A filter supplier and a retriever-referencing augmentor therefore fail the build, unless `quarkus.camel.langchain4j.rag.allow-unfiltered-retrievers=true` explicitly accepts that the retriever content is not filtered.
 * `EmbeddingStore` implementations are not required to support filtering. One that ignores the filter returns every match, so verify against the store actually in use.
+
+=== Camel retrievers in a retrieval augmentor
+
+A bridge augmentor can retrieve from the Camel retrievers of the xref:reference/extensions/langchain4j-content-retriever.adoc[LangChain4j Content Retriever] extension, declared with `quarkus.camel.langchain4j.retriever.<name>.uri` or `@Retriever`. It references the retrievers by name, next to its embedding store or without one:
+
+[source,properties]
+----
+quarkus.camel.langchain4j.rag.augmentors.assistant.retrievers=orders,kb
+# optional: the embedding store as one more source
+quarkus.camel.langchain4j.rag.augmentors.assistant.embedding-store-name=policies
+----
+
+The augmentor calls every source on every query and puts `camel_retrieval_source` and `camel_retrieval_document_id` into the prompt, so the answer can name its sources. Embedding-store items are tagged with the store name, and `camel_retrieval_document_id` is present when the segment carries one or, as for the content the ingest extension stores, a `camel_ingest_document_id`, which the bridge copies to the citation id whatever its type, so a mixed augmentor cites the store like a Camel retriever. A store and a retriever cannot share a name: both would tag their content with the same `camel_retrieval_source`. An augmentor needs an embedding store or at least one retriever, a reference to an undeclared retriever fails the build, and so does `embedding-model-name` without `embedding-store-name`, since the model only embeds the query for the store.
+
+Retrieval stays on the caller's thread while a `RagRetrievalFilterSupplier` filters the store, even with several sources, so the CDI request context is active when it computes the filter; the sources then run one after another, so their timeouts add up. Without a filter supplier there is no request-scoped state to preserve, so LangChain4j retrieves the sources in parallel. A Camel retriever still runs its route on its own bounded pool either way. A language-model query router, which will pick the relevant sources per query, will need a per-retriever description; it is not part of this bridge yet.
+
+NOTE: The bridge does not bring the `langchain4j-content-retriever` extension. When an augmentor references Camel retrievers, add the `camel-quarkus-langchain4j-content-retriever` dependency: the build fails with a clear error if it is missing. Applications that only use the embedding store do not get that extension, its `quarkus.camel.langchain4j.retriever.*` configuration namespace or its startup checks.
