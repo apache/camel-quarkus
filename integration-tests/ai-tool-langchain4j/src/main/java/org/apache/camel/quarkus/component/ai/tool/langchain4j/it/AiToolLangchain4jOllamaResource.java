@@ -19,6 +19,7 @@ package org.apache.camel.quarkus.component.ai.tool.langchain4j.it;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
@@ -36,6 +37,9 @@ public class AiToolLangchain4jOllamaResource {
     @Inject
     WeatherAiServiceOllamaWrongTag weatherAiServiceWrongTag;
 
+    @Inject
+    OfferedToolsListener offeredToolsListener;
+
     @Path("/chat")
     @POST
     @Consumes(MediaType.TEXT_PLAIN)
@@ -50,5 +54,12 @@ public class AiToolLangchain4jOllamaResource {
     @Produces(MediaType.TEXT_PLAIN)
     public String chatWrongTag(String message) {
         return weatherAiServiceWrongTag.chat(message);
+    }
+
+    @Path("/offered-tools")
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public String offeredTools() {
+        return offeredToolsListener.getLastOfferedTools();
     }
 }
