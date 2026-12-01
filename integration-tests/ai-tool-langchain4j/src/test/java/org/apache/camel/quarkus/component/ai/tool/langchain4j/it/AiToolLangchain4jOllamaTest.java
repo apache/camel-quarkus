@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 
 @QuarkusTest
@@ -42,11 +43,18 @@ class AiToolLangchain4jOllamaTest {
                 .then()
                 .statusCode(200)
                 .body(containsString("1111"));
+
+        RestAssured.get("/ai-tool-langchain4j-ollama/offered-tools")
+                .then()
+                .statusCode(200)
+                .body(is("getWeather"));
     }
 
     // Verifies that @CamelAiTools filters tools by tag: a service tagged "adminTag"
-    // should not see the getWeather tool (tagged "weatherTag"), so the real LLM won't call it
-    // and "1111" won't appear in the response. Fails if the tag filter is broken and all tools are visible.
+    // must be offered only the getNews tool, not getWeather (tagged "weatherTag").
+    // The offered-tools check does not depend on the LLM answer. The answer check adds what
+    // the mock model test cannot: the real Ollama model builds the request and the real LLM
+    // answers without the weather tool result.
     @Test
     void weatherWithWrongTag() {
         RestAssured.given()
@@ -56,11 +64,21 @@ class AiToolLangchain4jOllamaTest {
                 .then()
                 .statusCode(200)
                 .body(not(containsString("1111")));
+
+        RestAssured.get("/ai-tool-langchain4j-ollama/offered-tools")
+                .then()
+                .statusCode(200)
+                .body(is("getNews"));
     }
 
     public static class OllamaProfile implements QuarkusTestProfile {
         @Override
         public Map<String, String> getConfigOverrides() {
+            // Use an external Ollama if LANGCHAIN4J_OLLAMA_BASE_URL is set, otherwise start it via dev services
+            String baseUrl = System.getenv("LANGCHAIN4J_OLLAMA_BASE_URL");
+            if (baseUrl != null && !baseUrl.isBlank()) {
+                return Map.of("quarkus.langchain4j.ollama.base-url", baseUrl);
+            }
             return Map.of(
                     "quarkus.devservices.enabled", "true",
                     "quarkus.langchain4j.devservices.enabled", "true");
