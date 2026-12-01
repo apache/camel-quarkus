@@ -18,32 +18,8 @@ package org.apache.camel.quarkus.component.spring.rabbitmq.it;
 
 import jakarta.inject.Named;
 import org.apache.camel.component.springrabbit.SpringRabbitMQComponent;
-import org.eclipse.microprofile.config.inject.ConfigProperty;
-import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
-import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 
 public class SpringRabbitmqProducers {
-
-    @ConfigProperty(name = SpringRabbitmqResource.PARAMETER_PORT)
-    Integer port;
-
-    @ConfigProperty(name = SpringRabbitmqResource.PARAMETER_HOSTNAME)
-    String hostname;
-
-    @ConfigProperty(name = SpringRabbitmqResource.PARAMETER_USERNAME)
-    String usernane;
-
-    @ConfigProperty(name = SpringRabbitmqResource.PARAMETER_PASSWORD)
-    String password;
-
-    @Named("connectionFactory")
-    public ConnectionFactory produceConnectionFactory() {
-        CachingConnectionFactory cf = new CachingConnectionFactory();
-        cf.setUri(String.format("amqp://%s:%d", hostname, port));
-        cf.setUsername(usernane);
-        cf.setPassword(password);
-        return cf;
-    }
 
     @Named("customHeaderFilterStrategySpringRabbitComponent")
     public SpringRabbitMQComponent headerFilterStrategyComponent() {
