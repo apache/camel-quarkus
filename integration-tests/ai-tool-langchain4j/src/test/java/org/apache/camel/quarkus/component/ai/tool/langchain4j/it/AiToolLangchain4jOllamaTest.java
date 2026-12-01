@@ -27,6 +27,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
 
 @QuarkusTest
 @TestProfile(AiToolLangchain4jOllamaTest.OllamaProfile.class)
@@ -51,7 +52,9 @@ class AiToolLangchain4jOllamaTest {
 
     // Verifies that @CamelAiTools filters tools by tag: a service tagged "adminTag"
     // must be offered only the getNews tool, not getWeather (tagged "weatherTag").
-    // Checks the tools sent to the model, so it does not depend on the LLM answer.
+    // The offered-tools check does not depend on the LLM answer. The answer check adds what
+    // the mock model test cannot: the real Ollama model builds the request and the real LLM
+    // answers without the weather tool result.
     @Test
     void weatherWithWrongTag() {
         RestAssured.given()
@@ -59,7 +62,8 @@ class AiToolLangchain4jOllamaTest {
                 .body("What is the weather in Prague?")
                 .post("/ai-tool-langchain4j-ollama/chat-wrong-tag")
                 .then()
-                .statusCode(200);
+                .statusCode(200)
+                .body(not(containsString("1111")));
 
         RestAssured.get("/ai-tool-langchain4j-ollama/offered-tools")
                 .then()
