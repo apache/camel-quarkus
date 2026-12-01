@@ -16,6 +16,7 @@
  */
 package org.apache.camel.quarkus.devui;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -29,5 +30,9 @@ public class CamelCoreDevUIRecorder {
 
     public void setAllowedConsoleOptions(Map<String, String> optionSpecs) {
         CamelCoreDevUIService.setAllowedConsoleOptions(optionSpecs);
+    }
+
+    public void setExpressionEvaluatorLanguages(List<String> languages) {
+        CamelExpressionEvaluatorDevUIService.setLanguages(languages);
     }
 }
