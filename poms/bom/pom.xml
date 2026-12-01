@@ -8604,6 +8604,8 @@
                                 <!-- Tika parses only the formats whose parser modules are present; camel-quarkus-tika
                                      applications add the modules for their formats -->
                                 <resolutionEntryPointInclude>org.apache.tika:tika-parser-pdf-module</resolutionEntryPointInclude>
+                                <!-- Optional for camel-quarkus-aws2-s3: applications that need CRT-based checksums add it -->
+                                <resolutionEntryPointInclude>software.amazon.awssdk.crt:aws-crt</resolutionEntryPointInclude>
                             </resolutionEntryPointIncludes>
                             <resolutionExcludes>
                                 <!-- Exclude artifacts that we do not want in the flattened BOM -->

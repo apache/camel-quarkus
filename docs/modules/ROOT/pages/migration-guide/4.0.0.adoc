@@ -208,3 +208,13 @@ In previous releases, a Quarkus TLS configuration with `quarkus.tls.<name>.trust
 These components now honor `trust-all`, and accept any server certificate. Review TLS configurations that set `trust-all=true` and are used by Camel components.
 
 The same components can now also use the key store and trust store of a bridged configuration, for example to present a client certificate.
+
+== AWS 2 S3 extension no longer depends on `aws-crt`
+
+`camel-quarkus-aws2-s3` no longer brings `software.amazon.awssdk.crt:aws-crt` (about 23 MB of native libraries) onto
+the classpath of every application. Camel's S3 component does not need it, and checksums that the JDK can compute,
+such as `CRC32`, `CRC32C`, `SHA1`, `SHA256` and `SHA512`, keep working.
+
+If your application uses an AWS SDK feature that requires the AWS Common Runtime in JVM mode, such as the `CRC64NVME`
+or `XXHASH*` checksum algorithms, add the `software.amazon.awssdk.crt:aws-crt` dependency explicitly. Its version is
+managed by the Camel Quarkus BOM.
