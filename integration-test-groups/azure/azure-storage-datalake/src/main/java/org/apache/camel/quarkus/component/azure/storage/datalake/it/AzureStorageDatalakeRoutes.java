@@ -19,6 +19,7 @@ package org.apache.camel.quarkus.component.azure.storage.datalake.it;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Optional;
 
 import com.azure.storage.file.datalake.models.ListFileSystemsOptions;
 import com.azure.storage.file.datalake.options.FileQueryOptions;
@@ -46,22 +47,25 @@ public class AzureStorageDatalakeRoutes extends RouteBuilder {
 
             /* Consumer examples */
 
-            //Consume a file from the storage datalake into a file using the file component
-            from("azure-storage-datalake://" + AzureStorageDatalakeUtil.getRealAccountKeyFromEnv() + "/" + consumerFilesystem
+            String accountName = Optional.ofNullable(AzureStorageDatalakeUtil.getRealAccountNameFromEnv())
+                    .orElse("test");
+
+            // Consume a file from the storage datalake into a file using the file component
+            from("azure-storage-datalake://" + accountName + "/" + consumerFilesystem
                     + "?fileName=" + CONSUMER_FILE_NAME)
                     .routeId("consumeWithFileComponent")
                     .autoStartup(false)
                     .to("file:" + tmpFolder + "/consumer-files?fileName=" + CONSUMER_FILE_NAME);
 
-            //write to a file without using the file component
-            from("azure-storage-datalake://" + AzureStorageDatalakeUtil.getRealAccountKeyFromEnv() + "/" + consumerFilesystem
+            // write to a file without using the file component
+            from("azure-storage-datalake://" + accountName + "/" + consumerFilesystem
                     + "?fileName=" + CONSUMER_FILE_NAME2 + "&fileDir=" + tmpFolder + "/consumer-files&delay=3000000")
                     .routeId("consumeWithoutFileComponent")
                     .autoStartup(false)
                     .log("File downloaded");
 
-            //batch consumer
-            from("azure-storage-datalake://" + AzureStorageDatalakeUtil.getRealAccountKeyFromEnv() + "/" + consumerFilesystem
+            // batch consumer
+            from("azure-storage-datalake://" + accountName + "/" + consumerFilesystem
                     + "?fileDir=" + tmpFolder + "/consumer-files/batch&path=/&delay=3000000")
                     .routeId("consumeBatch")
                     .autoStartup(false)
