@@ -16,14 +16,20 @@
  */
 package org.apache.camel.quarkus.component.xslt.saxon.it;
 
+import java.nio.file.Files;
+
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.apache.camel.CamelContext;
+import org.apache.camel.CamelExecutionException;
+import org.apache.camel.ProducerTemplate;
 import org.jboss.logging.Logger;
 
 @Path("/xslt-saxon")
@@ -36,6 +42,9 @@ public class XsltSaxonResource {
     @Inject
     CamelContext context;
 
+    @Inject
+    ProducerTemplate producerTemplate;
+
     @Path("/load/component/xslt-saxon")
     @GET
     @Produces(MediaType.TEXT_PLAIN)
@@ -46,5 +55,37 @@ public class XsltSaxonResource {
         }
         LOG.warnf("Could not load [%s] from the Camel context", COMPONENT_XSLT_SAXON);
         return Response.status(500, COMPONENT_XSLT_SAXON + " could not be loaded from the Camel context").build();
+    }
+
+    @Path("/file-collection")
+    @POST
+    @Produces(MediaType.TEXT_PLAIN)
+    public Response fileCollection(@QueryParam("strategy") String strategy, String body) throws Exception {
+        // A stylesheet that reads documents from the file system through collection() and the file: scheme
+        var dir = Files.createTempDirectory("xslt-saxon");
+        var data = Files.createDirectory(dir.resolve("data"));
+        Files.writeString(data.resolve("greeting.xml"), "<greeting>Hello</greeting>");
+        var stylesheet = Files.writeString(dir.resolve("collection.xsl"), """
+                <xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+                    <xsl:output omit-xml-declaration="yes"/>
+                    <xsl:template match="/">
+                        <result><xsl:value-of select="concat(collection('%s?select=*.xml')/greeting, ' ', /name)"/></result>
+                    </xsl:template>
+                </xsl:stylesheet>
+                """.formatted(data.toUri()));
+
+        String uri = "xslt-saxon:file:" + stylesheet;
+        if (strategy != null) {
+            uri += "?transformerFactoryConfigurationStrategy=#" + strategy;
+        }
+        try {
+            return Response.ok(producerTemplate.requestBody(uri, body, String.class)).build();
+        } catch (CamelExecutionException e) {
+            Throwable cause = e;
+            while (cause.getCause() != null) {
+                cause = cause.getCause();
+            }
+            return Response.serverError().entity(cause.getMessage()).build();
+        }
     }
 }
