@@ -8291,6 +8291,11 @@
                 <version>${zookeeper.version}</version>
             </dependency>
             <dependency>
+                <groupId>org.conscrypt</groupId>
+                <artifactId>conscrypt-openjdk-uber</artifactId>
+                <version>${conscrypt.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>org.graalvm.js</groupId>
                 <artifactId>js-language</artifactId>
                 <version>${graal-js.version}</version>
