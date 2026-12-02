@@ -16,6 +16,7 @@
  */
 package org.apache.camel.quarkus.component.support.langchain4j.ql4j.deployment;
 
+import java.lang.reflect.Modifier;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -52,6 +53,7 @@ import org.jboss.jandex.AnnotationTarget;
 import org.jboss.jandex.ClassInfo;
 import org.jboss.jandex.DotName;
 import org.jboss.jandex.IndexView;
+import org.jboss.jandex.MethodInfo;
 import org.jboss.logging.Logger;
 
 import static io.quarkus.arc.deployment.UnremovableBeanBuildItem.beanClassNames;
@@ -110,16 +112,19 @@ class SupportLangchain4jQl4jProcessor {
         // Guardrails are instantiated dynamically
         Set<DotName> guardrailTypes = index.getAllKnownImplementations(InputGuardrail.class)
                 .stream()
+                .filter(SupportLangchain4jQl4jProcessor::isPublicNoArgInstantiable)
                 .map(ClassInfo::name)
                 .collect(Collectors.toSet());
 
         index.getAllKnownImplementations(OutputGuardrail.class)
                 .stream()
+                .filter(SupportLangchain4jQl4jProcessor::isPublicNoArgInstantiable)
                 .map(ClassInfo::name)
                 .forEach(guardrailTypes::add);
 
         index.getAllKnownSubclasses(JSON_EXTRACTOR_OUTPUT_GUARDRAIL)
                 .stream()
+                .filter(SupportLangchain4jQl4jProcessor::isPublicNoArgInstantiable)
                 .map(ClassInfo::name)
                 .forEach(guardrailTypes::add);
 
@@ -141,6 +146,16 @@ class SupportLangchain4jQl4jProcessor {
                         throw new RuntimeException(e);
                     }
                 });
+    }
+
+    /**
+     * Guardrails without a public no-arg constructor cannot be created by the recorder and are skipped. They can
+     * still be attached as instances.
+     */
+    static boolean isPublicNoArgInstantiable(ClassInfo guardrail) {
+        MethodInfo constructor = guardrail.method("<init>");
+        return !Modifier.isAbstract(guardrail.flags()) && Modifier.isPublic(guardrail.flags())
+                && constructor != null && Modifier.isPublic(constructor.flags());
     }
 
     @BuildStep(onlyIf = NativeOrNativeSourcesBuild.class)
