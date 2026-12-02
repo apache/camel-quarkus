@@ -45,6 +45,31 @@ ifeval::[{doc-show-user-guide-link} == true]
 Check the xref:user-guide/index.adoc[User guide] for more information about writing Camel Quarkus applications.
 endif::[]
 
+[id="extensions-aws2-s3-usage"]
+== Usage
+[id="extensions-aws2-s3-usage-optional-aws-crt-dependency"]
+=== Optional `aws-crt` dependency
+
+The extension does not depend on `software.amazon.awssdk.crt:aws-crt`. The AWS SDK only needs it for features
+implemented in the AWS Common Runtime (CRT), such as the `CRC64NVME` and `XXHASH*` checksum algorithms. If you
+use them, add the dependency to your application. Its version is managed by the Camel Quarkus BOM:
+
+[source,xml]
+----
+<dependency>
+    <groupId>software.amazon.awssdk.crt</groupId>
+    <artifactId>aws-crt</artifactId>
+</dependency>
+----
+
+CRT-based checksum algorithms are supported in JVM mode only. Without `aws-crt`, requesting one fails with an error
+asking you to add the dependency.
+
+You can still read objects that carry a `CRC64NVME` checksum, which Amazon S3 computes by default for new objects,
+without `aws-crt`. The SDK then validates the response with another checksum that the response includes, or skips the
+validation.
+
+
 [id="extensions-aws2-s3-ssl-in-native-mode"]
 == SSL in native mode
 

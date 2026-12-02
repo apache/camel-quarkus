@@ -25,8 +25,7 @@ import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.NativeImageResourceBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
-import org.jboss.jandex.DotName;
-import software.amazon.awssdk.core.interceptor.ExecutionInterceptor;
+import org.apache.camel.quarkus.component.aws.commons.deployment.AwsExecutionInterceptors;
 
 class Aws2EksProcessor {
     private static final String FEATURE = "camel-aws2-eks";
@@ -35,8 +34,6 @@ class Aws2EksProcessor {
 
     private static final List<String> INTERCEPTOR_PATHS = List.of(
             "software/amazon/awssdk/global/handlers/execution.interceptors");
-
-    private static final DotName EXECUTION_INTERCEPTOR_NAME = DotName.createSimple(ExecutionInterceptor.class.getName());
 
     @BuildStep
     FeatureBuildItem feature() {
@@ -50,14 +47,9 @@ class Aws2EksProcessor {
 
         INTERCEPTOR_PATHS.forEach(path -> resource.produce(new NativeImageResourceBuildItem(path)));
 
-        List<String> knownInterceptorImpls = combinedIndexBuildItem.getIndex()
-                .getAllKnownImplementations(EXECUTION_INTERCEPTOR_NAME)
-                .stream()
-                .map(c -> c.name().toString()).toList();
-
-        reflectiveClasses.produce(
-                ReflectiveClassBuildItem.builder(knownInterceptorImpls.toArray(new String[knownInterceptorImpls.size()]))
-                        .build());
+        reflectiveClasses.produce(ReflectiveClassBuildItem
+                .builder(AwsExecutionInterceptors.knownImplementations(combinedIndexBuildItem.getIndex()))
+                .build());
 
         reflectiveClasses
                 .produce(ReflectiveClassBuildItem.builder(String.class.getCanonicalName()).methods().build());
