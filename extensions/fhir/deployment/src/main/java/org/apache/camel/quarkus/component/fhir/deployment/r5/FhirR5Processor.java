@@ -27,6 +27,7 @@ import io.quarkus.deployment.annotations.ExecutionTime;
 import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.nativeimage.NativeImageResourceBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
+import io.quarkus.deployment.builditem.nativeimage.RuntimeInitializedClassBuildItem;
 import jakarta.inject.Singleton;
 import org.apache.camel.quarkus.component.fhir.FhirContextRecorder;
 import org.apache.camel.quarkus.component.fhir.FhirFlags;
@@ -53,6 +54,12 @@ public class FhirR5Processor {
     @BuildStep(onlyIf = FhirFlags.R5Enabled.class)
     NativeImageResourceBuildItem nativeImageResources() {
         return new NativeImageResourceBuildItem(FHIR_VERSION_PROPERTIES);
+    }
+
+    @BuildStep(onlyIf = FhirFlags.R5Enabled.class)
+    RuntimeInitializedClassBuildItem runtimeInitializedClasses() {
+        // Depends on the optional org.fhir:ucum library, which may be missing at build time
+        return new RuntimeInitializedClassBuildItem("org.hl7.fhir.r5.fhirpath.FHIRPathEngine");
     }
 
     @BuildStep(onlyIf = FhirFlags.R5Enabled.class)
