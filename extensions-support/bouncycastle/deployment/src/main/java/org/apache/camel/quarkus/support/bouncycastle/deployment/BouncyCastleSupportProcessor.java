@@ -25,14 +25,11 @@ import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.annotations.ExecutionTime;
 import io.quarkus.deployment.annotations.Record;
-import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.IndexDependencyBuildItem;
-import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.RuntimeInitializedClassBuildItem;
 import io.quarkus.security.deployment.BouncyCastleProviderBuildItem;
 import io.quarkus.security.deployment.SecurityConfig;
 import org.apache.camel.quarkus.support.bouncycastle.BouncyCastleRecorder;
-import org.jboss.jandex.IndexView;
 
 public class BouncyCastleSupportProcessor {
 
@@ -62,21 +59,6 @@ public class BouncyCastleSupportProcessor {
     @BuildStep
     IndexDependencyBuildItem indexBouncyCastle() {
         return new IndexDependencyBuildItem("org.bouncycastle", "bcprov-jdk18on");
-    }
-
-    @BuildStep()
-    ReflectiveClassBuildItem registerForReflection(CombinedIndexBuildItem combinedIndex) {
-        IndexView index = combinedIndex.getIndex();
-
-        String[] dtos = index.getKnownClasses().stream()
-                .map(ci -> ci.name().toString())
-                .filter(n -> n.startsWith("org.bouncycastle.jcajce.provider.digest.") ||
-                        n.startsWith("org.bouncycastle.jcajce.provider.symmetric.") ||
-                        n.startsWith("org.bouncycastle.jcajce.provider.asymmetric.") ||
-                        n.startsWith("org.bouncycastle.jcajce.provider.keystore."))
-                .toArray(String[]::new);
-
-        return ReflectiveClassBuildItem.builder(dtos).build();
     }
 
     @BuildStep(onlyIfNot = FipsProviderConfigured.class)
