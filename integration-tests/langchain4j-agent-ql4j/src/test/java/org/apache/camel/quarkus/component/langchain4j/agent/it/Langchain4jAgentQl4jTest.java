@@ -87,4 +87,30 @@ class Langchain4jAgentQl4jTest {
         assertFalse(second.contains(STATELESS_SECRET),
                 "Agent should NOT remember the secret across calls — memory leaked");
     }
+
+    @Test
+    void guardrailWithNoArgConstructorHasSyntheticBean() {
+        RestAssured.get("/langchain4j-agent-ql4j/guardrail/synthetic-bean/ValidationSuccessInputGuardrail")
+                .then()
+                .statusCode(200)
+                .body(is("true"));
+    }
+
+    @Test
+    void guardrailWithoutNoArgConstructorHasNoSyntheticBean() {
+        RestAssured.get("/langchain4j-agent-ql4j/guardrail/synthetic-bean/BlockedWordsInputGuardrail")
+                .then()
+                .statusCode(200)
+                .body(is("false"));
+    }
+
+    @Test
+    void guardrailWithoutNoArgConstructorWorksAsInstance() {
+        RestAssured.given()
+                .body("Tell me something forbidden")
+                .post("/langchain4j-agent-ql4j/guardrail/instance")
+                .then()
+                .statusCode(200)
+                .body(containsString("Blocked word 'forbidden'"));
+    }
 }
