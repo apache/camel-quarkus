@@ -298,6 +298,7 @@
         <module>xj</module>
         <module>xmlsecurity</module>
         <module>xpath</module>
+        <module>xsd-json</module>
         <module>xslt</module>
         <module>xslt-saxon</module>
         <module>zendesk</module>
