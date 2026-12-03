@@ -50,8 +50,10 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.camel.test.junit6.ContextManagerFactory;
 import org.apache.camel.test.junit6.TestExecutionConfiguration;
 import org.apache.camel.test.junit6.TestSupport;
+import org.apache.camel.test.junit6.util.CamelContextTestHelper;
 import org.apache.camel.test.junit6.util.ExtensionHelper;
 import org.apache.camel.test.junit6.util.RouteCoverageDumperExtension;
+import org.apache.camel.test.junit6.util.RouteDumperExtension;
 import org.apache.camel.util.StopWatch;
 import org.apache.camel.util.function.ThrowingConsumer;
 import org.eclipse.microprofile.config.ConfigProvider;
@@ -280,6 +282,12 @@ public class CamelQuarkusTestSupport extends AbstractTestSupport
                     new RouteCoverageDumperExtension((ModelCamelContext) context));
         } else {
             ExtensionHelper.testEndFooter(getClass(), currentTestName, time);
+        }
+
+        // Dumped before the test routes are removed and advice is reverted, so that the output includes them
+        String dumpRoute = CamelContextTestHelper.getRouteDump(getDumpRoute());
+        if (dumpRoute != null && !"false".equals(dumpRoute)) {
+            new RouteDumperExtension((ModelCamelContext) context).dumpRoute(getClass(), currentTestName, dumpRoute);
         }
 
         if (testConfigurationBuilder.isCreateCamelContextPerClass()) {

@@ -218,6 +218,9 @@ class GreetingTest {
 | `isDumpRouteCoverage()`
 | `dumpRouteCoverage`
 
+| `getDumpRoute()`
+| `dumpRoute` for `xml` and `yaml`, or `dumpRouteDiagramFolder` for `png`
+
 | `doBeforeEach()`, `doAfterEach()`, `doAfterConstruct()`, `doAfterAll()`
 | JUnit `@BeforeEach`, `@AfterEach`, `@BeforeAll`, `@AfterAll`
 |===
