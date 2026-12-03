@@ -20,6 +20,9 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import org.junit.jupiter.api.Test;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.is;
+
 @QuarkusTest
 class XsltSaxonTest {
 
@@ -31,4 +34,24 @@ class XsltSaxonTest {
                 .statusCode(200);
     }
 
+    @Test
+    public void fileCollectionDisallowedByDefault() {
+        RestAssured.given()
+                .body("<name>Camel</name>")
+                .post("/xslt-saxon/file-collection")
+                .then()
+                .statusCode(500)
+                .body(containsString("URI scheme 'file' has been disallowed"));
+    }
+
+    @Test
+    public void fileCollectionAllowedByTransformerFactoryConfigurationStrategy() {
+        RestAssured.given()
+                .queryParam("strategy", "allowFileAccess")
+                .body("<name>Camel</name>")
+                .post("/xslt-saxon/file-collection")
+                .then()
+                .statusCode(200)
+                .body(is("<result>Hello Camel</result>"));
+    }
 }
