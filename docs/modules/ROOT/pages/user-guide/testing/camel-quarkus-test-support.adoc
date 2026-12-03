@@ -304,6 +304,49 @@ Advice modifications are automatically cleaned up between test methods to preven
 * Advice from one test doesn't affect subsequent tests
 * Tests remain independent and can run in any order
 
+== Route dumps and route diagrams
+
+Override `getDumpRoute` to write the routes to files after each test method, including the routes and advice of the test class.
+
+[cols="1,2,2"]
+|===
+| Format | Default folder | Required dependency
+
+| `png`
+| `target/camel-route-diagram`
+| `camel-quarkus-diagram`
+
+| `xml`
+| `target/camel-route-dump`
+| `camel-quarkus-xml-io-dsl`
+
+| `yaml`
+| `target/camel-route-dump`
+| `camel-quarkus-yaml-io`
+|===
+
+For example, to write PNG route diagrams:
+
+[source,java]
+----
+@QuarkusTest
+class RouteDiagramTest extends CamelQuarkusTestSupport {
+    @Override
+    public String getDumpRoute() {
+        return "png";
+    }
+
+    @Test
+    void dumpRouteDiagrams() {
+    }
+}
+----
+
+The `CamelTestRouteDump` system property sets the format for all tests, and takes precedence over `getDumpRoute`.
+The `CamelTestRouteDumpDir` system property changes the folder.
+
+NOTE: Route diagrams are overwritten by each test method that dumps the same routes.
+
 == Limitations
 
 === Test lifecycle methods from `CamelTestSupport`
