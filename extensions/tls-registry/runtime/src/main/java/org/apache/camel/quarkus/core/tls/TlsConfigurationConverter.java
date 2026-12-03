@@ -20,10 +20,12 @@ import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.security.KeyStore;
 import java.security.PrivateKey;
+import java.security.SecureRandom;
 import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HexFormat;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -54,9 +56,6 @@ import org.slf4j.LoggerFactory;
  */
 final class TlsConfigurationConverter {
     private static final Logger LOG = LoggerFactory.getLogger(TlsConfigurationConverter.class);
-    // The KeyStore API needs a password to hold a private key, and components need it to read the key
-    // back, so getKeyManagers() returns it together with the in-memory copy. At least 32 characters for FIPS providers, as Vert.x does
-    private static final String KEY_STORE_DUMMY_PASSWORD = "camel-quarkus-tls-registry-in-memory-key-store";
 
     private TlsConfigurationConverter() {
         // Utility class
@@ -101,6 +100,7 @@ final class TlsConfigurationConverter {
             // Copied on first use, since most components never read it. A certificate reload replaces this whole
             // bean, see TlsRegistryHelper.registerOrUpdateBean
             private KeyStore keyStoreCopy;
+            private String keyStorePassword;
             private boolean keyStoreCopied;
 
             @Override
@@ -138,14 +138,15 @@ final class TlsConfigurationConverter {
                 }
 
                 KeyManagersParameters kmp = new KeyManagersParameters();
-                kmp.setKeyStore(keyStoreParameters(keyStore, KEY_STORE_DUMMY_PASSWORD));
-                kmp.setKeyPassword(KEY_STORE_DUMMY_PASSWORD);
+                kmp.setKeyStore(keyStoreParameters(keyStore, keyStorePassword));
+                kmp.setKeyPassword(keyStorePassword);
                 return kmp;
             }
 
             private synchronized KeyStore keyStoreCopy() {
                 if (!keyStoreCopied) {
-                    keyStoreCopy = copyKeyEntries(tlsConfig, name, vertx);
+                    keyStorePassword = generatePassword();
+                    keyStoreCopy = copyKeyEntries(tlsConfig, name, vertx, keyStorePassword);
                     keyStoreCopied = true;
                 }
                 return keyStoreCopy;
@@ -177,7 +178,7 @@ final class TlsConfigurationConverter {
 
     /**
      * Copy the private keys and certificate chains of a Quarkus TLS configuration into a new in-memory key store
-     * protected by {@link #KEY_STORE_DUMMY_PASSWORD}.
+     * protected by the given password.
      *
      * Components that build their own KeyManagerFactory from {@link SSLContextParameters#getKeyManagers()} need the
      * key password alongside the key store. The password of the key store loaded by Quarkus is not available to
@@ -187,7 +188,7 @@ final class TlsConfigurationConverter {
      *
      * @return the key store, or null when the configuration has no key store
      */
-    private static KeyStore copyKeyEntries(TlsConfiguration tlsConfig, String name, Vertx vertx) {
+    private static KeyStore copyKeyEntries(TlsConfiguration tlsConfig, String name, Vertx vertx, String password) {
         KeyCertOptions options = tlsConfig.getKeyStoreOptions();
         KeyStore source = tlsConfig.getKeyStore();
         if (options == null || source == null) {
@@ -219,7 +220,7 @@ final class TlsConfigurationConverter {
                 PrivateKey key = keyManager.getPrivateKey(alias);
                 X509Certificate[] chain = keyManager.getCertificateChain(alias);
                 if (key != null && chain != null && chain.length > 0) {
-                    copy.setKeyEntry(alias, key, KEY_STORE_DUMMY_PASSWORD.toCharArray(), chain);
+                    copy.setKeyEntry(alias, key, password.toCharArray(), chain);
                 }
             }
 
@@ -232,6 +233,16 @@ final class TlsConfigurationConverter {
             throw new IllegalStateException(
                     "Failed to read the key material of Quarkus TLS configuration '" + name + "'", e);
         }
+    }
+
+    /**
+     * Generate the password of an in-memory key store. The KeyStore API needs one to hold a private key, and components
+     * need it to read the key back. At 64 characters it meets the minimum of 32 for FIPS providers.
+     */
+    private static String generatePassword() {
+        byte[] bytes = new byte[32];
+        new SecureRandom().nextBytes(bytes);
+        return HexFormat.of().formatHex(bytes);
     }
 
     /**
