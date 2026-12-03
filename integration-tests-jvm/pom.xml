@@ -39,6 +39,7 @@
         <module>azure-files</module>
         <module>barcode</module>
         <module>bonita</module>
+        <module>chaos</module>
         <module>chatscript</module>
         <module>chunk</module>
         <module>cli-connector</module>
