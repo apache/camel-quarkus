@@ -47,21 +47,6 @@ endif::[]
 [id="extensions-fop-camel-quarkus-limitations"]
 == Camel Quarkus limitations
 
-[id="extensions-fop-limitations-jdk-25"]
-=== JDK 25+
-
-Due to an https://issues.apache.org/jira/browse/FOP-3275[issue] with Apache FOP encountered with JDK 25+, https://www.saxonica.com/documentation12/documentation.html[`Saxon-HE`] is required to avoid reentrant XML parsing problems.
-
-`Saxon-HE` can be added to your application as follows.
-
-[source,xml]
-----
-<dependency>
-    <groupId>net.sf.saxon</groupId>
-    <artifactId>Saxon-HE</artifactId>
-</dependency>
-----
-
 [id="extensions-fop-limitations-supported-output-types"]
 === Supported Output Types
 
