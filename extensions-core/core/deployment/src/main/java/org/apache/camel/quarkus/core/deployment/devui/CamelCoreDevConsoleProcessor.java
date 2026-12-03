@@ -16,11 +16,14 @@
  */
 package org.apache.camel.quarkus.core.deployment.devui;
 
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import io.quarkus.deployment.IsDevelopment;
 import io.quarkus.deployment.annotations.BuildProducer;
@@ -31,11 +34,14 @@ import io.quarkus.deployment.annotations.Record;
 import io.quarkus.devjsonrpc.spi.JsonRPCProvidersBuildItem;
 import io.quarkus.devui.spi.page.CardPageBuildItem;
 import io.quarkus.devui.spi.page.Page;
+import org.apache.camel.quarkus.core.deployment.spi.CamelServiceBuildItem;
 import org.apache.camel.quarkus.devui.CamelCoreDevUIRecorder;
 import org.apache.camel.quarkus.devui.CamelCoreDevUIService;
+import org.apache.camel.quarkus.devui.CamelExpressionEvaluatorDevUIService;
 
 @BuildSteps(onlyIf = IsDevelopment.class)
 public class CamelCoreDevConsoleProcessor {
+    private static final String LANGUAGE_SERVICE_PATH = "META-INF/services/org/apache/camel/language";
 
     @BuildStep
     void createDevUICards(BuildProducer<CardPageBuildItem> cardsProducer) {
@@ -78,6 +84,12 @@ public class CamelCoreDevConsoleProcessor {
                 .icon("font-awesome-solid:bolt-lightning")
                 .componentLink("qwc-camel-core-events.js")
                 .metadata(CamelDevUIConstants.CONSOLE_ID_METADATA_KEY, "event"));
+
+        cardPageBuildItem.addPage(Page.webComponentPageBuilder()
+                .title("Expression Evaluator")
+                .icon("font-awesome-solid:flask")
+                .componentLink("qwc-camel-core-expression-evaluator.js")
+                .metadata(CamelDevUIConstants.CONSOLE_ID_METADATA_KEY, CamelDevUIConstants.CONSOLE_ID_NONE));
 
         cardPageBuildItem.addPage(Page.webComponentPageBuilder()
                 .title("Inflight Exchanges")
@@ -123,6 +135,32 @@ public class CamelCoreDevConsoleProcessor {
     @BuildStep
     JsonRPCProvidersBuildItem createJsonRPCServiceForCache() {
         return new JsonRPCProvidersBuildItem(CamelCoreDevUIService.class);
+    }
+
+    @BuildStep
+    JsonRPCProvidersBuildItem createJsonRPCServiceForExpressionEvaluator() {
+        return new JsonRPCProvidersBuildItem(CamelExpressionEvaluatorDevUIService.class);
+    }
+
+    @BuildStep
+    @Record(ExecutionTime.STATIC_INIT)
+    void recordExpressionEvaluatorLanguages(
+            CamelCoreDevUIRecorder recorder,
+            List<CamelServiceBuildItem> camelServices) {
+        List<String> languageNames = camelServices.stream()
+                .map(CamelServiceBuildItem::getPath)
+                .filter(CamelCoreDevConsoleProcessor::isLanguageService)
+                .map(path -> path.getFileName().toString())
+                .distinct()
+                .sorted()
+                .collect(Collectors.toCollection(ArrayList::new));
+        recorder.setExpressionEvaluatorLanguages(languageNames);
+    }
+
+    private static boolean isLanguageService(Path path) {
+        // The path may belong to a jar file system, so compare its string form rather than Path instances
+        Path parent = path.getParent();
+        return parent != null && LANGUAGE_SERVICE_PATH.equals(parent.toString().replace('\\', '/'));
     }
 
     @BuildStep
