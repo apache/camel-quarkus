@@ -39,11 +39,6 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-resteasy</artifactId>
         </dependency>
-        <!-- TODO: Remove this - https://github.com/apache/camel-quarkus/issues/7936 -->
-        <dependency>
-            <groupId>net.sf.saxon</groupId>
-            <artifactId>Saxon-HE</artifactId>
-        </dependency>
 
         <!-- test dependencies -->
         <dependency>
