@@ -7356,6 +7356,21 @@
                 <version>${jsch.version}</version>
             </dependency>
             <dependency>
+                <groupId>com.github.victools</groupId>
+                <artifactId>jsonschema-generator</artifactId>
+                <version>${jsonschema-generator.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.victools</groupId>
+                <artifactId>jsonschema-module-jackson</artifactId>
+                <version>${jsonschema-generator.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.victools</groupId>
+                <artifactId>jsonschema-module-swagger-2</artifactId>
+                <version>${jsonschema-generator.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>com.google.api</groupId>
                 <artifactId>api-common</artifactId>
                 <version>${google-cloud-api-common.version}</version>

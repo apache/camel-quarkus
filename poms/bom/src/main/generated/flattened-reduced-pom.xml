@@ -404,6 +404,21 @@
         <version>2.28.8</version>
       </dependency>
       <dependency>
+        <groupId>com.github.victools</groupId>
+        <artifactId>jsonschema-generator</artifactId>
+        <version>5.0.0</version>
+      </dependency>
+      <dependency>
+        <groupId>com.github.victools</groupId>
+        <artifactId>jsonschema-module-jackson</artifactId>
+        <version>5.0.0</version>
+      </dependency>
+      <dependency>
+        <groupId>com.github.victools</groupId>
+        <artifactId>jsonschema-module-swagger-2</artifactId>
+        <version>5.0.0</version>
+      </dependency>
+      <dependency>
         <groupId>com.google.api</groupId>
         <artifactId>api-common</artifactId>
         <version>2.64.0</version>
@@ -1269,12 +1284,12 @@
       <dependency>
         <groupId>io.quarkiverse.mcp</groupId>
         <artifactId>quarkus-mcp-server-http</artifactId>
-        <version>2.1.0</version>
+        <version>3.0.0.Alpha1</version>
       </dependency>
       <dependency>
         <groupId>io.quarkiverse.mcp</groupId>
         <artifactId>quarkus-mcp-server-http-deployment</artifactId>
-        <version>2.1.0</version>
+        <version>3.0.0.Alpha1</version>
       </dependency>
       <dependency>
         <groupId>io.quarkiverse.messaginghub</groupId>
