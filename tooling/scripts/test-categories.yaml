@@ -227,6 +227,7 @@ group-11:
   - velocity
   - xj
   - xml-grouped
+  - xsd-json
   - xslt-saxon
 group-12:
   - ai-resource
