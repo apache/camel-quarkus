@@ -48,6 +48,7 @@ abstract class AbstractQdrantTestResource implements QuarkusTestResourceLifecycl
 
         DockerImageName qdrantImageName = DockerImageName.parse(QDRANT_IMAGE).asCompatibleSubstituteFor("qdrant/qdrant");
         QdrantContainer container = new QdrantContainer(qdrantImageName)
+                .withEnv("QDRANT__TELEMETRY_DISABLED", "true")
                 .withLogConsumer(new Slf4jLogConsumer(LOG));
 
         // Configure authentication if enabled

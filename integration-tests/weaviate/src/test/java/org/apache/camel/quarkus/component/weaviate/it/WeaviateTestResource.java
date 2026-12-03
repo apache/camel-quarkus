@@ -38,6 +38,8 @@ public class WeaviateTestResource implements QuarkusTestResourceLifecycleManager
             .asCompatibleSubstituteFor("semitechnologies/weaviate");
 
     private final WeaviateContainer container = new WeaviateContainer(WEAVIATE_IMAGE)
+            .withEnv("GCE_METADATA_HOST", "127.0.0.1")
+            .withEnv("DISABLE_TELEMETRY", "true")
             .withStartupTimeout(Duration.ofMinutes(3L));
 
     @Override
