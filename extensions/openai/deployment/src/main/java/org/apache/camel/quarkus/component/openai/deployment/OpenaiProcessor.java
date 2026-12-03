@@ -30,6 +30,7 @@ import io.quarkus.deployment.Capability;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.AdditionalIndexedClassesBuildItem;
+import io.quarkus.deployment.builditem.BytecodeTransformerBuildItem;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.IndexDependencyBuildItem;
@@ -40,16 +41,22 @@ import io.quarkus.deployment.builditem.nativeimage.ReflectiveHierarchyBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ServiceProviderBuildItem;
 import io.quarkus.deployment.pkg.builditem.CurateOutcomeBuildItem;
 import io.quarkus.deployment.pkg.steps.NativeOrNativeSourcesBuild;
+import io.quarkus.gizmo.Gizmo;
 import io.quarkus.jackson.deployment.IgnoreJsonDeserializeClassBuildItem;
 import io.quarkus.maven.dependency.ArtifactKey;
 import io.quarkus.paths.PathFilter;
+import org.apache.camel.quarkus.component.openai.JsonSchemaGeneratorSupport;
 import org.apache.camel.util.StringHelper;
 import org.jboss.jandex.ClassInfo;
 import org.jboss.jandex.DotName;
 import org.jboss.jandex.Type;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
 
 class OpenaiProcessor {
     private static final String FEATURE = "camel-openai";
+    private static final String STRUCTURED_OUTPUTS_CLASS = "com.openai.core.StructuredOutputsKt";
     private static final String OPENAI_MODELS_PACKAGE = "com.openai.models.";
     // The model packages backing the operations of the Camel OpenAI component, plus the packages they depend on
     private static final Set<String> OPENAI_MODELS_SUB_PACKAGES = Set.of(
@@ -98,12 +105,10 @@ class OpenaiProcessor {
         // the MCP client (mcpServer.* endpoint options) resolves its JSON mapper and schema
         // validator through java.util.ServiceLoader; without these registrations a native
         // application fails at runtime with "No McpJsonMapperSupplier available"
-        serviceProvider.produce(new ServiceProviderBuildItem(
-                "io.modelcontextprotocol.json.McpJsonMapperSupplier",
-                "io.modelcontextprotocol.json.jackson2.JacksonMcpJsonMapperSupplier"));
-        serviceProvider.produce(new ServiceProviderBuildItem(
-                "io.modelcontextprotocol.json.schema.JsonSchemaValidatorSupplier",
-                "io.modelcontextprotocol.json.schema.jackson2.JacksonJsonSchemaValidatorSupplier"));
+        serviceProvider.produce(
+                ServiceProviderBuildItem.allProvidersFromClassPath("io.modelcontextprotocol.json.McpJsonMapperSupplier"));
+        serviceProvider.produce(ServiceProviderBuildItem
+                .allProvidersFromClassPath("io.modelcontextprotocol.json.schema.JsonSchemaValidatorSupplier"));
     }
 
     @BuildStep(onlyIf = NativeOrNativeSourcesBuild.class)
@@ -146,6 +151,12 @@ class OpenaiProcessor {
                 .builder(Type.create(ChatCompletionChunk.class)).ignoreNested(false)
                 .build());
 
+        // Jackson 2 serializers referenced from @JsonSerialize on openai-java classes
+        reflectiveClass.produce(ReflectiveClassBuildItem.builder(
+                "com.fasterxml.jackson.databind.ser.std.NullSerializer",
+                "com.openai.core.JsonMissing$Serializer")
+                .build());
+
         // Make quarkus-kotlin optional since not everything it provides is required
         if (capabilities.isMissing(Capability.KOTLIN)) {
             Stream.of(JsonField.class.getName(), JsonValue.class.getName())
@@ -182,6 +193,18 @@ class OpenaiProcessor {
         }
     }
 
+    @BuildStep
+    BytecodeTransformerBuildItem transformStructuredOutputs() {
+        // openai-java is compiled against jsonschema-generator 4.x, where SchemaGenerator.generateSchema returns a Jackson 2
+        // ObjectNode. In 5.x it returns a Jackson 3 ObjectNode, so the result must be converted.
+        // TODO: Remove when https://github.com/apache/camel-quarkus/issues/9620 is resolved
+        return new BytecodeTransformerBuildItem.Builder()
+                .setClassToTransform(STRUCTURED_OUTPUTS_CLASS)
+                .setCacheable(true)
+                .setVisitorFunction((className, classVisitor) -> new StructuredOutputsClassVisitor(classVisitor))
+                .build();
+    }
+
     private static boolean isRequiredClass(String className) {
         if (!className.startsWith(OPENAI_MODELS_PACKAGE)) {
             return true;
@@ -204,5 +227,48 @@ class OpenaiProcessor {
                         "META-INF/native-image/reflect-config.json",
                         "META-INF/native-image/resource-config.json",
                         "META-INF/native-image/serialization-config.json"));
+    }
+
+    private static final class StructuredOutputsClassVisitor extends ClassVisitor {
+        private static final String GENERATE_SCHEMA_DESCRIPTOR = "(Ljava/lang/reflect/Type;[Ljava/lang/reflect/Type;)";
+        private static final String JACKSON_2_OBJECT_NODE = "Lcom/fasterxml/jackson/databind/node/ObjectNode;";
+        private static final String JACKSON_3_OBJECT_NODE = "Ltools/jackson/databind/node/ObjectNode;";
+        private boolean transformed;
+
+        private StructuredOutputsClassVisitor(ClassVisitor classVisitor) {
+            super(Gizmo.ASM_API_VERSION, classVisitor);
+        }
+
+        @Override
+        public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+            MethodVisitor visitor = super.visitMethod(access, name, descriptor, signature, exceptions);
+            return new MethodVisitor(Gizmo.ASM_API_VERSION, visitor) {
+                @Override
+                public void visitMethodInsn(int opcode, String owner, String methodName, String methodDescriptor,
+                        boolean isInterface) {
+                    if (owner.equals("com/github/victools/jsonschema/generator/SchemaGenerator")
+                            && methodName.equals("generateSchema")
+                            && methodDescriptor.equals(GENERATE_SCHEMA_DESCRIPTOR + JACKSON_2_OBJECT_NODE)) {
+                        super.visitMethodInsn(opcode, owner, methodName, GENERATE_SCHEMA_DESCRIPTOR + JACKSON_3_OBJECT_NODE,
+                                isInterface);
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC,
+                                JsonSchemaGeneratorSupport.class.getName().replace('.', '/'), "toJackson2",
+                                "(Ljava/lang/Object;)" + JACKSON_2_OBJECT_NODE, false);
+                        transformed = true;
+                    } else {
+                        super.visitMethodInsn(opcode, owner, methodName, methodDescriptor, isInterface);
+                    }
+                }
+            };
+        }
+
+        @Override
+        public void visitEnd() {
+            if (!transformed) {
+                throw new IllegalStateException("Expected SchemaGenerator.generateSchema call not found in "
+                        + STRUCTURED_OUTPUTS_CLASS);
+            }
+            super.visitEnd();
+        }
     }
 }
