@@ -157,6 +157,7 @@ group-08:
   - master-file
   - pdf
   - pinecone
+  - pgvector
   - pqc
   - saxon
   - sjms-artemis-client
