@@ -16,6 +16,8 @@
  */
 package org.apache.camel.quarkus.component.micrometer;
 
+import java.util.Optional;
+
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.composite.CompositeMeterRegistry;
 import io.quarkus.runtime.RuntimeValue;
@@ -37,9 +39,15 @@ import org.apache.camel.quarkus.component.micrometer.CamelMicrometerConfig.Metri
 import org.apache.camel.quarkus.component.micrometer.CamelMicrometerConfig.RoutePolicyLevel;
 import org.apache.camel.spi.CamelContextCustomizer;
 import org.apache.camel.spi.ManagementStrategy;
+import org.eclipse.microprofile.config.Config;
+import org.eclipse.microprofile.config.ConfigProvider;
+import org.jboss.logging.Logger;
 
 @Recorder
 public class CamelMicrometerRecorder {
+
+    private static final Logger LOG = Logger.getLogger(CamelMicrometerRecorder.class);
+    private static final String PROMETHEUS_REGISTRY_CLASS_NAME = "PrometheusMeterRegistry";
 
     public RuntimeValue<CamelContextCustomizer> createContextCustomizer(CamelMicrometerConfig config) {
         return new RuntimeValue<>(new MicrometerContextCustomizer(config));
@@ -48,6 +56,47 @@ public class CamelMicrometerRecorder {
     public RuntimeValue<CamelContextCustomizer> createRuntimeContextCustomizer(CamelMicrometerConfig config,
             RuntimeValue<MeterRegistry> meterRegistry) {
         return new RuntimeValue<>(new MicrometerRuntimeContextCustomizer(config, meterRegistry.getValue()));
+    }
+
+    static void logPrometheusScrapeLocation(MeterRegistry rootMeterRegistry) {
+        if (!(rootMeterRegistry instanceof CompositeMeterRegistry)) {
+            return;
+        }
+
+        boolean prometheusPresent = ((CompositeMeterRegistry) rootMeterRegistry).getRegistries()
+                .stream()
+                .anyMatch(registry -> PROMETHEUS_REGISTRY_CLASS_NAME.equals(registry.getClass().getSimpleName()));
+        if (!prometheusPresent) {
+            return;
+        }
+
+        Config config = ConfigProvider.getConfig();
+        boolean managementEnabled = config.getOptionalValue("quarkus.management.enabled", Boolean.class).orElse(false);
+
+        int port;
+        String rootPath;
+        if (managementEnabled) {
+            port = config.getOptionalValue("quarkus.management.port", Integer.class).orElse(9000);
+            rootPath = config.getOptionalValue("quarkus.management.root-path", String.class).orElse("/q");
+        } else {
+            port = config.getOptionalValue("quarkus.http.port", Integer.class).orElse(8080);
+            rootPath = config.getOptionalValue("quarkus.http.non-application-root-path", String.class).orElse("q");
+        }
+
+        String metricsPath = config.getOptionalValue("quarkus.micrometer.export.prometheus.path", String.class)
+                .orElse("metrics");
+        // An absolute path is used as is, a relative one is resolved against the non application root path
+        String path = metricsPath.startsWith("/") ? metricsPath : joinPaths(rootPath, metricsPath);
+
+        LOG.infof("MicrometerPrometheus enabled on port %d with path %s", port, path);
+    }
+
+    private static String joinPaths(String rootPath, String path) {
+        String root = Optional.of(rootPath).filter(p -> !p.isEmpty()).orElse("/");
+        if (!root.startsWith("/")) {
+            root = "/" + root;
+        }
+        return root.endsWith("/") ? root + path : root + "/" + path;
     }
 
     public void configureDefaultRegistry(RuntimeValue<MeterRegistry> rootMeterRegistry) {
@@ -133,6 +182,13 @@ public class CamelMicrometerRecorder {
 
         @Override
         public void configure(CamelContext camelContext) {
+            try {
+                logPrometheusScrapeLocation(meterRegistry);
+            } catch (RuntimeException e) {
+                // Logging the scrape location is informational only and must never prevent CamelContext startup
+                LOG.debugf(e, "Unable to determine the Prometheus scrape location");
+            }
+
             if (config.enableInstrumentedThreadPoolFactory()) {
                 InstrumentedThreadPoolFactory instrumentedThreadPoolFactory = new InstrumentedThreadPoolFactory(meterRegistry,
                         camelContext.getExecutorServiceManager().getThreadPoolFactory());
