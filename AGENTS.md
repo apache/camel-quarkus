@@ -31,7 +31,7 @@ Apache Camel Quarkus provides Quarkus extensions for Apache Camel components, en
 - Java 21+
 - GraalVM 25+ / Mandrel 25+
 - Maven 3.9.11+ (For convenience the maven wrapper is provided in the root directory and can be invoked as `./mvnw` or `./mvnw.cmd`)
-- Apache Camel 4.x, Quarkus 3.x. Check `pom.xml` for the current Camel, and Quarkus versions used.
+- Apache Camel 4.x, Quarkus 4.x. Check `pom.xml` for the current Camel, and Quarkus versions used.
 
 ## Repository Structure
 ```
@@ -289,6 +289,15 @@ Edit `quarkus.version` in the project root `pom.xml`.
 ```bash
 ./mvnw -N cq:promote -Dcq.artifactIdBase=kafka
 ```
+
+## Branches & Backporting
+- `main`: Quarkus 4, Vert.x 5, Jackson 3 (`tools.jackson`), Java 21+
+- `3.x` LTS branches (e.g. `3.40.x`): Quarkus 3, Vert.x 4, Jackson 2 (`com.fasterxml.jackson`), Java 17+
+
+When cherry-picking from `main` to a 3.x branch, a clean cherry-pick can still fail to compile
+because of these API differences. Before pushing, grep the picked changes for `tools.jackson` and
+other Quarkus 4-only APIs, then build and test the affected modules
+(e.g. `./mvnw test -pl <changed modules>`).
 
 ## Commit Messages
 Reference GitHub issues when applicable.
