@@ -24,6 +24,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.ValidatableResponse;
+import io.smallrye.common.os.OS;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -33,6 +34,8 @@ import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.hamcrest.Matchers.containsString;
@@ -42,6 +45,14 @@ import static org.hamcrest.Matchers.startsWith;
 
 @QuarkusTest
 class TikaTest {
+
+    @BeforeEach
+    public void beforeEach() {
+        // Disable on GitHub Actions Windows runners, as FopTest and PdfTest do: parsing a PDF makes
+        // PDFBox build its on-disk font cache, which is too slow and whose restore is too unreliable there
+        Assumptions.assumeFalse(OS.current().equals(OS.WINDOWS) && "true".equals(System.getenv("CI")));
+    }
+
     @Test
     public void testOffice() throws Exception {
         testParse("test.doc", "application/x-tika-msoffice", null);

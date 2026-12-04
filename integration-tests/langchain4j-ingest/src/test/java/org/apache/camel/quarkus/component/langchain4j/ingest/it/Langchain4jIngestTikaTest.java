@@ -23,7 +23,9 @@ import java.util.concurrent.TimeUnit;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import io.smallrye.common.os.OS;
 import org.awaitility.Awaitility;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -41,6 +43,11 @@ class Langchain4jIngestTikaTest {
 
     @Test
     void pdfIsParsedAndIngested() throws Exception {
+        // Disable on GitHub Actions Windows runners, as FopTest does: building PDFBox's on-disk font
+        // cache (the fixture's non-embedded Helvetica consults the system font provider) is too slow
+        // and restoring saved caches is too unreliable there
+        Assumptions.assumeFalse(OS.current().equals(OS.WINDOWS) && "true".equals(System.getenv("CI")));
+
         RestAssured.given().contentType(ContentType.BINARY)
                 .body(getClass().getResourceAsStream("/pump.pdf").readAllBytes())
                 .post("/langchain4j-ingest/binary/reports/pump.pdf")
@@ -48,7 +55,7 @@ class Langchain4jIngestTikaTest {
 
         // generous on purpose: the first PDF parse on a fresh machine builds PDFBox's on-disk
         // font cache (the fixture's non-embedded Helvetica consults the system font provider),
-        // which alone exceeds the usual timeout on Windows CI runners
+        // which alone can exceed the usual timeout
         Awaitility.await().atMost(3, TimeUnit.MINUTES).pollInterval(500, TimeUnit.MILLISECONDS)
                 .untilAsserted(() -> {
                     Map<String, String> hit = Langchain4jIngestTest.hit(
