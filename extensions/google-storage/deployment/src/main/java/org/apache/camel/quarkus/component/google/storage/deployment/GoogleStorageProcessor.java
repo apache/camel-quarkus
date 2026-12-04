@@ -16,6 +16,8 @@
  */
 package org.apache.camel.quarkus.component.google.storage.deployment;
 
+import java.util.List;
+
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.ExtensionSslNativeSupportBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
@@ -36,7 +38,9 @@ class GoogleStorageProcessor {
     }
 
     @BuildStep
-    RuntimeInitializedClassBuildItem runtimeInitializedClasses() {
-        return new RuntimeInitializedClassBuildItem("com.google.protobuf.JavaFeaturesProto");
+    List<RuntimeInitializedClassBuildItem> runtimeInitializedClasses() {
+        return List.of(
+                new RuntimeInitializedClassBuildItem("com.google.protobuf.JavaFeaturesProto"),
+                new RuntimeInitializedClassBuildItem("io.opentelemetry.sdk.common.internal.AndroidFriendlyRandomHolder"));
     }
 }
