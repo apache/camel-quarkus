@@ -22,7 +22,7 @@
     <parent>
         <groupId>org.apache.camel.quarkus</groupId>
         <artifactId>camel-quarkus-build-parent-it</artifactId>
-        <version>4.0.0-SNAPSHOT</version>
+        <version>4.0.0</version>
         <relativePath>../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
@@ -79,7 +79,7 @@
                                 <script>
                                     File modules = new File(project.build.outputDirectory, 'wasm/modules')
                                     modules.mkdirs()
-                                    new File(project.basedir, 'src/main/wat').eachFileMatch(~/.*\.wat/) { File wat ->
+                                    new File(project.basedir, 'src/main/wat').eachFileMatch(~/.*\.wat/) { File wat -&gt;
                                         new File(modules, wat.name.replace('.wat', '.wasm')).bytes = run.endive.wabt.Wat2Wasm.parse(wat)
                                     }
                                 </script>
