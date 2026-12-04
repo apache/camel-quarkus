@@ -1,0 +1,47 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.camel.quarkus.component.micrometer;
+
+import java.net.URI;
+
+import io.quarkus.runtime.RuntimeValue;
+import io.quarkus.runtime.annotations.Recorder;
+import io.quarkus.value.registry.ValueRegistry;
+import io.quarkus.vertx.http.HttpServer;
+import org.jboss.logging.Logger;
+
+@Recorder
+public class CamelMicrometerPrometheusRecorder {
+
+    private static final Logger LOG = Logger.getLogger(CamelMicrometerPrometheusRecorder.class);
+
+    private final RuntimeValue<ValueRegistry> valueRegistry;
+
+    public CamelMicrometerPrometheusRecorder(RuntimeValue<ValueRegistry> valueRegistry) {
+        this.valueRegistry = valueRegistry;
+    }
+
+    public void logPrometheusScrapeLocation(String path, boolean managementEnabled) {
+        ValueRegistry registry = valueRegistry.getValue();
+        URI base = managementEnabled
+                ? registry.getOrDefault(HttpServer.LOCAL_MANAGEMENT_BASE_URI, null)
+                : registry.getOrDefault(HttpServer.LOCAL_BASE_URI, null);
+        if (base != null) {
+            LOG.infof("MicrometerPrometheus enabled on port %d with path %s", base.getPort(), path);
+        }
+    }
+}

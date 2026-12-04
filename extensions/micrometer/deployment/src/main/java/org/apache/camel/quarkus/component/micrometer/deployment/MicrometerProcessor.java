@@ -22,16 +22,24 @@ import java.util.Optional;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.quarkus.builder.Version;
 import io.quarkus.deployment.annotations.BuildStep;
+import io.quarkus.deployment.annotations.Consume;
 import io.quarkus.deployment.annotations.ExecutionTime;
 import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.BytecodeTransformerBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
+import io.quarkus.deployment.builditem.LaunchModeBuildItem;
 import io.quarkus.gizmo.Gizmo;
 import io.quarkus.micrometer.deployment.MicrometerProcessor.MicrometerEnabled;
 import io.quarkus.micrometer.deployment.MicrometerRegistryProviderBuildItem;
 import io.quarkus.micrometer.deployment.RootMeterRegistryBuildItem;
+import io.quarkus.micrometer.deployment.export.PrometheusRegistryProcessor.PrometheusEnabled;
+import io.quarkus.micrometer.runtime.config.MicrometerConfig;
+import io.quarkus.vertx.http.deployment.NonApplicationRootPathBuildItem;
+import io.quarkus.vertx.http.deployment.spi.HttpServerStartedBuildItem;
+import io.quarkus.vertx.http.runtime.management.ManagementInterfaceBuildTimeConfig;
 import org.apache.camel.component.micrometer.MicrometerConstants;
 import org.apache.camel.quarkus.component.micrometer.CamelMicrometerConfig;
+import org.apache.camel.quarkus.component.micrometer.CamelMicrometerPrometheusRecorder;
 import org.apache.camel.quarkus.component.micrometer.CamelMicrometerRecorder;
 import org.apache.camel.quarkus.core.deployment.spi.CamelBeanBuildItem;
 import org.apache.camel.quarkus.core.deployment.spi.CamelContextCustomizerBuildItem;
@@ -74,6 +82,20 @@ class MicrometerProcessor {
             CamelMicrometerConfig config) {
         return new RuntimeCamelContextCustomizerBuildItem(
                 recorder.createRuntimeContextCustomizer(config, rootMeterRegistryBuildItem.getValue()));
+    }
+
+    @BuildStep(onlyIf = { MicrometerEnabled.class, PrometheusEnabled.class })
+    @Record(ExecutionTime.RUNTIME_INIT)
+    @Consume(HttpServerStartedBuildItem.class)
+    void logPrometheusScrapeLocation(
+            CamelMicrometerPrometheusRecorder recorder,
+            MicrometerConfig micrometerConfig,
+            NonApplicationRootPathBuildItem nonApplicationRootPath,
+            ManagementInterfaceBuildTimeConfig managementConfig,
+            LaunchModeBuildItem launchMode) {
+        String path = nonApplicationRootPath.resolveManagementPath(micrometerConfig.export().prometheus().path(),
+                managementConfig, launchMode, false);
+        recorder.logPrometheusScrapeLocation(path, managementConfig.enabled());
     }
 
     @Record(ExecutionTime.STATIC_INIT)
