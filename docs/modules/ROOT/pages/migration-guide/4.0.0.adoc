@@ -2,6 +2,49 @@
 
 The following guide outlines how to adapt your code to changes that were made in Camel Quarkus 4.0.0.
 
+== Changes in Quarkus
+
+Please refer to the https://github.com/quarkusio/quarkus/wiki/Migration-Guide-4.0[Quarkus 4.0.0 Migration Guide].
+
+== Changes in Camel
+
+Camel Quarkus 4.0.0 upgrades Apache Camel from 4.22 to 4.24. Please refer to the following Apache Camel upgrade guides:
+
+* xref:manual::camel-4x-upgrade-guide-4_23.adoc[Apache Camel 4.23 upgrade guide]
+* xref:manual::camel-4x-upgrade-guide-4_24.adoc[Apache Camel 4.24 upgrade guide]
+
+== Removed extensions
+
+The following extensions have been removed, because the corresponding components were removed from Apache Camel.
+
+[options="header"]
+|===
+| Extension | Alternative extension(s)
+| camel-quarkus-csimple                     | camel-quarkus-core (`simple` language)
+| camel-quarkus-digitalocean                | none
+| camel-quarkus-headersmap                  | none required, remove the dependency
+| camel-quarkus-iec60870                    | none
+| camel-quarkus-irc                         | none
+| camel-quarkus-json-patch                  | none
+| camel-quarkus-langchain4j-tools           | camel-quarkus-ai-tool, camel-quarkus-langchain4j-agent
+| camel-quarkus-leveldb                     | none
+| camel-quarkus-ognl                        | camel-quarkus-core (`simple` language), camel-quarkus-groovy
+| camel-quarkus-reactive-executor           | none required, remove the dependency
+| camel-quarkus-splunk                      | camel-quarkus-splunk-hec (producer only)
+| camel-quarkus-threadpoolfactory-vertx     | none required, remove the dependency
+|===
+
+== Internal support artifacts removed
+
+The following internal support artifacts were removed. Applications that rely on a dependency that one of them brought in must declare that dependency themselves.
+
+* `camel-quarkus-support-aws`. No extension used it.
+* `camel-quarkus-support-consul-client`. `camel-quarkus-consul` still brings in `org.kiwiproject:consul-client`.
+* `camel-quarkus-support-reactor-netty`. `camel-quarkus-stitch` no longer brings in `io.quarkus:quarkus-netty`, `io.micrometer:micrometer-core` or `io.projectreactor.netty:reactor-netty-http-brave`.
+* `camel-quarkus-support-retrofit`. `camel-quarkus-consul`, `camel-quarkus-influxdb`, `camel-quarkus-langchain4j-web-search` and `camel-quarkus-pubnub` no longer bring in `io.quarkus:quarkus-kotlin`. `camel-quarkus-langchain4j-web-search` also no longer brings in `com.squareup.retrofit2:retrofit`.
+* `camel-quarkus-support-webhook`. `camel-quarkus-telegram` still brings in `org.apache.camel:camel-webhook`.
+* `camel-quarkus-support-xalan`. See <<_xalan_was_replaced_by_the_xslt_implementation_built_into_the_jdk,Xalan was replaced by the XSLT implementation built into the JDK>>.
+
 == XSLT extension changes
 
 === Xalan was replaced by the XSLT implementation built into the JDK
@@ -193,14 +236,6 @@ The following classes moved to a different package. Update the imports in your e
 |`org.apache.camel.quarkus.core.deployment.util.CamelMainHelper`
 |===
 
-== `camel-quarkus-support-retrofit` removed
-
-The internal `camel-quarkus-support-retrofit` artifact was removed.
-
-`camel-quarkus-consul`, `camel-quarkus-influxdb`, `camel-quarkus-langchain4j-web-search` and `camel-quarkus-pubnub` no longer bring in `io.quarkus:quarkus-kotlin`. `camel-quarkus-langchain4j-web-search` also no longer brings in `com.squareup.retrofit2:retrofit`.
-
-An application that relies on either of these dependencies must declare them itself.
-
 == TLS Registry extension honors `trust-all` for all components
 
 In previous releases, a Quarkus TLS configuration with `quarkus.tls.<name>.trust-all=true` was applied only to Camel components that create their SSL context from the bridged `SSLContextParameters` bean, such as `camel-quarkus-http`. Components that build their own trust managers from the bean, such as `camel-quarkus-vertx-http`, ignored the option and used the JVM default trust store.
@@ -222,12 +257,6 @@ managed by the Camel Quarkus BOM.
 Download validation changes too. Without `aws-crt`, the AWS SDK does not validate `CRC64NVME` or `XXHASH*` checksums
 when reading objects, even with checksum validation enabled: it validates another checksum that the response includes,
 or skips the validation without an error. If your application relies on this validation, add the dependency.
-
-== `camel-quarkus-ognl` removed
-
-The `camel-quarkus-ognl` extension was removed, because the `camel-ognl` component was removed from Apache Camel.
-
-Use another expression language instead, such as `simple` or `groovy`.
 
 == Jackson extensions use Jackson 3
 
