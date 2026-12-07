@@ -26,7 +26,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-test-aws2-ecs</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-aws2-ecs</artifactId>
     <name>Camel Quarkus :: Integration Tests :: AWS 2 ECS</name>
     <description>Integration tests for Camel Quarkus AWS 2 ECS extension</description>
 

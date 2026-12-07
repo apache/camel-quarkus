@@ -27,7 +27,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-tests-debezium-mongodb</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-debezium-mongodb</artifactId>
     <name>Camel Quarkus :: Integration Tests :: Debezium MongoDB</name>
     <description>Integration tests for Debezium - MongoDB Database</description>
 

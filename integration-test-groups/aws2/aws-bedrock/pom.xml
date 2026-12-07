@@ -26,7 +26,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-test-aws-bedrock</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-aws-bedrock</artifactId>
     <name>Camel Quarkus :: Integration Tests :: AWS Bedrock</name>
     <description>Integration tests for Camel Quarkus AWS Bedrock extension</description>
 

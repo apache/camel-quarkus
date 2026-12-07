@@ -23,7 +23,8 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.CoreMatchers.is;
 
 /**
- * Note that a similar test is performed in {@code camel-quarkus-integration-test-ref}. The difference is that here we
+ * Note that a similar test is performed in {@code camel-quarkus-integration-test-groups-ref}. The difference is that
+ * here we
  * test without the {@code camel-quarkus-ref} dependency because the Ref language is brought through
  * {@code camel-quarkus-core}.
  */

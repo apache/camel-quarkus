@@ -29,7 +29,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-test-aws2-eventbridge</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-aws2-eventbridge</artifactId>
     <name>Camel Quarkus :: Integration Tests :: AWS 2 EventBridge</name>
     <description>Integration tests for Camel Quarkus AWS 2 EventBridge extension</description>
 

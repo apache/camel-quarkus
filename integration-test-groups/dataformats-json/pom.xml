@@ -26,7 +26,7 @@
         <version>4.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>camel-quarkus-integration-tests-dataformats-json</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-dataformats-json</artifactId>
     <packaging>pom</packaging>
 
     <name>Camel Quarkus :: Json Dataformats Tests</name>

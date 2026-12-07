@@ -26,7 +26,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-test-azure-eventhubs</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-azure-eventhubs</artifactId>
     <name>Camel Quarkus :: Integration Tests :: Azure Event Hubs</name>
     <description>Integration tests for Camel Quarkus Azure Event Hubs extension</description>
 

@@ -26,7 +26,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-test-ref</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-ref</artifactId>
     <name>Camel Quarkus :: Integration Tests :: Ref</name>
     <description>Integration tests for Camel Quarkus Ref extension</description>
 

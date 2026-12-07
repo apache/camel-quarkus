@@ -26,7 +26,7 @@
         <relativePath>../../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-test-xslt-aggregate</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-xslt-aggregate</artifactId>
     <name>Camel Quarkus :: Integration Tests :: Xslt Aggregate</name>
     <description>Integration tests for Camel Quarkus Xslt with aggregate</description>
 

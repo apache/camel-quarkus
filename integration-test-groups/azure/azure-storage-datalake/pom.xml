@@ -26,7 +26,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-test-azure-storage-datalake</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-azure-storage-datalake</artifactId>
     <name>Camel Quarkus :: Integration Tests :: Azure storage datalake service</name>
     <description>Integration tests for Camel Quarkus Azure storage datalake service extension</description>
 

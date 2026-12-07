@@ -27,7 +27,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-tests-debezium-oracle</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-debezium-oracle</artifactId>
     <name>Camel Quarkus :: Integration Tests :: Debezium Oracle</name>
     <description>Integration tests for Debezium - Oracle Database</description>
 

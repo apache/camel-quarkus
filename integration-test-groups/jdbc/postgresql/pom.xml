@@ -27,7 +27,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-tests-jdbc-postgresql</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-jdbc-postgresql</artifactId>
     <name>Camel Quarkus :: Integration Tests :: JDBC Postgresql</name>
     <description>Integration tests for JDBC - Postgresql Database</description>
 

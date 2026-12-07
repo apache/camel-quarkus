@@ -26,7 +26,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-test-core-languages</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-core-languages</artifactId>
     <name>Camel Quarkus :: Integration Tests :: Core Languages :: Tests</name>
     <description>The camel quarkus integration tests for Camel Core languages: Constant, ExchangeProperty, Header, Ref, Simple</description>
 
