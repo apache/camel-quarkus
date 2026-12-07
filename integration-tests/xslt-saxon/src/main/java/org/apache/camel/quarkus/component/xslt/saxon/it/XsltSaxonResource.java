@@ -16,13 +16,21 @@
  */
 package org.apache.camel.quarkus.component.xslt.saxon.it;
 
+import java.io.IOException;
+import java.io.StringReader;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 
+import javax.xml.transform.Source;
+import javax.xml.transform.stream.StreamSource;
+
+import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
@@ -39,11 +47,33 @@ public class XsltSaxonResource {
     private static final Logger LOG = Logger.getLogger(XsltSaxonResource.class);
 
     private static final String COMPONENT_XSLT_SAXON = "xslt-saxon";
+    /** Content of a file that an external entity in the message body tries to pull into the transformation result */
+    private static final String SENTINEL = "SENTINELFILECONTENT";
+    /** Replacement text of an entity declared internally to the message body, which stays resolvable */
+    static final String INTERNAL_ENTITY_VALUE = "OKVALUE";
+
     @Inject
     CamelContext context;
 
     @Inject
     ProducerTemplate producerTemplate;
+
+    @Inject
+    XsltSaxonRoutes routes;
+
+    /** The file an external entity in the message body names, written once and removed when the application exits */
+    private java.nio.file.Path sentinelFile;
+
+    @PostConstruct
+    void writeSentinelFile() {
+        try {
+            sentinelFile = Files.createTempFile("xslt-saxon-", "-sentinel.txt");
+            sentinelFile.toFile().deleteOnExit();
+            Files.writeString(sentinelFile, SENTINEL);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
 
     @Path("/load/component/xslt-saxon")
     @GET
@@ -80,6 +110,51 @@ public class XsltSaxonResource {
         }
         try {
             return Response.ok(producerTemplate.requestBody(uri, body, String.class)).build();
+        } catch (CamelExecutionException e) {
+            Throwable cause = e;
+            while (cause.getCause() != null) {
+                cause = cause.getCause();
+            }
+            return Response.serverError().entity(cause.getMessage()).build();
+        }
+    }
+
+    /**
+     * Transforms a message body that is already a {@link Source}. Such a body reaches Saxon still to be parsed,
+     * unlike a {@code String}, {@code byte[]} or {@code InputStream} body which Camel converts through its StAX/SAX
+     * converters first, so the component parses it with a reader that does not resolve references to external
+     * resources declared in the document.
+     *
+     * @param target   {@code endpoint} to transform through the {@code xslt-saxon} component, {@code aggregate} to
+     *                 transform through {@code XsltSaxonAggregationStrategy}
+     * @param scenario {@code external-entity} for a body declaring an entity that reads a local file,
+     *                 {@code internal-entity} for a body declaring an entity internal to the document
+     */
+    @Path("/source-body/{target}/{scenario}")
+    @POST
+    @Produces(MediaType.TEXT_PLAIN)
+    public Response sourceBody(@PathParam("target") String target, @PathParam("scenario") String scenario)
+            throws Exception {
+        final String document;
+        if ("external-entity".equals(scenario)) {
+            document = "<!DOCTYPE item [<!ENTITY ref SYSTEM \"" + sentinelFile.toUri() + "\">]><item>&ref;</item>";
+        } else {
+            document = "<!DOCTYPE item [<!ENTITY ok \"" + INTERNAL_ENTITY_VALUE + "\">]><item>&ok;</item>";
+        }
+        Source body = new StreamSource(new StringReader(document));
+
+        try {
+            if ("aggregate".equals(target)) {
+                String correlationId = routes.newCorrelationId();
+                producerTemplate.sendBodyAndHeader("direct:aggregate", body, XsltSaxonRoutes.CORRELATION_ID,
+                        correlationId);
+                producerTemplate.sendBodyAndHeader("direct:aggregate", "<item>B</item>",
+                        XsltSaxonRoutes.CORRELATION_ID, correlationId);
+                return Response.ok(routes.pollAggregated(correlationId)).build();
+            }
+            return Response
+                    .ok(producerTemplate.requestBody("xslt-saxon:xslt/identity.xsl", body, String.class))
+                    .build();
         } catch (CamelExecutionException e) {
             Throwable cause = e;
             while (cause.getCause() != null) {

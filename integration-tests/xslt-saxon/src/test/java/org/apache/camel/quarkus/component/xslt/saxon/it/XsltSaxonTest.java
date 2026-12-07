@@ -19,6 +19,8 @@ package org.apache.camel.quarkus.component.xslt.saxon.it;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
@@ -53,5 +55,37 @@ class XsltSaxonTest {
                 .then()
                 .statusCode(200)
                 .body(is("<result>Hello Camel</result>"));
+    }
+
+    /**
+     * CVE-2026-112253: a message body that is already a {@code Source} must be parsed without resolving references to
+     * external resources declared in the document.
+     */
+    @ParameterizedTest
+    @CsvSource({
+            "endpoint,  <result/>",
+            "aggregate, <item>B</item>" })
+    public void sourceBodyDoesNotResolveExternalEntity(String target, String expected) {
+        RestAssured.given()
+                .post("/xslt-saxon/source-body/{target}/external-entity", target)
+                .then()
+                .statusCode(200)
+                .body(is(expected));
+    }
+
+    /**
+     * An entity declared internally to the message body stays resolvable, so that the restriction above is not applied
+     * more widely than the advisory describes.
+     */
+    @ParameterizedTest
+    @CsvSource({
+            "endpoint,  <result>" + XsltSaxonResource.INTERNAL_ENTITY_VALUE + "</result>",
+            "aggregate, <item>" + XsltSaxonResource.INTERNAL_ENTITY_VALUE + "B</item>" })
+    public void sourceBodyStillAppliesInternalEntity(String target, String expected) {
+        RestAssured.given()
+                .post("/xslt-saxon/source-body/{target}/internal-entity", target)
+                .then()
+                .statusCode(200)
+                .body(is(expected));
     }
 }
