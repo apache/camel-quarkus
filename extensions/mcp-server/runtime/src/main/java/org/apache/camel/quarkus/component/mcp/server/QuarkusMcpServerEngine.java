@@ -18,11 +18,7 @@ package org.apache.camel.quarkus.component.mcp.server;
 
 import java.lang.reflect.Type;
 import java.security.Principal;
-import java.util.Arrays;
 import java.util.Base64;
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -52,8 +48,6 @@ import io.quarkiverse.mcp.server.ToolManager;
 import io.quarkiverse.mcp.server.ToolResponse;
 import io.quarkus.security.identity.CurrentIdentityAssociation;
 import io.quarkus.security.identity.SecurityIdentity;
-import io.vertx.core.json.Json;
-import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import org.apache.camel.CamelContext;
 import org.apache.camel.component.ai.resource.AiResourceUriTemplate;
@@ -92,12 +86,12 @@ public class QuarkusMcpServerEngine extends ServiceSupport implements McpServerE
     private final PromptManager promptManager;
     // CDI request-scoped proxy; resolve the identity for each tool call, never cache it.
     private final CurrentIdentityAssociation currentIdentityAssociation;
+    private final boolean microProfileJwtAvailable;
     // names of the tools registered by this engine; a refused tool's name belongs to an application tool
     private final Set<String> registeredToolNames = ConcurrentHashMap.newKeySet();
     // uris of the resources registered by this engine; a refused resource's uri may belong to an application resource
     private final Set<String> registeredResourceUris = ConcurrentHashMap.newKeySet();
     // URI template -> name; remove only templates registered by this engine.
-    // map URI templates to names so removal only touches templates registered by this engine
     private final Map<String, String> registeredResourceTemplates = new ConcurrentHashMap<>();
     // prompt names registered by this engine; a refused name belongs to an application prompt
     private final Set<String> registeredPromptNames = ConcurrentHashMap.newKeySet();
@@ -108,12 +102,14 @@ public class QuarkusMcpServerEngine extends ServiceSupport implements McpServerE
             ResourceManager resourceManager,
             ResourceTemplateManager resourceTemplateManager,
             PromptManager promptManager,
-            CurrentIdentityAssociation currentIdentityAssociation) {
+            CurrentIdentityAssociation currentIdentityAssociation,
+            boolean microProfileJwtAvailable) {
         this.toolManager = toolManager;
         this.resourceManager = resourceManager;
         this.resourceTemplateManager = resourceTemplateManager;
         this.promptManager = promptManager;
         this.currentIdentityAssociation = currentIdentityAssociation;
+        this.microProfileJwtAvailable = microProfileJwtAvailable;
     }
 
     @Override
@@ -160,7 +156,7 @@ public class QuarkusMcpServerEngine extends ServiceSupport implements McpServerE
                 .sorted()
                 .toList();
 
-        OAuthIdentity oauth = oauthIdentity(principal);
+        QuarkusMcpServerJwtHelper.OAuthIdentity oauth = oauthIdentity(principal);
 
         if (principal == null && principalName == null && roles.isEmpty() && oauth == null) {
             return McpToolCallContext.EMPTY;
@@ -177,113 +173,22 @@ public class QuarkusMcpServerEngine extends ServiceSupport implements McpServerE
     }
 
     /**
-     * Extracts OAuth information from a MicroProfile JWT principal without making
-     * the MP JWT API a mandatory runtime dependency of the MCP extension.
+     * Reads optional JWT claims only when the deployment-time classpath check
+     * found the MicroProfile JWT API.
      */
-    private static OAuthIdentity oauthIdentity(Principal principal) {
-        if (principal == null) {
+    private QuarkusMcpServerJwtHelper.OAuthIdentity oauthIdentity(Principal principal) {
+        if (!microProfileJwtAvailable || principal == null) {
             return null;
         }
 
         try {
-            ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
-            if (classLoader == null) {
-                classLoader = principal.getClass().getClassLoader();
-            }
-
-            Class<?> jwtType = Class.forName(
-                    "org.eclipse.microprofile.jwt.JsonWebToken", false, classLoader);
-
-            if (!jwtType.isInstance(principal)) {
-                return null;
-            }
-
-            String subject = (String) jwtType.getMethod("getSubject").invoke(principal);
-            Object claimNames = jwtType.getMethod("getClaimNames").invoke(principal);
-
-            Map<String, Object> claims = new LinkedHashMap<>();
-            if (claimNames instanceof Collection<?> names) {
-                var getClaim = jwtType.getMethod("getClaim", String.class);
-                for (Object name : names) {
-                    if (name instanceof String claimName && !"raw_token".equals(claimName)) {
-                        // quarkus-oidc exposes the original bearer token as a synthetic raw_token
-                        // claim. Never copy credentials into Camel exchange properties.
-                        claims.put(claimName, normalizeJsonClaim(getClaim.invoke(principal, claimName)));
-                    }
-                }
-            }
-
-            List<String> scopes = oauthScopes(claims);
-
-            return new OAuthIdentity(
-                    subject,
-                    scopes.isEmpty() ? null : scopes,
-                    claims.isEmpty() ? null : claims);
-        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
-            // The MP JWT API is optional. Principal/name/roles propagation must still work.
-            LOG.debug("Unable to extract OAuth JWT information from MCP caller principal", e);
-            return null;
-        }
-    }
-
-    static List<String> oauthScopes(Map<String, Object> claims) {
-        Set<String> scopes = new LinkedHashSet<>();
-        addScopes(scopes, claims.get("scope"));
-        // Some identity providers (including Microsoft Entra ID) use the scp claim.
-        addScopes(scopes, claims.get("scp"));
-        return List.copyOf(scopes);
-    }
-
-    private static void addScopes(Set<String> scopes, Object claim) {
-        if (claim instanceof String scopeString && !scopeString.isBlank()) {
-            Arrays.stream(scopeString.trim().split("\\s+"))
-                    .filter(scope -> !scope.isBlank())
-                    .forEach(scopes::add);
-        } else if (claim instanceof Collection<?> values) {
-            values.forEach(value -> addScopes(scopes, value));
-        }
-    }
-
-    /**
-     * Converts JSON-P claim values to ordinary Java values without making JSON-P a
-     * mandatory dependency of this extension. This keeps claims usable by Camel
-     * routes in the same way as claims decoded by the Main and Spring Boot engines.
-     */
-    static Object normalizeJsonClaim(Object value) {
-        if (value == null || value instanceof String || value instanceof Number || value instanceof Boolean) {
-            return value;
-        }
-        if (value instanceof JsonObject jsonObject) {
-            return normalizeJsonClaim(jsonObject.getMap());
-        }
-        if (value instanceof JsonArray jsonArray) {
-            return normalizeJsonClaim(jsonArray.getList());
-        }
-        if (value instanceof Map<?, ?> map) {
-            Map<String, Object> normalized = new LinkedHashMap<>();
-            map.forEach((key, entryValue) -> {
-                if (key instanceof String name) {
-                    normalized.put(name, normalizeJsonClaim(entryValue));
-                }
-            });
-            return normalized;
-        }
-        if (value instanceof Collection<?> values) {
-            return values.stream().map(QuarkusMcpServerEngine::normalizeJsonClaim).toList();
-        }
-
-        try {
-            // JSON-P values implement toString() as their JSON representation. Vert.x
-            // decodes objects/arrays as JsonObject/JsonArray, so recurse to ordinary maps/lists.
-            return normalizeJsonClaim(Json.decodeValue(value.toString()));
+            return QuarkusMcpServerJwtHelper.fromPrincipal(principal);
         } catch (RuntimeException e) {
-            // Preserve unfamiliar provider-specific claim objects rather than failing auth.
-            LOG.debug("Unable to normalize JWT claim value of type {}", value.getClass().getName(), e);
-            return value;
+            // Never log claim values, bearer tokens, exception messages or exception causes.
+            LOG.debug("Unable to extract OAuth JWT information from MCP caller principal ({})",
+                    e.getClass().getName());
+            return null;
         }
-    }
-
-    private record OAuthIdentity(String subject, List<String> scopes, Map<String, Object> claims) {
     }
 
     @Override
@@ -593,13 +498,6 @@ public class QuarkusMcpServerEngine extends ServiceSupport implements McpServerE
             return false;
         }
 
-        // A Camel authority variable can match an application authority even when
-        // their literal strings differ. Fail closed rather than trying to intersect
-        // two URI-template patterns.
-        if (camelAuthority.indexOf('{') >= 0) {
-            return true;
-        }
-
         if (!hasQuarkusRegexSyntaxInAuthority(applicationTemplate)) {
             return false;
         }
@@ -685,7 +583,7 @@ public class QuarkusMcpServerEngine extends ServiceSupport implements McpServerE
      * as a wildcard, which can make otherwise disjoint Camel templates overlap.
      * Revisit this restriction after quarkus-mcp-server quotes literal segments.
      */
-    private static void validateQuarkusResourceTemplate(String uriTemplate) {
+    static void validateQuarkusResourceTemplate(String uriTemplate) {
         int index = 0;
         boolean hasVariable = false;
         while (index < uriTemplate.length()) {

@@ -35,12 +35,13 @@ public class CamelMcpServerRecorder {
         this.runtimeConfig = runtimeConfig;
     }
 
-    public RuntimeValue<CamelContextCustomizer> createContextCustomizer(String tags) {
+    public RuntimeValue<CamelContextCustomizer> createContextCustomizer(
+            String tags, boolean microProfileJwtAvailable) {
         return new RuntimeValue<>(new CamelContextCustomizer() {
             @Override
             public void configure(CamelContext camelContext) {
                 QuarkusMcpServerEngine engine = Arc.container().instance(QuarkusMcpServerEngineFactory.class).get()
-                        .createEngine();
+                        .createEngine(microProfileJwtAvailable);
 
                 McpServerConfiguration configuration = new McpServerConfiguration();
                 configuration.setTags(tags);

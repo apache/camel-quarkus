@@ -33,6 +33,7 @@ public class McpServerKeycloakTestResource implements QuarkusTestResourceLifecyc
     private static final Logger LOG = LoggerFactory.getLogger(McpServerKeycloakTestResource.class);
     private static final String REALM_NAME = "mcp";
     static final String ISSUER_PROPERTY = "mcp.test.keycloak.issuer";
+    static final String SERVER_URL_PROPERTY = "mcp.test.keycloak.server-url";
 
     private KeycloakContainer keycloak;
 
@@ -40,25 +41,34 @@ public class McpServerKeycloakTestResource implements QuarkusTestResourceLifecyc
     public Map<String, String> start() {
         // Clear any value left by an earlier test-resource lifecycle.
         System.clearProperty(ISSUER_PROPERTY);
+        System.clearProperty(SERVER_URL_PROPERTY);
         System.setProperty("keycloak.docker.image",
                 ConfigProvider.getConfig().getValue("keycloak.container.image", String.class));
 
         keycloak = new KeycloakContainer()
+                .withEnv("KC_BOOTSTRAP_ADMIN_USERNAME", "admin")
+                .withEnv("KC_BOOTSTRAP_ADMIN_PASSWORD", "admin")
                 .withStartupTimeout(Duration.ofMinutes(5))
                 .withLogConsumer(new Slf4jLogConsumer(LOG))
                 .withCopyFileToContainer(
                         MountableFile.forClasspathResource("/mcp-realm.json"),
                         "/opt/keycloak/data/import/mcp-realm.json")
+                .withCopyFileToContainer(
+                        MountableFile.forClasspathResource("/mcp-untrusted-realm.json"),
+                        "/opt/keycloak/data/import/mcp-untrusted-realm.json")
                 .withCommand("start", "--import-realm", "--verbose");
         keycloak.start();
 
         String issuer = keycloak.getServerUrl() + "/realms/" + REALM_NAME;
         // Keep the test JVM in sync with the current Testcontainers-mapped port.
         System.setProperty(ISSUER_PROPERTY, issuer);
+        System.setProperty(SERVER_URL_PROPERTY, keycloak.getServerUrl());
         return Map.ofEntries(
                 Map.entry("quarkus.oidc.enabled", "true"),
                 Map.entry("quarkus.oidc.auth-server-url", issuer),
                 Map.entry("quarkus.oidc.client-id", "mcp-test-client"),
+                Map.entry("quarkus.oidc.token.audience", "mcp-test-client"),
+                Map.entry("quarkus.oidc.token.lifespan-grace", "0"),
                 Map.entry("quarkus.oidc.credentials.secret", "mcp-test-secret"),
                 Map.entry("quarkus.oidc.application-type", "service"),
                 Map.entry("quarkus.oidc.token.principal-claim", "preferred_username"),
@@ -81,6 +91,7 @@ public class McpServerKeycloakTestResource implements QuarkusTestResourceLifecyc
         } finally {
             keycloak = null;
             System.clearProperty(ISSUER_PROPERTY);
+            System.clearProperty(SERVER_URL_PROPERTY);
         }
     }
 }

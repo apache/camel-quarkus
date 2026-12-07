@@ -49,11 +49,12 @@ class McpServerNoSecurityTest {
         int port = ConfigProvider.getConfig().getValue("quarkus.http.test-port", Integer.class);
         client = McpAssured.newStreamableClient()
                 .setBaseUri(URI.create("http://localhost:%d".formatted(port)))
+                .setBearerToken("test-only-unverified-bearer")
                 .build()
                 .connect();
 
         client.when()
-                .toolsCall("whoami", Map.of(), response -> assertThat(textOf(response)).isEqualTo("anonymous"))
+                .toolsCall("whoami", Map.of(), response -> assertThat(textOf(response)).isEqualTo("anonymous|false"))
                 .thenAssertResults();
     }
 

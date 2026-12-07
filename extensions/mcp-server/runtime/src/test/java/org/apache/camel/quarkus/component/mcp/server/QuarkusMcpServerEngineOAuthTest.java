@@ -22,22 +22,23 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class QuarkusMcpServerEngineOAuthTest {
 
     @Test
     void readsScopeAndScpAndUnwrapsJsonStringArrayValues() {
         Map<String, Object> claims = Map.of(
-                "scope", QuarkusMcpServerEngine.normalizeJsonClaim(new JsonValue("[\"orders.read\",\"orders.write\"]")),
-                "scp", QuarkusMcpServerEngine.normalizeJsonClaim(new JsonValue("\"orders.write inventory.read\"")));
+                "scope", QuarkusMcpServerJwtHelper.normalizeJsonClaim(new JsonValue("[\"orders.read\",\"orders.write\"]")),
+                "scp", QuarkusMcpServerJwtHelper.normalizeJsonClaim(new JsonValue("\"orders.write inventory.read\"")));
 
-        assertThat(QuarkusMcpServerEngine.oauthScopes(claims))
+        assertThat(QuarkusMcpServerJwtHelper.oauthScopes(claims))
                 .containsExactly("orders.read", "orders.write", "inventory.read");
     }
 
     @Test
     void normalizesNestedJsonObjectsAndArraysToJavaCollections() {
-        Object normalized = QuarkusMcpServerEngine.normalizeJsonClaim(
+        Object normalized = QuarkusMcpServerJwtHelper.normalizeJsonClaim(
                 new JsonValue("{\"realm_access\":{\"roles\":[\"admin\",\"operator\"]},\"enabled\":true}"));
 
         assertThat(normalized).isInstanceOf(Map.class);
@@ -47,6 +48,29 @@ class QuarkusMcpServerEngineOAuthTest {
         assertThat(realmAccess.get("roles")).isInstanceOf(List.class);
         assertThat((Object) realmAccess.get("roles")).isEqualTo(List.of("admin", "operator"));
         assertThat(claims.get("enabled")).isEqualTo(true);
+    }
+
+    @Test
+    void rejectsMalformedResourceTemplates() {
+        assertThatThrownBy(() -> QuarkusMcpServerEngine.validateQuarkusResourceTemplate(
+                "crm://customers/{id"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("unclosed");
+
+        assertThatThrownBy(() -> QuarkusMcpServerEngine.validateQuarkusResourceTemplate(
+                "crm://customers/id}"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("unmatched");
+
+        assertThatThrownBy(() -> QuarkusMcpServerEngine.validateQuarkusResourceTemplate(
+                "crm://customers/{customer.id}"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("variable names");
+
+        assertThatThrownBy(() -> QuarkusMcpServerEngine.validateQuarkusResourceTemplate(
+                "crm://api.example.com/customers/{id}"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("regular-expression metacharacter");
     }
 
     /** Represents the JSON-P toString() contract without coupling the extension test to a JSON-P implementation. */

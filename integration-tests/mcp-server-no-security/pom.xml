@@ -30,7 +30,7 @@
 
     <artifactId>camel-quarkus-integration-test-mcp-server-no-security</artifactId>
     <name>Camel Quarkus :: Integration Tests :: MCP Server :: No Security Extension</name>
-    <description>Verifies MCP server startup and caller context without quarkus-security.</description>
+    <description>Test-only fixture verifying anonymous MCP operation without quarkus-security; not a production security profile.</description>
 
     <dependencies>
         <dependency>

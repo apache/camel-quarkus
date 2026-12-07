@@ -17,7 +17,15 @@
 package org.apache.camel.quarkus.component.mcp.server.it;
 
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyPairGenerator;
+import java.security.Signature;
+import java.util.Base64;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 import io.quarkiverse.mcp.server.TextContent;
@@ -52,6 +60,101 @@ class McpServerOAuthTest {
     }
 
     @Test
+    void expiredKeycloakIssuedTokenIsRejected() throws Exception {
+        int originalLifespan = setAccessTokenLifespan(1);
+        try {
+            String token = accessToken();
+            // Allow for whole-second exp timestamps and clock granularity.
+            Thread.sleep(2500);
+            postInitialize(token, 401, false);
+        } finally {
+            setAccessTokenLifespan(originalLifespan);
+        }
+    }
+
+    @Test
+    void tokenSignedByAnUntrustedKeyIsRejected() throws Exception {
+        String token = jwtSignedByUntrustedKey();
+        postInitialize(token, 401, false);
+    }
+
+    @Test
+    void tokenFromAnotherRealmIssuerIsRejected() {
+        String token = accessToken(
+                "mcp-untrusted", "mcp-test-client", "mcp-test-secret", "alice", "alice-password");
+        postInitialize(token, 401, false);
+    }
+
+    @Test
+    void tokenWithWrongAudienceIsRejected() {
+        String token = accessToken(
+                "mcp", "mcp-other-client", "mcp-other-secret", "alice", "alice-password");
+        postInitialize(token, 401, false);
+    }
+
+    @Test
+    void roleRestrictedToolAllowsOperatorAndRejectsOrdinaryUser() {
+        McpStreamableTestClient operator = authenticatedClient(accessToken());
+        try {
+            operator.when()
+                    .toolsCall("operator_only", Map.of(), response -> {
+                        assertThat(response.isError()).isFalse();
+                        assertThat(textOf(response)).isEqualTo("authorized");
+                    })
+                    .thenAssertResults();
+        } finally {
+            operator.disconnect();
+        }
+
+        McpStreamableTestClient ordinaryUser = authenticatedClient(
+                accessToken("mcp", "mcp-test-client", "mcp-test-secret", "bob", "bob-password"));
+        try {
+            ordinaryUser.when()
+                    .toolsCall("operator_only", Map.of(), response -> {
+                        assertThat(response.isError()).isTrue();
+                        assertThat(textOf(response)).isEqualTo("Tool execution failed");
+                    })
+                    .thenAssertResults();
+        } finally {
+            ordinaryUser.disconnect();
+        }
+    }
+
+    @Test
+    void bearerTokenIsNotWrittenToApplicationLogs() {
+        String token = accessToken();
+        StringBuilder captured = new StringBuilder();
+        Logger rootLogger = Logger.getLogger("");
+        Handler handler = new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                if (record != null) {
+                    captured.append(record.getMessage()).append(' ');
+                    if (record.getThrown() != null) {
+                        captured.append(record.getThrown().getClass().getName()).append(' ');
+                    }
+                }
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+
+        rootLogger.addHandler(handler);
+        try {
+            postInitialize(token, 200, false);
+        } finally {
+            rootLogger.removeHandler(handler);
+        }
+        assertThat(captured.toString()).doesNotContain(token);
+    }
+
+    @Test
     void protectedResourceMetadataIsPublished() {
         String issuer = keycloakIssuer();
         String metadata = RestAssured.get("/.well-known/oauth-protected-resource")
@@ -71,12 +174,7 @@ class McpServerOAuthTest {
     @Test
     void validKeycloakBearerTokenPropagatesIdentityIntoCamelTool() {
         String token = accessToken();
-        int port = ConfigProvider.getConfig().getValue("quarkus.http.test-port", Integer.class);
-        McpStreamableTestClient client = McpAssured.newStreamableClient()
-                .setBaseUri(URI.create("http://localhost:%d".formatted(port)))
-                .setBearerToken(token)
-                .build()
-                .connect();
+        McpStreamableTestClient client = authenticatedClient(token);
 
         try {
             client.when()
@@ -108,19 +206,110 @@ class McpServerOAuthTest {
     }
 
     private static String accessToken() {
-        String issuer = keycloakIssuer();
+        return accessToken("mcp", "mcp-test-client", "mcp-test-secret", "alice", "alice-password");
+    }
+
+    private static String accessToken(
+            String realm, String clientId, String clientSecret, String username, String password) {
         return RestAssured.given()
                 .contentType("application/x-www-form-urlencoded")
                 .formParam("grant_type", "password")
-                .formParam("client_id", "mcp-test-client")
-                .formParam("client_secret", "mcp-test-secret")
-                .formParam("username", "alice")
-                .formParam("password", "alice-password")
-                .post(issuer + "/protocol/openid-connect/token")
+                .formParam("client_id", clientId)
+                .formParam("client_secret", clientSecret)
+                .formParam("username", username)
+                .formParam("password", password)
+                .post(keycloakBaseUrl() + "/realms/" + realm + "/protocol/openid-connect/token")
                 .then()
                 .statusCode(200)
                 .extract()
                 .path("access_token");
+    }
+
+    private static McpStreamableTestClient authenticatedClient(String token) {
+        int port = ConfigProvider.getConfig().getValue("quarkus.http.test-port", Integer.class);
+        return McpAssured.newStreamableClient()
+                .setBaseUri(URI.create("http://localhost:%d".formatted(port)))
+                .setBearerToken(token)
+                .build()
+                .connect();
+    }
+
+    private static String keycloakBaseUrl() {
+        String url = System.getProperty(McpServerKeycloakTestResource.SERVER_URL_PROPERTY);
+        if (url == null || url.isBlank()) {
+            throw new IllegalStateException("Keycloak server URL property was not set");
+        }
+        return url;
+    }
+
+    private static String adminAccessToken() {
+        return RestAssured.given()
+                .contentType("application/x-www-form-urlencoded")
+                .formParam("grant_type", "password")
+                .formParam("client_id", "admin-cli")
+                .formParam("username", "admin")
+                .formParam("password", "admin")
+                .post(keycloakBaseUrl() + "/realms/master/protocol/openid-connect/token")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("access_token");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static int setAccessTokenLifespan(int seconds) {
+        String adminToken = adminAccessToken();
+        Map<String, Object> realm = new LinkedHashMap<>(
+                RestAssured.given()
+                        .auth().oauth2(adminToken)
+                        .get(keycloakBaseUrl() + "/admin/realms/mcp")
+                        .then()
+                        .statusCode(200)
+                        .extract()
+                        .as(Map.class));
+
+        int previous = ((Number) realm.get("accessTokenLifespan")).intValue();
+        realm.put("accessTokenLifespan", seconds);
+
+        RestAssured.given()
+                .auth().oauth2(adminToken)
+                .contentType("application/json")
+                .body(realm)
+                .put(keycloakBaseUrl() + "/admin/realms/mcp")
+                .then()
+                .statusCode(204);
+        return previous;
+    }
+
+    private static String jwtSignedByUntrustedKey() throws Exception {
+        long now = System.currentTimeMillis() / 1000;
+        String header = base64Url(
+                "{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"not-a-keycloak-key\"}");
+        String payload = base64Url(
+                "{\"iss\":\"" + keycloakIssuer() + "\","
+                        + "\"aud\":\"mcp-test-client\","
+                        + "\"sub\":\"forged-subject\","
+                        + "\"preferred_username\":\"forged\","
+                        + "\"iat\":" + now + ","
+                        + "\"exp\":" + (now + 120) + ","
+                        + "\"scope\":\"profile\"}");
+
+        String signingInput = header + "." + payload;
+        KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+        generator.initialize(2048);
+        var pair = generator.generateKeyPair();
+
+        Signature signer = Signature.getInstance("SHA256withRSA");
+        signer.initSign(pair.getPrivate());
+        signer.update(signingInput.getBytes(StandardCharsets.US_ASCII));
+
+        return signingInput + "."
+                + Base64.getUrlEncoder().withoutPadding().encodeToString(signer.sign());
+    }
+
+    private static String base64Url(String value) {
+        return Base64.getUrlEncoder().withoutPadding()
+                .encodeToString(value.getBytes(StandardCharsets.UTF_8));
     }
 
     private static void postInitialize(String token, int expectedStatus, boolean untrustedOrigin) {
@@ -137,6 +326,9 @@ class McpServerOAuthTest {
         }
         var response = request.post("/mcp");
         assertThat(response.statusCode()).isEqualTo(expectedStatus);
+        if (token != null) {
+            assertThat(response.asString()).doesNotContain(token);
+        }
         if (untrustedOrigin) {
             // With CORS disabled for this module, this message proves the MCP server's
             // loopback DNS-rebinding check (rather than Quarkus CORS) rejected the request.

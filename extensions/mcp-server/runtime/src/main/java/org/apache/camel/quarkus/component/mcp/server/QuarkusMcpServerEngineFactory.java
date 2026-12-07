@@ -49,11 +49,11 @@ public class QuarkusMcpServerEngineFactory {
     @Inject
     Instance<CurrentIdentityAssociation> currentIdentityAssociation;
 
-    QuarkusMcpServerEngine createEngine() {
+    QuarkusMcpServerEngine createEngine(boolean microProfileJwtAvailable) {
         CurrentIdentityAssociation identityAssociation = currentIdentityAssociation.isResolvable()
                 ? currentIdentityAssociation.get()
                 : null;
         return new QuarkusMcpServerEngine(toolManager, resourceManager, resourceTemplateManager, promptManager,
-                identityAssociation);
+                identityAssociation, microProfileJwtAvailable);
     }
 }

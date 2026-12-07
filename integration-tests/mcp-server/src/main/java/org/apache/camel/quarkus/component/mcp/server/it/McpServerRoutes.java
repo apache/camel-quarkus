@@ -39,6 +39,22 @@ public class McpServerRoutes extends RouteBuilder {
     public static final byte[] REPORT = "%PDF-1.7 latest report, long enough to span more than one MIME Base64 line"
             .getBytes(StandardCharsets.US_ASCII);
 
+    private static boolean containsRawToken(Object value) {
+        if (value instanceof Map<?, ?> map) {
+            if (map.containsKey("raw_token")) {
+                return true;
+            }
+            return map.values().stream().anyMatch(McpServerRoutes::containsRawToken);
+        }
+        if (value instanceof Collection<?> values) {
+            return values.stream().anyMatch(McpServerRoutes::containsRawToken);
+        }
+        if (value instanceof String text) {
+            return text.matches("[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]+");
+        }
+        return false;
+    }
+
     @Override
     public void configure() {
         from("ai-tool:say_hello?tags=conformance&description=Say hello"
@@ -138,7 +154,8 @@ public class McpServerRoutes extends RouteBuilder {
                             : scopes.stream().map(String::valueOf).sorted()
                                     .collect(Collectors.joining(" "));
                     Object username = claims != null ? claims.get("preferred_username") : null;
-                    boolean rawTokenPresent = claims != null && claims.containsKey("raw_token");
+                    boolean rawTokenPresent = e.getProperties().values().stream()
+                            .anyMatch(McpServerRoutes::containsRawToken);
                     boolean realmAccessIsMap = claims != null && claims.get("realm_access") instanceof Map<?, ?>;
 
                     e.getMessage().setBody(
@@ -147,6 +164,16 @@ public class McpServerRoutes extends RouteBuilder {
                                     + "|" + (username != null ? username : "no-claim")
                                     + "|" + rawTokenPresent
                                     + "|" + realmAccessIsMap);
+                });
+
+        from("ai-tool:operator_only?tags=conformance&description=Restricted to MCP operators")
+                .process(exchange -> {
+                    Collection<?> roles = exchange.getProperty(
+                            McpToolCallContext.SECURITY_PRINCIPAL_ROLES_PROPERTY, Collection.class);
+                    if (roles == null || !roles.contains("mcp-operator")) {
+                        throw new SecurityException("Caller is not an MCP operator");
+                    }
+                    exchange.getMessage().setBody("authorized");
                 });
 
         from("ai-resource:app_config?resourceUri=camel:///config/app.json&tags=conformance"
