@@ -45,6 +45,41 @@ in the AI Tool component documentation.
 In native mode, an `outputSchema` loaded from `classpath:` must be
 xref:user-guide/native-mode.adoc#embedding-resource-in-native-executable[embedded in the native executable].
 
+=== Caller identity
+
+For authenticated HTTP requests, the MCP bridge propagates the validated
+Quarkus caller principal, roles and (when available) JWT subject, scopes and
+claims to Camel tool exchanges. The synthetic `raw_token` claim is omitted.
+
+The corresponding Camel exchange properties are:
+
+* `CamelMcpSecurityPrincipal` — authenticated Java principal.
+* `CamelAiToolSecurityPrincipalName` — principal name.
+* `CamelAiToolSecurityPrincipalRoles` — caller role names.
+* `CamelMcpOAuthSubject`, `CamelMcpOAuthScopes` and `CamelMcpOAuthClaims` —
+  optional validated JWT data.
+
+
+Configure authentication with Quarkus OIDC and an HTTP permission for the MCP
+endpoint:
+
+[source,properties]
+----
+quarkus.oidc.auth-server-url=https://identity.example/realms/acme
+quarkus.oidc.client-id=camel-mcp
+quarkus.oidc.token.audience=camel-mcp
+quarkus.http.auth.permission.mcp.paths=/mcp,/mcp/*
+quarkus.http.auth.permission.mcp.policy=authenticated
+----
+
+Identity propagation is not authorization. Check caller roles or scopes in
+each tool route before accessing tenant data or privileged operations.
+
+The built-in Origin/DNS-rebinding check is not a configurable
+Origin allow-list. For deployments exposed on non-loopback interfaces, enforce
+an explicit Origin policy at the ingress or reverse proxy.
+Applications without Quarkus security run anonymously.
+
 === Resources
 
 Add the `camel-quarkus-ai-resource` extension to define
@@ -59,6 +94,42 @@ quarkus-mcp-server requires: a resource whose name or uri is already taken
 is refused with an ERROR log, while its route keeps running. See
 <<extensions-mcp-server-usage-mixing-with-quarkus-mcp-server-annotated-resources,Mixing with quarkus-mcp-server annotated resources>>
 for resources the application defines itself.
+
+=== Resource templates
+
+Set `uriTemplate` on an `ai-resource` route to expose an MCP resource
+template. Registered templates follow the Camel route lifecycle. Overlapping templates and malformed variables are refused. Literal URI text
+containing regex metacharacters is also rejected. In particular, `.` is
+refused, so dotted host names and version segments such as
+`crm://api.example.com/customers/\{id}` and `docs://manual/v4.24/\{page}`
+are not supported. Variable names outside `[A-Za-z0-9_]` are refused. Exact
+static resources take precedence over templates.
+
+=== Prompts
+
+Add the `camel-quarkus-ai-prompt` extension to expose Camel routes registered
+with the `ai-prompt` component as MCP prompts:
+
+[source,java]
+----
+from("ai-prompt:greeting?tags=notify&description=Say hello"
+     + "&argument.name.required=true")
+    .setBody(simple("Hello ${header.name}"));
+----
+
+Prompt routes follow the same tag selection and route lifecycle rules as
+tools and resources. Configure `quarkus.camel.mcp-server.prompt-timeout` to
+set the maximum prompt execution time in milliseconds.
+
+[NOTE]
+====
+The current Quarkiverse MCP Server `PromptManager` API converts prompt argument
+values to strings before invoking the registered handler. The Camel bridge
+therefore cannot distinguish a non-string JSON value (for example, `42`) from
+a caller-supplied string (`"42"`) or reject the original JSON type. Send prompt
+arguments as strings. Strict JSON type validation requires support from the
+upstream `PromptManager` API.
+====
 
 === Combining the Camel and quarkus-mcp-server configuration
 
@@ -75,6 +146,7 @@ side by side in `application.properties`:
 quarkus.camel.mcp-server.tags = crm,notify
 quarkus.camel.mcp-server.tool-timeout = 10000
 quarkus.camel.mcp-server.resource-timeout = 5000
+quarkus.camel.mcp-server.prompt-timeout = 5000
 
 # quarkus-mcp-server-owned: serving and server identity
 quarkus.mcp.server.server-info.name = my-integration-app
