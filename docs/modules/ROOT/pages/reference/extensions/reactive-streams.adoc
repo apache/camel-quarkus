@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Exchange messages with reactive stream processing libraries compatible with the reactive streams standard.
+:cq-description: Exchange messages with Reactive Streams Publishers and Subscribers, such as those of Reactor or RxJava, with backpressure.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-Exchange messages with reactive stream processing libraries compatible with the reactive streams standard.
+Exchange messages with Reactive Streams Publishers and Subscribers, such as those of Reactor or RxJava, with backpressure.
 
 [id="extensions-reactive-streams-whats-inside"]
 == What's inside

@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-ai-resource</artifactId>
     <name>Camel Quarkus :: AI Resource :: Runtime</name>
-    <description>Framework-agnostic consumer endpoint that registers a Camel route as a read-only AI resource in the shared AiResourceRegistry.</description>
+    <description>Expose a Camel route as a read-only resource that MCP clients list and read through the Camel MCP server.</description>
 
     <properties>
         <quarkus.metadata.status>preview</quarkus.metadata.status>

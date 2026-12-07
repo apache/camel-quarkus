@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-lra</artifactId>
     <name>Camel Quarkus :: LRA :: Runtime</name>
-    <description>Camel saga binding for Long-Running-Action framework</description>
+    <description>Run the Saga EIP with a MicroProfile LRA (Long Running Actions) coordinator</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.2.0</camel.quarkus.jvmSince>

@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: robotframework
 cqCamelPartTitle: Robot Framework
-cqCamelPartDescription: Pass camel exchanges to acceptance test written in Robot DSL.
+cqCamelPartDescription: Run Robot Framework test suites, passing the message body, headers and variables to the test cases as Robot Framework variables.
 cqExtensionPageTitle: Robot Framework

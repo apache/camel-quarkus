@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-disruptor</artifactId>
     <name>Camel Quarkus :: Disruptor :: Runtime</name>
-    <description>Provides asynchronous SEDA behavior using LMAX Disruptor.</description>
+    <description>Send and receive messages asynchronously between routes through an LMAX Disruptor ring buffer, within one CamelContext (disruptor) or between the CamelContexts of the JVM (disruptor-vm).</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Upload, download and manage files, folders, groups, collaborations, etc on Dropbox.
+:cq-description: Upload, download, move, delete and search files and folders on Dropbox.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 1.1.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native since##[.badge-supported]##1.1.0##
 endif::[]
 
-Upload, download and manage files, folders, groups, collaborations, etc on Dropbox.
+Upload, download, move, delete and search files and folders on Dropbox.
 
 [id="extensions-dropbox-whats-inside"]
 == What's inside

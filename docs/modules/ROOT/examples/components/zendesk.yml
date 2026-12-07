@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.4.0
 cqCamelPartName: zendesk
 cqCamelPartTitle: Zendesk
-cqCamelPartDescription: Manage Zendesk tickets, users, organizations, etc.
+cqCamelPartDescription: Manage tickets, users, organizations and other resources of Zendesk Support through the Zendesk REST API.
 cqExtensionPageTitle: Zendesk

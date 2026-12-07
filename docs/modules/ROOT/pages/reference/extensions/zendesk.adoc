@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Manage Zendesk tickets, users, organizations, etc.
+:cq-description: Manage tickets, users, organizations and other resources of Zendesk Support through the Zendesk REST API.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 1.4.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native since##[.badge-supported]##1.4.0##
 endif::[]
 
-Manage Zendesk tickets, users, organizations, etc.
+Manage tickets, users, organizations and other resources of Zendesk Support through the Zendesk REST API.
 
 [id="extensions-zendesk-whats-inside"]
 == What's inside

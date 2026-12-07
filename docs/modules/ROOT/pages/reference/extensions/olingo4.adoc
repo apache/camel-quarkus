@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable Deprecated
-:cq-description: Communicate with OData 4.0 services using Apache Olingo OData API.
+:cq-description: Read, create, update and delete the resources of OData 4.0 services using the Apache Olingo client.
 :cq-deprecated: true
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0## [.badge-key]##⚠️##[.badge-unsupported]##Deprecated##
 endif::[]
 
-Communicate with OData 4.0 services using Apache Olingo OData API.
+Read, create, update and delete the resources of OData 4.0 services using the Apache Olingo client.
 
 [id="extensions-olingo4-whats-inside"]
 == What's inside

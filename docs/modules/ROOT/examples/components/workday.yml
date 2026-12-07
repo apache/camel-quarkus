@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: workday
 cqCamelPartTitle: Workday
-cqCamelPartDescription: Detect and parse documents using Workday.
+cqCamelPartDescription: Read custom reports through Workday Report-as-a-Service (RaaS) and resources of the Workday REST API.
 cqExtensionPageTitle: Workday

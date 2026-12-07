@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.6.0
 cqCamelPartName: hazelcast-list
 cqCamelPartTitle: Hazelcast List
-cqCamelPartDescription: Perform operations on Hazelcast distributed list.
+cqCamelPartDescription: Add, get and remove the items of a Hazelcast distributed list, and receive an event when an item is added or removed.
 cqExtensionPageTitle: Hazelcast

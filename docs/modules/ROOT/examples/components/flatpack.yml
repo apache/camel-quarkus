@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.1.0
 cqCamelPartName: flatpack
 cqCamelPartTitle: Flatpack
-cqCamelPartDescription: Parse fixed width and delimited files using the FlatPack library.
+cqCamelPartDescription: Parse fixed-length and delimited files with the FlatPack library, and send the rows to the consumers of the same endpoint.
 cqExtensionPageTitle: Flatpack

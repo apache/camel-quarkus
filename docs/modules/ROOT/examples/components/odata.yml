@@ -9,5 +9,5 @@ cqJvmSince: 4.0.0
 cqNativeSince: 4.0.0
 cqCamelPartName: odata
 cqCamelPartTitle: OData
-cqCamelPartDescription: Camel OData Component
+cqCamelPartDescription: Read, create, update and delete the entities of an OData V4 service over HTTP, using JSON.
 cqExtensionPageTitle: OData

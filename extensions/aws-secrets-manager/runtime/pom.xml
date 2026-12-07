@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-aws-secrets-manager</artifactId>
     <name>Camel Quarkus :: AWS Secrets Manager :: Runtime</name>
-    <description>Manage secrets using AWS Secrets Manager.</description>
+    <description>Create, get, list, update, rotate, replicate, delete and restore secrets in AWS Secrets Manager.</description>
 
     <properties>
         <camel.quarkus.jvmSince>2.0.0</camel.quarkus.jvmSince>

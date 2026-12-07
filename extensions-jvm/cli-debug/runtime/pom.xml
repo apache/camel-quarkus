@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-cli-debug</artifactId>
     <name>Camel Quarkus :: CLI Debug :: Runtime</name>
-    <description>Remote CLI debugger</description>
+    <description>Turn on the Camel debugger at startup and wait for the Camel CLI to attach with camel debug --remote-attach, for development only</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.31.0</camel.quarkus.jvmSince>

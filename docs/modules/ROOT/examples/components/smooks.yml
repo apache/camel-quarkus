@@ -9,5 +9,5 @@ cqJvmSince: 3.18.0
 cqNativeSince: n/a
 cqCamelPartName: smooks
 cqCamelPartTitle: Smooks
-cqCamelPartDescription: Use Smooks to transform, route, and bind both XML and non-XML data, including EDI, CSV, JSON, and YAML.
+cqCamelPartDescription: Transform, route and bind XML and non-XML data, such as EDI, CSV, JSON and YAML, with Smooks.
 cqExtensionPageTitle: Smooks

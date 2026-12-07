@@ -9,5 +9,5 @@ cqJvmSince: 0.3.0
 cqNativeSince: 0.3.0
 cqCamelPartName: fhir
 cqCamelPartTitle: FHIR
-cqCamelPartDescription: Exchange information in the healthcare domain using the FHIR (Fast Healthcare Interoperability Resources) standard.
+cqCamelPartDescription: Create, read, update, delete and search healthcare resources on a FHIR (Fast Healthcare Interoperability Resources) server with the HAPI FHIR client.
 cqExtensionPageTitle: FHIR

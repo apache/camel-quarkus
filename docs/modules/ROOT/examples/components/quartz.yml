@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: quartz
 cqCamelPartTitle: Quartz
-cqCamelPartDescription: Schedule sending of messages using the Quartz 2.x scheduler.
+cqCamelPartDescription: Generate messages on a schedule using the cron and simple triggers of the Quartz Scheduler.
 cqExtensionPageTitle: Quartz

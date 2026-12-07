@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel LangChain4j Embeddings"
-description: "LangChain4j Embeddings"
+description: "Compute the embedding of a text, or of a List of texts, with an embedding model of LangChain4j, to store in a vector database or to search one by similarity"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

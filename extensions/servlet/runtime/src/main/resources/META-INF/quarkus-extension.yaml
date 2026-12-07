@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel Servlet"
-description: "Serve HTTP requests by a Servlet"
+description: "Receive HTTP requests through a CamelHttpTransportServlet that runs in a Jakarta Servlet container, and reply to them"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

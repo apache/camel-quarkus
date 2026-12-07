@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: sap-netweaver
 cqCamelPartTitle: SAP NetWeaver
-cqCamelPartDescription: Send requests to SAP NetWeaver Gateway using HTTP.
+cqCamelPartDescription: Send HTTP GET requests to SAP NetWeaver Gateway OData services.
 cqExtensionPageTitle: SAP NetWeaver

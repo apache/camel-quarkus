@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: mongodb
 cqCamelPartTitle: MongoDB
-cqCamelPartDescription: Perform operations on MongoDB documents and collections.
+cqCamelPartDescription: Insert, query, update and delete documents in MongoDB collections, and receive new documents or change events from a collection.
 cqExtensionPageTitle: MongoDB

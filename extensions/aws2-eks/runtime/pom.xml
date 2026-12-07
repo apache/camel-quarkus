@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-aws2-eks</artifactId>
     <name>Camel Quarkus :: AWS 2 Elastic Kubernetes Service (EKS) :: Runtime</name>
-    <description>Manage AWS EKS cluster instances.</description>
+    <description>Create, describe, list and delete clusters of Amazon Elastic Kubernetes Service (EKS).</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

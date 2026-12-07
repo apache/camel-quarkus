@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Manage Keycloak instances via Admin API.
+:cq-description: Manage the realms, users, roles, groups, clients and other resources of Keycloak with its Admin API, and receive Keycloak user and admin events.
 :cq-deprecated: false
 :cq-jvm-since: 3.29.0
 :cq-native-since: 3.31.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.29.0## [.badge-key]##Native since##[.badge-supported]##3.31.0##
 endif::[]
 
-Manage Keycloak instances via Admin API.
+Manage the realms, users, roles, groups, clients and other resources of Keycloak with its Admin API, and receive Keycloak user and admin events.
 
 [id="extensions-keycloak-whats-inside"]
 == What's inside

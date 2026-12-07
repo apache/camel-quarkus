@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: tika
 cqCamelPartTitle: Tika
-cqCamelPartDescription: Parse documents and extract metadata and text using Apache Tika.
+cqCamelPartDescription: Detect the media type of documents, or parse them to extract their content and metadata, using Apache Tika.
 cqExtensionPageTitle: Tika

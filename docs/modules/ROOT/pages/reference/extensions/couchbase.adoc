@@ -8,7 +8,7 @@
 :cq-native-supported: false
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Query Couchbase databases using SQL++ (N1QL) queries or MapReduce Views with a poll strategy and/or perform various operations against Couchbase databases.
+:cq-description: Poll documents from a Couchbase bucket with SQL++ (N1QL) or view queries, and store, get or remove documents by id.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: n/a
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
 endif::[]
 
-Query Couchbase databases using SQL++ (N1QL) queries or MapReduce Views with a poll strategy and/or perform various operations against Couchbase databases.
+Poll documents from a Couchbase bucket with SQL++ (N1QL) or view queries, and store, get or remove documents by id.
 
 [id="extensions-couchbase-whats-inside"]
 == What's inside

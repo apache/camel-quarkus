@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel CM SMS Gateway"
-description: "Send SMS messages via CM SMS Gateway"
+description: "Send SMS messages via the CM.com SMS Gateway"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

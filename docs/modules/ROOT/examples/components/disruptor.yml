@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.2.0
 cqCamelPartName: disruptor
 cqCamelPartTitle: Disruptor
-cqCamelPartDescription: Provides asynchronous SEDA behavior using LMAX Disruptor.
+cqCamelPartDescription: Send and receive messages asynchronously between routes through an LMAX Disruptor ring buffer, within one CamelContext (disruptor) or between the CamelContexts of the JVM (disruptor-vm).
 cqExtensionPageTitle: Disruptor

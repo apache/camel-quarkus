@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: google-calendar-stream
 cqCamelPartTitle: Google Calendar Stream
-cqCamelPartDescription: Poll for changes in a Google Calendar.
+cqCamelPartDescription: Receive the events of a Google Calendar by polling the Google Calendar API.
 cqExtensionPageTitle: Google Calendar

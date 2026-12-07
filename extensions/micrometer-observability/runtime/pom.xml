@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-micrometer-observability</artifactId>
     <name>Camel Quarkus :: Micrometer Observability 2 :: Runtime</name>
-    <description>Micrometer Observability implementation of Camel Telemetry</description>
+    <description>Trace Camel routes with Micrometer Tracing and Micrometer Observation, as an implementation of camel-telemetry</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.39.0</camel.quarkus.jvmSince>

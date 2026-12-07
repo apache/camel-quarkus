@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: zookeeper
 cqCamelPartTitle: ZooKeeper
-cqCamelPartDescription: Manage ZooKeeper clusters.
+cqCamelPartDescription: Read, write, delete and watch the znodes of an Apache ZooKeeper cluster.
 cqExtensionPageTitle: ZooKeeper

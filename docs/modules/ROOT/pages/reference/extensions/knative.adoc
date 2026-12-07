@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Send and receive events from Knative.
+:cq-description: Send events to and receive events from Knative brokers, channels and services as CloudEvents over HTTP.
 :cq-deprecated: false
 :cq-jvm-since: 2.14.0
 :cq-native-since: 2.14.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##2.14.0## [.badge-key]##Native since##[.badge-supported]##2.14.0##
 endif::[]
 
-Send and receive events from Knative.
+Send events to and receive events from Knative brokers, channels and services as CloudEvents over HTTP.
 
 [id="extensions-knative-whats-inside"]
 == What's inside

@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.4.0
 cqCamelPartName: twilio
 cqCamelPartTitle: Twilio
-cqCamelPartDescription: Interact with Twilio REST APIs using Twilio Java SDK.
+cqCamelPartDescription: Send SMS and MMS messages, make phone calls and manage the resources of a Twilio account, such as phone numbers, recordings and SIP domains, with the Twilio REST API.
 cqExtensionPageTitle: Twilio

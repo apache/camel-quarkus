@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-jasypt</artifactId>
     <name>Camel Quarkus :: Jasypt :: Runtime</name>
-    <description>Security using Jasypt</description>
+    <description>Decrypt property values encrypted with Jasypt, written as ENC(...), when Camel resolves property placeholders</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.2.0</camel.quarkus.jvmSince>

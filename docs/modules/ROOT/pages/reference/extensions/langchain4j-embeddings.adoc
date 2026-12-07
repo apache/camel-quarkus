@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: LangChain4j Embeddings
+:cq-description: Compute the embedding of a text, or of a List of texts, with an embedding model of LangChain4j, to store in a vector database or to search one by similarity.
 :cq-deprecated: false
 :cq-jvm-since: 3.10.0
 :cq-native-since: 3.29.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.10.0## [.badge-key]##Native since##[.badge-supported]##3.29.0##
 endif::[]
 
-LangChain4j Embeddings
+Compute the embedding of a text, or of a List of texts, with an embedding model of LangChain4j, to store in a vector database or to search one by similarity.
 
 [id="extensions-langchain4j-embeddings-whats-inside"]
 == What's inside

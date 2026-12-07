@@ -7,7 +7,7 @@
 :cq-native-supported: false
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Camel Developer Console
+:cq-description: Developer consoles that show the internals of a running Camel application (context, routes, endpoints, health, threads, memory, traces and more) to the Camel CLI and the /q/dev HTTP endpoint
 :cq-deprecated: false
 :cq-jvm-since: 2.16.0
 :cq-native-since: n/a
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##2.16.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
 endif::[]
 
-Camel Developer Console
+Developer consoles that show the internals of a running Camel application (context, routes, endpoints, health, threads, memory, traces and more) to the Camel CLI and the /q/dev HTTP endpoint
 
 [id="extensions-console-whats-inside"]
 == What's inside

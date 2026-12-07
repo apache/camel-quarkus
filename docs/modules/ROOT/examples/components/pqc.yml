@@ -9,5 +9,5 @@ cqJvmSince: 3.24.0
 cqNativeSince: 3.35.0
 cqCamelPartName: pqc
 cqCamelPartTitle: PQC Algorithms
-cqCamelPartDescription: Post Quantum Cryptography Signature and Verification component.
+cqCamelPartDescription: Sign and verify messages, encapsulate and extract secret keys, and manage keys with post-quantum cryptography (PQC) algorithms.
 cqExtensionPageTitle: PQC Algorithms

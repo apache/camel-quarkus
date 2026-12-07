@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: aws2-eks
 cqCamelPartTitle: AWS Elastic Kubernetes Service (EKS)
-cqCamelPartDescription: Manage AWS EKS cluster instances.
+cqCamelPartDescription: Create, describe, list and delete clusters of Amazon Elastic Kubernetes Service (EKS).
 cqExtensionPageTitle: AWS 2 Elastic Kubernetes Service (EKS)

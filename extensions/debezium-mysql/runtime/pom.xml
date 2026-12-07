@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-debezium-mysql</artifactId>
     <name>Camel Quarkus :: Debezium MySQL Connector :: Runtime</name>
-    <description>Capture changes from a MySQL database.</description>
+    <description>Capture the row changes of tables in a MySQL database with the Debezium MySQL connector.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

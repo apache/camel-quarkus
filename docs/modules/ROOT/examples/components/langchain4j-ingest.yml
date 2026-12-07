@@ -9,5 +9,5 @@ cqJvmSince: 3.39.0
 cqNativeSince: 3.39.0
 cqCamelPartName: langchain4j-ingest
 cqCamelPartTitle: LangChain4j Ingest
-cqCamelPartDescription: 'Ingest documents into a LangChain4j EmbeddingStore: split, embed and store the message body.'
+cqCamelPartDescription: 'Ingest documents into a LangChain4j EmbeddingStore: the message body is split into text segments, or taken whole as media, embedded with an EmbeddingModel and stored.'
 cqExtensionPageTitle: LangChain4j Ingest

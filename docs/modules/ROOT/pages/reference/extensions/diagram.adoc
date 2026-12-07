@@ -7,7 +7,7 @@
 :cq-native-supported: false
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Camel Route Diagram rendering
+:cq-description: Render routes as diagrams, as PNG images or ASCII art text, for the Camel API, the Camel CLI and a developer console
 :cq-deprecated: false
 :cq-jvm-since: 3.38.0
 :cq-native-since: n/a
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.38.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
 endif::[]
 
-Camel Route Diagram rendering
+Render routes as diagrams, as PNG images or ASCII art text, for the Camel API, the Camel CLI and a developer console
 
 [id="extensions-diagram-whats-inside"]
 == What's inside

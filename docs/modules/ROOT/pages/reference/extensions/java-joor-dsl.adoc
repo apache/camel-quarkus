@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Camel Java DSL with jOOR
+:cq-description: Compile Java DSL route files (.java) at runtime with jOOR and load their routes
 :cq-deprecated: false
 :cq-jvm-since: 1.8.0
 :cq-native-since: 2.16.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.8.0## [.badge-key]##Native since##[.badge-supported]##2.16.0##
 endif::[]
 
-Camel Java DSL with jOOR
+Compile Java DSL route files (.java) at runtime with jOOR and load their routes
 
 [id="extensions-java-joor-dsl-whats-inside"]
 == What's inside

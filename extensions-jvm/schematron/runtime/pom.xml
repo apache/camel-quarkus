@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-schematron</artifactId>
     <name>Camel Quarkus :: Schematron :: Runtime</name>
-    <description>Validate XML payload using the Schematron Library.</description>
+    <description>Validate XML payloads against ISO Schematron rules and report the result in SVRL.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

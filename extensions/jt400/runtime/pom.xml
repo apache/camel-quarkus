@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-jt400</artifactId>
     <name>Camel Quarkus :: JT400 :: Runtime</name>
-    <description>Exchanges messages with an IBM i system using data queues, message queues, or program call. IBM i is the replacement for AS/400 and iSeries servers.</description>
+    <description>Send and receive data queue entries and message queue messages, and call programs and service programs, on an IBM i system (formerly AS/400 and iSeries).</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

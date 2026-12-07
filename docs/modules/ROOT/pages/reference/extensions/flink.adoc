@@ -7,7 +7,7 @@
 :cq-native-supported: false
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Send DataSet jobs to an Apache Flink cluster.
+:cq-description: Run Apache Flink DataStream and DataSet jobs, passing the message body to a callback that builds the job.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: n/a
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
 endif::[]
 
-Send DataSet jobs to an Apache Flink cluster.
+Run Apache Flink DataStream and DataSet jobs, passing the message body to a callback that builds the job.
 
 [id="extensions-flink-whats-inside"]
 == What's inside

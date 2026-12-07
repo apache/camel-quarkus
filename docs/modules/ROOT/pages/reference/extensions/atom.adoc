@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Poll Atom RSS feeds.
+:cq-description: Poll an Atom feed and receive its entries.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 1.2.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native since##[.badge-supported]##1.2.0##
 endif::[]
 
-Poll Atom RSS feeds.
+Poll an Atom feed and receive its entries.
 
 [id="extensions-atom-whats-inside"]
 == What's inside

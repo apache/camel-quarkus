@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel IBM Watson Discovery"
-description: "Perform document understanding and search using IBM Watson Discovery"
+description: "Search an IBM Watson Discovery project with natural language queries and manage its collections and documents"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

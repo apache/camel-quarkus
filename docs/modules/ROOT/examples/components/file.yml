@@ -9,5 +9,5 @@ cqJvmSince: 0.4.0
 cqNativeSince: 0.4.0
 cqCamelPartName: file
 cqCamelPartTitle: File
-cqCamelPartDescription: Read and write files.
+cqCamelPartDescription: Read and write files in a directory of the file system.
 cqExtensionPageTitle: File

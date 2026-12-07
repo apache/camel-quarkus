@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: thrift
 cqCamelPartTitle: Thrift
-cqCamelPartDescription: Call and expose remote procedures (RPC) with Apache Thrift data format and serialization mechanism.
+cqCamelPartDescription: Call and expose remote procedures (RPC) of Apache Thrift services.
 cqExtensionPageTitle: Thrift

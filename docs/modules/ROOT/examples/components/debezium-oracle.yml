@@ -9,5 +9,5 @@ cqJvmSince: 3.24.0
 cqNativeSince: 3.24.0
 cqCamelPartName: debezium-oracle
 cqCamelPartTitle: Debezium Oracle Connector
-cqCamelPartDescription: Capture changes from an Oracle database.
+cqCamelPartDescription: Capture the row changes of tables in an Oracle database with the Debezium Oracle connector.
 cqExtensionPageTitle: Debezium Oracle Connector

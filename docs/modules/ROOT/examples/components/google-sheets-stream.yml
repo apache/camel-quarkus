@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: google-sheets-stream
 cqCamelPartTitle: Google Sheets Stream
-cqCamelPartDescription: Poll for changes in Google Sheets.
+cqCamelPartDescription: Receive the values of ranges of a Google Sheets spreadsheet, or the whole spreadsheet, on every poll.
 cqExtensionPageTitle: Google Sheets

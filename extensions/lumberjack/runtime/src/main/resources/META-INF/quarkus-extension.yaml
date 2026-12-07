@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel Lumberjack"
-description: "Receive logs messages using the Lumberjack protocol"
+description: "Receive log events from Elastic Beats, such as Filebeat, and other clients of the Lumberjack protocol"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

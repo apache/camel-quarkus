@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: flink
 cqCamelPartTitle: Flink
-cqCamelPartDescription: Send DataSet jobs to an Apache Flink cluster.
+cqCamelPartDescription: Run Apache Flink DataStream and DataSet jobs, passing the message body to a callback that builds the job.
 cqExtensionPageTitle: Flink

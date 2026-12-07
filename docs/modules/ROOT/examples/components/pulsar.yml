@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: pulsar
 cqCamelPartTitle: Pulsar
-cqCamelPartDescription: Send and receive messages from/to Apache Pulsar messaging system.
+cqCamelPartDescription: Send and receive messages to/from Apache Pulsar topics.
 cqExtensionPageTitle: Pulsar

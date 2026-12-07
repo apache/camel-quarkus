@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Micrometer Observability implementation of Camel Telemetry
+:cq-description: Trace Camel routes with Micrometer Tracing and Micrometer Observation, as an implementation of camel-telemetry
 :cq-deprecated: false
 :cq-jvm-since: 3.39.0
 :cq-native-since: 3.39.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.39.0## [.badge-key]##Native since##[.badge-supported]##3.39.0##
 endif::[]
 
-Micrometer Observability implementation of Camel Telemetry
+Trace Camel routes with Micrometer Tracing and Micrometer Observation, as an implementation of camel-telemetry
 
 [id="extensions-micrometer-observability-whats-inside"]
 == What's inside

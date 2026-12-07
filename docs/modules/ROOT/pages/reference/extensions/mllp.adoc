@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Communicate with external systems using the MLLP protocol.
+:cq-description: Send and receive HL7 messages over TCP with the MLLP (Minimal Lower Layer Protocol) framing.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 2.0.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native since##[.badge-supported]##2.0.0##
 endif::[]
 
-Communicate with external systems using the MLLP protocol.
+Send and receive HL7 messages over TCP with the MLLP (Minimal Lower Layer Protocol) framing.
 
 [id="extensions-mllp-whats-inside"]
 == What's inside

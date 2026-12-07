@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: google-mail-stream
 cqCamelPartTitle: Google Mail Stream
-cqCamelPartDescription: Poll for incoming messages in Google Mail.
+cqCamelPartDescription: Receive the mails of a Google Mail (Gmail) mailbox that match a search query, by polling the Gmail API.
 cqExtensionPageTitle: Google Mail

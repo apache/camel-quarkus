@@ -7,7 +7,7 @@
 :cq-native-supported: false
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Detect and parse documents using Workday.
+:cq-description: Read custom reports through Workday Report-as-a-Service (RaaS) and resources of the Workday REST API.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: n/a
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
 endif::[]
 
-Detect and parse documents using Workday.
+Read custom reports through Workday Report-as-a-Service (RaaS) and resources of the Workday REST API.
 
 [id="extensions-workday-whats-inside"]
 == What's inside

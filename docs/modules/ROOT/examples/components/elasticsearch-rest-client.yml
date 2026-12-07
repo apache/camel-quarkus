@@ -9,5 +9,5 @@ cqJvmSince: 3.8.0
 cqNativeSince: 3.12.0
 cqCamelPartName: elasticsearch-rest-client
 cqCamelPartTitle: Elasticsearch Low level Rest Client
-cqCamelPartDescription: Perform queries and other operations on Elasticsearch or OpenSearch (uses low-level client).
+cqCamelPartDescription: Index, get, delete and search documents, and create and delete indices, in Elasticsearch or OpenSearch with the Elasticsearch low-level REST client.
 cqExtensionPageTitle: Elasticsearch Low level Rest Client

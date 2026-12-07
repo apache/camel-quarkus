@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-github2</artifactId>
     <name>Camel Quarkus :: GitHub2 :: Runtime</name>
-    <description>Interact with the GitHub API.</description>
+    <description>Poll a GitHub repository for new commits, pull requests, comments, tags and events, and comment on and close pull requests, set commit statuses, read files and create issues.</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.38.0</camel.quarkus.jvmSince>

@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-observability-services</artifactId>
     <name>Camel Quarkus :: Observability Services :: Runtime</name>
-    <description>Camel Observability Services</description>
+    <description>Turn on health checks, Prometheus metrics and OpenTelemetry tracing with preset settings, served on the management port (default 9876) at /observe/health and /observe/metrics</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.19.0</camel.quarkus.jvmSince>

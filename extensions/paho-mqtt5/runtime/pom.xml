@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-paho-mqtt5</artifactId>
     <name>Camel Quarkus :: Paho MQTT5 :: Runtime</name>
-    <description>Communicate with MQTT message brokers using Eclipse Paho MQTT v5 Client.</description>
+    <description>Send and receive messages to and from MQTT 5 brokers using the Eclipse Paho MQTT v5 client.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.8.0</camel.quarkus.jvmSince>

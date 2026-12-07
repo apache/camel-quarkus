@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: vertx
 cqCamelPartTitle: Vert.x
-cqCamelPartDescription: Send and receive messages to/from Vert.x Event Bus.
+cqCamelPartDescription: Send and receive messages to and from an address on the Vert.x event bus.
 cqExtensionPageTitle: Vert.x

@@ -9,5 +9,5 @@ cqJvmSince: 3.24.0
 cqNativeSince: 3.24.0
 cqCamelPartName: weaviate
 cqCamelPartTitle: weaviate
-cqCamelPartDescription: Perform operations on the Weaviate Vector Database.
+cqCamelPartDescription: Create and delete collections, and create, update, delete, fetch, search and count objects in a Weaviate vector database.
 cqExtensionPageTitle: weaviate

@@ -9,5 +9,5 @@ cqJvmSince: 0.2.0
 cqNativeSince: 0.2.0
 cqCamelPartName: imap
 cqCamelPartTitle: IMAP
-cqCamelPartDescription: Send and receive emails using imap, pop3 and smtp protocols.
+cqCamelPartDescription: Send emails with SMTP and receive emails by polling a mailbox with IMAP or POP3.
 cqExtensionPageTitle: Mail

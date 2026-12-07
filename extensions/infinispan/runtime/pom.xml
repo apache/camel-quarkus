@@ -27,7 +27,7 @@
 
     <artifactId>camel-quarkus-infinispan</artifactId>
     <name>Camel Quarkus :: Infinispan :: Runtime</name>
-    <description>Read and write from/to Infinispan distributed key/value store and data grid.</description>
+    <description>Read and write the entries of caches on a remote Infinispan server with the Hot Rod client, and receive their events.</description>
 
     <properties>
         <camel.quarkus.jvmSince>0.0.1</camel.quarkus.jvmSince>

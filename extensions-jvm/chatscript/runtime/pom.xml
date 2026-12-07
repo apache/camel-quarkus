@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-chatscript</artifactId>
     <name>Camel Quarkus :: ChatScript :: Runtime</name>
-    <description>Chat with a ChatScript Server.</description>
+    <description>Send a message to a bot on a ChatScript server and receive the reply of the bot.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

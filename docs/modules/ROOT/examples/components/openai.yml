@@ -9,5 +9,5 @@ cqJvmSince: 3.32.0
 cqNativeSince: 3.32.0
 cqCamelPartName: openai
 cqCamelPartTitle: OpenAI
-cqCamelPartDescription: LLM endpoint for chat completion, Responses API, embeddings, audio transcription, audio translation, and text-to-speech using OpenAI-compatible APIs. The openai scheme is a supported alias.
+cqCamelPartDescription: Send chat, Responses API, embeddings, audio, image, moderation and batch requests to OpenAI or an OpenAI-compatible server with the OpenAI Java SDK, and receive OpenAI webhook events.
 cqExtensionPageTitle: OpenAI

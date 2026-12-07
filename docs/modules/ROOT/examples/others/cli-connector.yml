@@ -9,5 +9,5 @@ cqJvmSince: 3.2.0
 cqNativeSince: n/a
 cqCamelPartName: cli-connector
 cqCamelPartTitle: CLI Connector
-cqCamelPartDescription: Runtime adapter connecting with Camel CLI
+cqCamelPartDescription: Let the Camel CLI see and manage the running application (status, start and stop routes, send messages, trace, debug) through files in ~/.camel or a WebSocket
 cqExtensionPageTitle: CLI Connector

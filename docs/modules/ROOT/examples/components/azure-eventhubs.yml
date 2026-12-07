@@ -9,5 +9,5 @@ cqJvmSince: 1.7.0
 cqNativeSince: 1.7.0
 cqCamelPartName: azure-eventhubs
 cqCamelPartTitle: Azure Event Hubs
-cqCamelPartDescription: Send and receive events to/from Azure Event Hubs using AMQP protocol.
+cqCamelPartDescription: Send events to and receive events from Azure Event Hubs over AMQP.
 cqExtensionPageTitle: Azure Event Hubs

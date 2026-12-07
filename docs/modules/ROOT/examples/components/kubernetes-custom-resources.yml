@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: kubernetes-custom-resources
 cqCamelPartTitle: Kubernetes Custom Resources
-cqCamelPartDescription: Perform operations on Kubernetes Custom Resources and get notified on Deployment changes.
+cqCamelPartDescription: Perform operations on Kubernetes Custom Resources and get notified on Custom Resource changes.
 cqExtensionPageTitle: Kubernetes

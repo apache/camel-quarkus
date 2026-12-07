@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: kubernetes-replication-controllers
 cqCamelPartTitle: Kubernetes Replication Controller
-cqCamelPartDescription: Perform operations on Kubernetes Replication Controllers and get notified on Replication Controllers changes.
+cqCamelPartDescription: Perform operations on Kubernetes Replication Controllers and get notified on Replication Controller changes.
 cqExtensionPageTitle: Kubernetes

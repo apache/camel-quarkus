@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: olingo4
 cqCamelPartTitle: Olingo4
-cqCamelPartDescription: Communicate with OData 4.0 services using Apache Olingo OData API.
+cqCamelPartDescription: Read, create, update and delete the resources of OData 4.0 services using the Apache Olingo client.
 cqExtensionPageTitle: Olingo4

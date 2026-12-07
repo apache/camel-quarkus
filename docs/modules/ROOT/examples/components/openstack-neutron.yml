@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 2.0.0
 cqCamelPartName: openstack-neutron
 cqCamelPartTitle: OpenStack Neutron
-cqCamelPartDescription: Access OpenStack Neutron for network services.
+cqCamelPartDescription: Manage networks, subnets, ports and routers in OpenStack Neutron.
 cqExtensionPageTitle: OpenStack

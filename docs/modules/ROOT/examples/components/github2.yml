@@ -9,5 +9,5 @@ cqJvmSince: 3.38.0
 cqNativeSince: 3.38.0
 cqCamelPartName: github2
 cqCamelPartTitle: GitHub2
-cqCamelPartDescription: Interact with the GitHub API.
+cqCamelPartDescription: Poll a GitHub repository for new commits, pull requests, comments, tags and events, and comment on and close pull requests, set commit statuses, read files and create issues.
 cqExtensionPageTitle: GitHub2

@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.6.0
 cqCamelPartName: hazelcast-pncounter
 cqCamelPartTitle: Hazelcast PN Counter
-cqCamelPartDescription: Increment, decrement, get, etc. operations on a Hazelcast PN Counter (CRDT counter).
+cqCamelPartDescription: Increment, decrement and read a Hazelcast PN counter, a CRDT counter.
 cqExtensionPageTitle: Hazelcast

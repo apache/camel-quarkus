@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-knative</artifactId>
     <name>Camel Quarkus :: Knative :: Runtime</name>
-    <description>Send and receive events from Knative.</description>
+    <description>Send events to and receive events from Knative brokers, channels and services as CloudEvents over HTTP.</description>
 
     <properties>
         <camel.quarkus.jvmSince>2.14.0</camel.quarkus.jvmSince>

@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: ftps
 cqCamelPartTitle: FTPS
-cqCamelPartDescription: Upload and download files to/from FTP servers supporting the FTPS protocol.
+cqCamelPartDescription: Upload files to and download files from FTP servers over TLS (FTPS).
 cqExtensionPageTitle: FTP

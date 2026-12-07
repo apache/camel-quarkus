@@ -9,5 +9,5 @@ cqJvmSince: 1.6.0
 cqNativeSince: n/a
 cqCamelPartName: redis
 cqCamelPartTitle: Redis
-cqCamelPartDescription: Aggregation repository using Redis as datastore
+cqCamelPartDescription: Aggregation repository and key-value repository that store their data in Redis with the Redisson client
 cqExtensionPageTitle: Redis

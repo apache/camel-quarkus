@@ -9,5 +9,5 @@ cqJvmSince: 1.4.0
 cqNativeSince: 1.7.0
 cqCamelPartName: aws2-eventbridge
 cqCamelPartTitle: AWS Eventbridge
-cqCamelPartDescription: Manage AWS EventBridge cluster instances and consume events via SQS-backed polling.
+cqCamelPartDescription: Send events to AWS EventBridge, manage the rules and targets of an event bus, and receive the events of a rule through an Amazon SQS queue.
 cqExtensionPageTitle: AWS 2 Eventbridge

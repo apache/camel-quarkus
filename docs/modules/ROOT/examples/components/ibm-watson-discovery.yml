@@ -9,5 +9,5 @@ cqJvmSince: 3.30.0
 cqNativeSince: 3.35.0
 cqCamelPartName: ibm-watson-discovery
 cqCamelPartTitle: IBM Watson Discovery
-cqCamelPartDescription: Perform document understanding and search using IBM Watson Discovery
+cqCamelPartDescription: Search an IBM Watson Discovery project with natural language queries and manage its collections and documents.
 cqExtensionPageTitle: IBM Watson Discovery

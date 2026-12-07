@@ -7,7 +7,7 @@
 :cq-native-supported: false
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Perform inserts or queries against Apache Lucene databases.
+:cq-description: Index messages into an Apache Lucene index and search the index with Lucene queries.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: n/a
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
 endif::[]
 
-Perform inserts or queries against Apache Lucene databases.
+Index messages into an Apache Lucene index and search the index with Lucene queries.
 
 [id="extensions-lucene-whats-inside"]
 == What's inside

@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Serve HTTP requests by a Servlet.
+:cq-description: Receive HTTP requests through a CamelHttpTransportServlet that runs in a Jakarta Servlet container, and reply to them.
 :cq-deprecated: false
 :cq-jvm-since: 0.2.0
 :cq-native-since: 0.0.2
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##0.2.0## [.badge-key]##Native since##[.badge-supported]##0.0.2##
 endif::[]
 
-Serve HTTP requests by a Servlet.
+Receive HTTP requests through a CamelHttpTransportServlet that runs in a Jakarta Servlet container, and reply to them.
 
 [id="extensions-servlet-whats-inside"]
 == What's inside

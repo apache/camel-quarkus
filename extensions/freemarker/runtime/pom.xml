@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-freemarker</artifactId>
     <name>Camel Quarkus :: Freemarker :: Runtime</name>
-    <description>Transform messages using FreeMarker templates.</description>
+    <description>Render a FreeMarker template with the data of the message and use the text it writes as the new message body.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-opensearch</artifactId>
     <name>Camel Quarkus :: OpenSearch :: Runtime</name>
-    <description>Send requests to OpenSearch via Java Client API.</description>
+    <description>Index, update, get, search and delete documents and indices in OpenSearch with the OpenSearch Java client.</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.8.0</camel.quarkus.jvmSince>

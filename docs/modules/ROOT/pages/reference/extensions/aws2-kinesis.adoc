@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Consume and produce records from and to AWS Kinesis Streams. Produce data to AWS Kinesis Firehose streams.
+:cq-description: Send records to and receive records from Amazon Kinesis Data Streams. Send records to Amazon Data Firehose and manage its delivery streams.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 1.7.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native since##[.badge-supported]##1.7.0##
 endif::[]
 
-Consume and produce records from and to AWS Kinesis Streams. Produce data to AWS Kinesis Firehose streams.
+Send records to and receive records from Amazon Kinesis Data Streams. Send records to Amazon Data Firehose and manage its delivery streams.
 
 [id="extensions-aws2-kinesis-whats-inside"]
 == What's inside

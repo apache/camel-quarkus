@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: jcr
 cqCamelPartTitle: JCR
-cqCamelPartDescription: Read and write nodes to/from a JCR compliant content repository.
+cqCamelPartDescription: Store and read nodes in a JCR (Java Content Repository) and receive its observation events.
 cqExtensionPageTitle: JCR

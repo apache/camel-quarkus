@@ -9,5 +9,5 @@ cqJvmSince: 3.38.0
 cqNativeSince: 3.38.0
 cqCamelPartName: jsoup
 cqCamelPartTitle: Jsoup
-cqCamelPartDescription: Cleanup HTML content
+cqCamelPartDescription: Functions of the simple language to clean, parse and decode HTML with jsoup (htmlClean, htmlParse, htmlDecode)
 cqExtensionPageTitle: Jsoup

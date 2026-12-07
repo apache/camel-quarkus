@@ -9,5 +9,5 @@ cqJvmSince: 2.14.0
 cqNativeSince: 2.14.0
 cqCamelPartName: cloudevents
 cqCamelPartTitle: Cloudevents
-cqCamelPartDescription: Camel support for the CloudEvents specification
+cqCamelPartDescription: Data type transformers that turn the CloudEvent headers of a Camel message into CloudEvents HTTP binding headers or a CloudEvents JSON event (specification 1.0)
 cqExtensionPageTitle: Cloudevents

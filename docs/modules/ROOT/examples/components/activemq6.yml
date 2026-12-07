@@ -9,5 +9,5 @@ cqJvmSince: 3.30.0
 cqNativeSince: 3.30.0
 cqCamelPartName: activemq6
 cqCamelPartTitle: ActiveMQ 6.x
-cqCamelPartDescription: Send messages to (or consume from) Apache ActiveMQ 6.x. This component extends the Camel JMS component.
+cqCamelPartDescription: Send messages to and consume messages from Apache ActiveMQ Classic 6.x brokers, using the JMS component with the ActiveMQ Classic client.
 cqExtensionPageTitle: ActiveMQ 6.x

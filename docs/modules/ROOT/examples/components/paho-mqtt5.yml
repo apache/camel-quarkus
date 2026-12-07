@@ -9,5 +9,5 @@ cqJvmSince: 1.8.0
 cqNativeSince: 1.8.0
 cqCamelPartName: paho-mqtt5
 cqCamelPartTitle: Paho MQTT 5
-cqCamelPartDescription: Communicate with MQTT message brokers using Eclipse Paho MQTT v5 Client.
+cqCamelPartDescription: Send and receive messages to and from MQTT 5 brokers using the Eclipse Paho MQTT v5 client.
 cqExtensionPageTitle: Paho MQTT5

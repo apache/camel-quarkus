@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.8.0
 cqCamelPartName: freemarker
 cqCamelPartTitle: Freemarker
-cqCamelPartDescription: Transform messages using FreeMarker templates.
+cqCamelPartDescription: Render a FreeMarker template with the data of the message and use the text it writes as the new message body.
 cqExtensionPageTitle: Freemarker

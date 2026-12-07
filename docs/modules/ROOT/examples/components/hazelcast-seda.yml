@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.6.0
 cqCamelPartName: hazelcast-seda
 cqCamelPartTitle: Hazelcast SEDA
-cqCamelPartDescription: Asynchronously send/receive Exchanges between Camel routes running on potentially distinct JVMs/hosts backed by Hazelcast BlockingQueue.
+cqCamelPartDescription: Send and receive messages asynchronously between Camel routes, in the same or in different JVMs, through a Hazelcast queue.
 cqExtensionPageTitle: Hazelcast

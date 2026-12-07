@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-langchain4j-chat</artifactId>
     <name>Camel Quarkus :: LangChain4j Chat :: Runtime</name>
-    <description>LangChain4j Chat component</description>
+    <description>Send a message, a prompt template filled with variables, or a conversation to a chat model of LangChain4j and return its answer as text.</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.11.0</camel.quarkus.jvmSince>

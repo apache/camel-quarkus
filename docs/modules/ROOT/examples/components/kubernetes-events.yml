@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: kubernetes-events
 cqCamelPartTitle: Kubernetes Event
-cqCamelPartDescription: Perform operations on Kubernetes Events and get notified on Events changes.
+cqCamelPartDescription: Perform operations on Kubernetes Events and get notified on Event changes.
 cqExtensionPageTitle: Kubernetes

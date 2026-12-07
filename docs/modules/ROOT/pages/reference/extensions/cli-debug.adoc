@@ -7,7 +7,7 @@
 :cq-native-supported: false
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Remote CLI debugger
+:cq-description: Turn on the Camel debugger at startup and wait for the Camel CLI to attach with camel debug --remote-attach, for development only
 :cq-deprecated: false
 :cq-jvm-since: 3.31.0
 :cq-native-since: n/a
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.31.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
 endif::[]
 
-Remote CLI debugger
+Turn on the Camel debugger at startup and wait for the Camel CLI to attach with camel debug --remote-attach, for development only
 
 [id="extensions-cli-debug-whats-inside"]
 == What's inside

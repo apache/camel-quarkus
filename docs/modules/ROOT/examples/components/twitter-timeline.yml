@@ -9,5 +9,5 @@ cqJvmSince: 0.2.0
 cqNativeSince: 0.1.0
 cqCamelPartName: twitter-timeline
 cqCamelPartTitle: Twitter Timeline
-cqCamelPartDescription: Send tweets and receive tweets from user's timeline.
+cqCamelPartDescription: Post tweets and receive the tweets of a home, mentions, user or list timeline.
 cqExtensionPageTitle: Twitter

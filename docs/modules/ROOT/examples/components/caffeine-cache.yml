@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.2.0
 cqCamelPartName: caffeine-cache
 cqCamelPartTitle: Caffeine Cache
-cqCamelPartDescription: Perform caching operations using Caffeine Cache.
+cqCamelPartDescription: Store, get and invalidate entries in a local Caffeine cache.
 cqExtensionPageTitle: Caffeine Cache

@@ -9,5 +9,5 @@ cqJvmSince: 0.2.0
 cqNativeSince: 0.0.2
 cqCamelPartName: servlet
 cqCamelPartTitle: Servlet
-cqCamelPartDescription: Serve HTTP requests by a Servlet.
+cqCamelPartDescription: Receive HTTP requests through a CamelHttpTransportServlet that runs in a Jakarta Servlet container, and reply to them.
 cqExtensionPageTitle: Servlet

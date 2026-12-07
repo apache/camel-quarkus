@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-ibm-watson-discovery</artifactId>
     <name>Camel Quarkus :: IBM Watson Discovery :: Runtime</name>
-    <description>Perform document understanding and search using IBM Watson Discovery</description>
+    <description>Search an IBM Watson Discovery project with natural language queries and manage its collections and documents.</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.30.0</camel.quarkus.jvmSince>

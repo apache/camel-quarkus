@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-docling</artifactId>
     <name>Camel Quarkus :: Docling :: Runtime</name>
-    <description>Process documents using Docling library for parsing and conversion.</description>
+    <description>Convert documents such as PDF, Word or HTML files to Markdown, HTML, JSON or text, extract their metadata or chunk them, with the docling CLI or a docling-serve server.</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.29.0</camel.quarkus.jvmSince>

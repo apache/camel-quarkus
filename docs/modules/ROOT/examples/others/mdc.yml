@@ -9,5 +9,5 @@ cqJvmSince: 3.29.0
 cqNativeSince: 3.29.0
 cqCamelPartName: mdc
 cqCamelPartTitle: MDC Logging
-cqCamelPartDescription: Logging MDC (Mapped Diagnostic Context) Service
+cqCamelPartDescription: Put the exchange, message, route, context and correlation ids, and chosen headers and exchange properties, into the logging MDC (Mapped Diagnostic Context) while Camel processes an exchange
 cqExtensionPageTitle: Mdc

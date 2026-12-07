@@ -9,5 +9,5 @@ cqJvmSince: 1.8.0
 cqNativeSince: 1.8.0
 cqCamelPartName: yaml-dsl
 cqCamelPartTitle: YAML DSL
-cqCamelPartDescription: Camel YAML DSL
+cqCamelPartDescription: Load routes, route templates, REST DSL and beans from YAML files (.yaml, .camel.yaml), and Kamelets from .kamelet.yaml files
 cqExtensionPageTitle: YAML DSL

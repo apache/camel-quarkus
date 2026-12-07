@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Logging MDC (Mapped Diagnostic Context) Service
+:cq-description: Put the exchange, message, route, context and correlation ids, and chosen headers and exchange properties, into the logging MDC (Mapped Diagnostic Context) while Camel processes an exchange
 :cq-deprecated: false
 :cq-jvm-since: 3.29.0
 :cq-native-since: 3.29.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.29.0## [.badge-key]##Native since##[.badge-supported]##3.29.0##
 endif::[]
 
-Logging MDC (Mapped Diagnostic Context) Service
+Put the exchange, message, route, context and correlation ids, and chosen headers and exchange properties, into the logging MDC (Mapped Diagnostic Context) while Camel processes an exchange
 
 [id="extensions-mdc-whats-inside"]
 == What's inside

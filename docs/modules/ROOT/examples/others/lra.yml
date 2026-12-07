@@ -9,5 +9,5 @@ cqJvmSince: 1.2.0
 cqNativeSince: 1.8.0
 cqCamelPartName: lra
 cqCamelPartTitle: LRA
-cqCamelPartDescription: Camel saga binding for Long-Running-Action framework
+cqCamelPartDescription: Run the Saga EIP with a MicroProfile LRA (Long Running Actions) coordinator
 cqExtensionPageTitle: LRA

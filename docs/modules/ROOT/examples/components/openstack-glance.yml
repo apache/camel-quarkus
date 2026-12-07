@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 2.0.0
 cqCamelPartName: openstack-glance
 cqCamelPartTitle: OpenStack Glance
-cqCamelPartDescription: Manage VM images and metadata definitions in OpenStack Glance.
+cqCamelPartDescription: Manage virtual machine images in OpenStack Glance.
 cqExtensionPageTitle: OpenStack

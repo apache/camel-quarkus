@@ -9,5 +9,5 @@ cqJvmSince: 0.0.1
 cqNativeSince: 0.0.1
 cqCamelPartName: infinispan
 cqCamelPartTitle: Infinispan
-cqCamelPartDescription: Read and write from/to Infinispan distributed key/value store and data grid.
+cqCamelPartDescription: Read and write the entries of caches on a remote Infinispan server with the Hot Rod client, and receive their events.
 cqExtensionPageTitle: Infinispan

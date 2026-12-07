@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Basic implementation of Camel Telemetry useful for development purposes
+:cq-description: Write the traces of Camel routes to the application log, in default, tree or JSON format, to check tracing during development
 :cq-deprecated: false
 :cq-jvm-since: 3.22.0
 :cq-native-since: 3.22.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.22.0## [.badge-key]##Native since##[.badge-supported]##3.22.0##
 endif::[]
 
-Basic implementation of Camel Telemetry useful for development purposes
+Write the traces of Camel routes to the application log, in default, tree or JSON format, to check tracing during development
 
 [id="extensions-telemetry-dev-whats-inside"]
 == What's inside

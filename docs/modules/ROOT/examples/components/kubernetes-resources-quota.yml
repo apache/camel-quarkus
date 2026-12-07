@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: kubernetes-resources-quota
 cqCamelPartTitle: Kubernetes Resources Quota
-cqCamelPartDescription: Perform operations on Kubernetes Resources Quotas.
+cqCamelPartDescription: Perform operations on Kubernetes Resource Quotas.
 cqExtensionPageTitle: Kubernetes

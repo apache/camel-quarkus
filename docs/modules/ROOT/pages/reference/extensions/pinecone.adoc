@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Perform operations on the Pinecone Vector Database.
+:cq-description: Create and delete indexes and collections, and upsert, update, fetch, query and delete vectors in the Pinecone vector database.
 :cq-deprecated: false
 :cq-jvm-since: 3.12.0
 :cq-native-since: 3.12.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.12.0## [.badge-key]##Native since##[.badge-supported]##3.12.0##
 endif::[]
 
-Perform operations on the Pinecone Vector Database.
+Create and delete indexes and collections, and upsert, update, fetch, query and delete vectors in the Pinecone vector database.
 
 [id="extensions-pinecone-whats-inside"]
 == What's inside

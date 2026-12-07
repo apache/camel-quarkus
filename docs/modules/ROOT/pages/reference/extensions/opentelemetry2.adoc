@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Implementation of Camel Opentelemetry based on the Camel Telemetry spec
+:cq-description: Trace Camel routes, processors and endpoint calls with OpenTelemetry, as an implementation of camel-telemetry
 :cq-deprecated: false
 :cq-jvm-since: 3.22.0
 :cq-native-since: 3.22.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.22.0## [.badge-key]##Native since##[.badge-supported]##3.22.0##
 endif::[]
 
-Implementation of Camel Opentelemetry based on the Camel Telemetry spec
+Trace Camel routes, processors and endpoint calls with OpenTelemetry, as an implementation of camel-telemetry
 
 [id="extensions-opentelemetry2-whats-inside"]
 == What's inside

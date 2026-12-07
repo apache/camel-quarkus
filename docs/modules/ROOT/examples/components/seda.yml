@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: seda
 cqCamelPartTitle: SEDA
-cqCamelPartDescription: Asynchronously call another endpoint from the same Camel Context.
+cqCamelPartDescription: Call another route in the same CamelContext asynchronously, through an in-memory queue.
 cqExtensionPageTitle: SEDA

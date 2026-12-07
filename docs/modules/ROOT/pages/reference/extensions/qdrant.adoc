@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Perform operations on the Qdrant Vector Database.
+:cq-description: Create, inspect and delete collections, and upsert, retrieve, delete and search points in the Qdrant vector database.
 :cq-deprecated: false
 :cq-jvm-since: 3.10.0
 :cq-native-since: 3.10.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.10.0## [.badge-key]##Native since##[.badge-supported]##3.10.0##
 endif::[]
 
-Perform operations on the Qdrant Vector Database.
+Create, inspect and delete collections, and upsert, retrieve, delete and search points in the Qdrant vector database.
 
 [id="extensions-qdrant-whats-inside"]
 == What's inside

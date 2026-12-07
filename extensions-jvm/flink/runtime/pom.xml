@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-flink</artifactId>
     <name>Camel Quarkus :: Flink :: Runtime</name>
-    <description>Send DataSet jobs to an Apache Flink cluster.</description>
+    <description>Run Apache Flink DataStream and DataSet jobs, passing the message body to a callback that builds the job.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

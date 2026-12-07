@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Perform operations on the Weaviate Vector Database.
+:cq-description: Create and delete collections, and create, update, delete, fetch, search and count objects in a Weaviate vector database.
 :cq-deprecated: false
 :cq-jvm-since: 3.24.0
 :cq-native-since: 3.24.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.24.0## [.badge-key]##Native since##[.badge-supported]##3.24.0##
 endif::[]
 
-Perform operations on the Weaviate Vector Database.
+Create and delete collections, and create, update, delete, fetch, search and count objects in a Weaviate vector database.
 
 [id="extensions-weaviate-whats-inside"]
 == What's inside

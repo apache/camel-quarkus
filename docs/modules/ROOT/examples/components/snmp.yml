@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: snmp
 cqCamelPartTitle: SNMP
-cqCamelPartDescription: Receive traps and poll SNMP (Simple Network Management Protocol) capable devices.
+cqCamelPartDescription: Poll and walk SNMP (Simple Network Management Protocol) devices, and send and receive SNMP traps.
 cqExtensionPageTitle: SNMP

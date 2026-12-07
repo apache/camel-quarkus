@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-jsoup</artifactId>
     <name>Camel Quarkus :: Jsoup :: Runtime</name>
-    <description>Cleanup HTML content</description>
+    <description>Functions of the simple language to clean, parse and decode HTML with jsoup (htmlClean, htmlParse, htmlDecode)</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.38.0</camel.quarkus.jvmSince>

@@ -9,5 +9,5 @@ cqJvmSince: 1.7.0
 cqNativeSince: 1.7.0
 cqCamelPartName: kamelet
 cqCamelPartTitle: Kamelet
-cqCamelPartDescription: To call Kamelets
+cqCamelPartDescription: Send messages to or consume messages from Kamelets, the route templates from which Camel creates a route for each use.
 cqExtensionPageTitle: Kamelet

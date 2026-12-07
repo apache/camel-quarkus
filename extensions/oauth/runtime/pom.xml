@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-oauth</artifactId>
     <name>Camel Quarkus :: Oauth :: Runtime</name>
-    <description>Camel OAuth (Preview)</description>
+    <description>Processors that authenticate requests and clients with OAuth 2.0 and OpenID Connect (authorization code, client credentials, bearer token) against an identity provider such as Keycloak</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.31.0</camel.quarkus.jvmSince>

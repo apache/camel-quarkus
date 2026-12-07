@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: google-calendar
 cqCamelPartTitle: Google Calendar
-cqCamelPartDescription: Perform various operations on a Google Calendar.
+cqCamelPartDescription: Manage calendars, events and access control rules in Google Calendar through the Google Calendar API.
 cqExtensionPageTitle: Google Calendar

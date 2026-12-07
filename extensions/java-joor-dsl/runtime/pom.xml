@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-java-joor-dsl</artifactId>
     <name>Camel Quarkus :: Java jOOR DSL :: Runtime</name>
-    <description>Camel Java DSL with jOOR</description>
+    <description>Compile Java DSL route files (.java) at runtime with jOOR and load their routes</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.8.0</camel.quarkus.jvmSince>

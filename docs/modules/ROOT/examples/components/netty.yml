@@ -9,5 +9,5 @@ cqJvmSince: 0.4.0
 cqNativeSince: 0.4.0
 cqCamelPartName: netty
 cqCamelPartTitle: Netty
-cqCamelPartDescription: Socket level networking using TCP or UDP with Netty 4.x.
+cqCamelPartDescription: Send and receive data over TCP or UDP sockets with Netty 4.x.
 cqExtensionPageTitle: Netty

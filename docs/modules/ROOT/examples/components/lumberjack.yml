@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.4.0
 cqCamelPartName: lumberjack
 cqCamelPartTitle: Lumberjack
-cqCamelPartDescription: Receive logs messages using the Lumberjack protocol.
+cqCamelPartDescription: Receive log events from Elastic Beats, such as Filebeat, and other clients of the Lumberjack protocol.
 cqExtensionPageTitle: Lumberjack

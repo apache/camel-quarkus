@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-robotframework</artifactId>
     <name>Camel Quarkus :: Robot Framework :: Runtime</name>
-    <description>Pass camel exchanges to acceptance test written in Robot DSL.</description>
+    <description>Run Robot Framework test suites, passing the message body, headers and variables to the test cases as Robot Framework variables.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

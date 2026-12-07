@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: mock
 cqCamelPartTitle: Mock
-cqCamelPartDescription: Test routes and mediation rules using mocks.
+cqCamelPartDescription: Test routes by recording the messages sent to the endpoint and checking them against expectations.
 cqExtensionPageTitle: Mock

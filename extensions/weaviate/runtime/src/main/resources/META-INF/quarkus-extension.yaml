@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel weaviate"
-description: "Perform operations on the Weaviate Vector Database"
+description: "Create and delete collections, and create, update, delete, fetch, search and count objects in a Weaviate vector database"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

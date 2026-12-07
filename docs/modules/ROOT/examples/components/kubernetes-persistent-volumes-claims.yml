@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: kubernetes-persistent-volumes-claims
 cqCamelPartTitle: Kubernetes Persistent Volume Claim
-cqCamelPartDescription: Perform operations on Kubernetes Persistent Volumes Claims and get notified on Persistent Volumes Claim changes.
+cqCamelPartDescription: Perform operations on Kubernetes Persistent Volume Claims.
 cqExtensionPageTitle: Kubernetes

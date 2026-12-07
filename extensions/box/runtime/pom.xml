@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-box</artifactId>
     <name>Camel Quarkus :: Box :: Runtime</name>
-    <description>Upload, download and manage files, folders, groups, collaborations, etc. on box.com.</description>
+    <description>Upload, download and manage the files, folders, comments, collaborations, tasks, groups and users of Box, and receive the events of a Box user.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

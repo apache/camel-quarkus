@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-langchain4j-tokenizer</artifactId>
     <name>Camel Quarkus :: LangChain4j Tokenizer :: Runtime</name>
-    <description>LangChain4j Tokenizer</description>
+    <description>Split text into chunks by paragraph, sentence, line, word or character with the LangChain4j document splitters, for example to store them in a vector database</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.15.0</camel.quarkus.jvmSince>

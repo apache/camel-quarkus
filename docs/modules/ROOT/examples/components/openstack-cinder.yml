@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 2.0.0
 cqCamelPartName: openstack-cinder
 cqCamelPartTitle: OpenStack Cinder
-cqCamelPartDescription: Access data in OpenStack Cinder block storage.
+cqCamelPartDescription: Manage volumes and volume snapshots in OpenStack Cinder block storage.
 cqExtensionPageTitle: OpenStack
