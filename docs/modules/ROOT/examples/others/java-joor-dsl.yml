@@ -9,5 +9,5 @@ cqJvmSince: 1.8.0
 cqNativeSince: 2.16.0
 cqCamelPartName: java-joor-dsl
 cqCamelPartTitle: Java DSL (runtime compiled)
-cqCamelPartDescription: Camel Java DSL with jOOR
+cqCamelPartDescription: Compile Java DSL route files (.java) at runtime with jOOR and load their routes
 cqExtensionPageTitle: Java jOOR DSL

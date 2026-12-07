@@ -9,5 +9,5 @@ cqJvmSince: 3.31.0
 cqNativeSince: 3.31.0
 cqCamelPartName: oauth
 cqCamelPartTitle: Oauth
-cqCamelPartDescription: Camel OAuth (Preview)
+cqCamelPartDescription: Processors that authenticate requests and clients with OAuth 2.0 and OpenID Connect (authorization code, client credentials, bearer token) against an identity provider such as Keycloak
 cqExtensionPageTitle: Oauth

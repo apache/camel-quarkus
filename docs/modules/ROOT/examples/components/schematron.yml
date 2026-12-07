@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: schematron
 cqCamelPartTitle: Schematron
-cqCamelPartDescription: Validate XML payload using the Schematron Library.
+cqCamelPartDescription: Validate XML payloads against ISO Schematron rules and report the result in SVRL.
 cqExtensionPageTitle: Schematron

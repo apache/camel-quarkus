@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-langchain4j-embeddings</artifactId>
     <name>Camel Quarkus :: LangChain4j Embeddings :: Runtime</name>
-    <description>LangChain4j Embeddings</description>
+    <description>Compute the embedding of a text, or of a List of texts, with an embedding model of LangChain4j, to store in a vector database or to search one by similarity.</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.10.0</camel.quarkus.jvmSince>

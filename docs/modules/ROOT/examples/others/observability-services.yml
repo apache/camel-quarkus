@@ -9,5 +9,5 @@ cqJvmSince: 3.19.0
 cqNativeSince: 3.19.0
 cqCamelPartName: observability-services
 cqCamelPartTitle: Observability Services
-cqCamelPartDescription: Camel Observability Services
+cqCamelPartDescription: Turn on health checks, Prometheus metrics and OpenTelemetry tracing with preset settings, served on the management port (default 9876) at /observe/health and /observe/metrics
 cqExtensionPageTitle: Observability Services

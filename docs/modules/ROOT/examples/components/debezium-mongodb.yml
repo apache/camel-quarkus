@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.6.0
 cqCamelPartName: debezium-mongodb
 cqCamelPartTitle: Debezium MongoDB Connector
-cqCamelPartDescription: Capture changes from a MongoDB database.
+cqCamelPartDescription: Capture the document changes of collections in a MongoDB replica set or sharded cluster with the Debezium MongoDB connector.
 cqExtensionPageTitle: Debezium MongoDB Connector

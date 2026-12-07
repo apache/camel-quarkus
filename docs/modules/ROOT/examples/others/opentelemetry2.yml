@@ -9,5 +9,5 @@ cqJvmSince: 3.22.0
 cqNativeSince: 3.22.0
 cqCamelPartName: opentelemetry2
 cqCamelPartTitle: Opentelemetry2
-cqCamelPartDescription: Implementation of Camel Opentelemetry based on the Camel Telemetry spec
+cqCamelPartDescription: Trace Camel routes, processors and endpoint calls with OpenTelemetry, as an implementation of camel-telemetry
 cqExtensionPageTitle: Opentelemetry2

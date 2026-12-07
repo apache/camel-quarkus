@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-diagram</artifactId>
     <name>Camel Quarkus :: Diagram :: Runtime</name>
-    <description>Camel Route Diagram rendering</description>
+    <description>Render routes as diagrams, as PNG images or ASCII art text, for the Camel API, the Camel CLI and a developer console</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.38.0</camel.quarkus.jvmSince>

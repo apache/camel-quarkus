@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Asynchronously call another endpoint from the same Camel Context.
+:cq-description: Call another route in the same CamelContext asynchronously, through an in-memory queue.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-Asynchronously call another endpoint from the same Camel Context.
+Call another route in the same CamelContext asynchronously, through an in-memory queue.
 
 [id="extensions-seda-whats-inside"]
 == What's inside

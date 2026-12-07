@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-dfdl</artifactId>
     <name>Camel Quarkus :: DFDL :: Runtime</name>
-    <description>Transforms fixed format data such as EDI message from/to XML using a Data Format Description Language (DFDL).</description>
+    <description>Transform fixed format data, such as EDI messages, to and from XML with a DFDL (Data Format Description Language) schema, using Apache Daffodil.</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.22.0</camel.quarkus.jvmSince>

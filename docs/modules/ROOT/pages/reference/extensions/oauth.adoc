@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Camel OAuth (Preview)
+:cq-description: Processors that authenticate requests and clients with OAuth 2.0 and OpenID Connect (authorization code, client credentials, bearer token) against an identity provider such as Keycloak
 :cq-deprecated: false
 :cq-jvm-since: 3.31.0
 :cq-native-since: 3.31.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.31.0## [.badge-key]##Native since##[.badge-supported]##3.31.0##
 endif::[]
 
-Camel OAuth (Preview)
+Processors that authenticate requests and clients with OAuth 2.0 and OpenID Connect (authorization code, client credentials, bearer token) against an identity provider such as Keycloak
 
 [id="extensions-oauth-whats-inside"]
 == What's inside

@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Create, modify or extract content from PDF documents.
+:cq-description: Create PDF documents from text, append text to PDF documents, merge PDF files or extract the text of PDF documents.
 :cq-deprecated: false
 :cq-jvm-since: 0.3.1
 :cq-native-since: 0.3.1
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##0.3.1## [.badge-key]##Native since##[.badge-supported]##0.3.1##
 endif::[]
 
-Create, modify or extract content from PDF documents.
+Create PDF documents from text, append text to PDF documents, merge PDF files or extract the text of PDF documents.
 
 [id="extensions-pdf-whats-inside"]
 == What's inside

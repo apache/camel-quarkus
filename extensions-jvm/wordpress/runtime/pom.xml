@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-wordpress</artifactId>
     <name>Camel Quarkus :: Wordpress :: Runtime</name>
-    <description>Manage posts and users using the WordPress API.</description>
+    <description>Read, create, update and delete the posts and users of a WordPress site with the WordPress REST API.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

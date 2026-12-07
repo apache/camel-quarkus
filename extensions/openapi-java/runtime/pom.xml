@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-openapi-java</artifactId>
     <name>Camel Quarkus :: OpenAPI Java :: Runtime</name>
-    <description>Rest DSL support for using OpenApi doc</description>
+    <description>Generate the OpenAPI 3 specification of the Rest DSL services and serve it at the api context path of the Rest DSL</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

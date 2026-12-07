@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Security using Shiro
+:cq-description: Authenticate and authorize the messages of a route with Apache Shiro, with a route policy that reads the username and password from message headers or a security token
 :cq-deprecated: false
 :cq-jvm-since: 1.2.0
 :cq-native-since: 1.2.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.2.0## [.badge-key]##Native since##[.badge-supported]##1.2.0##
 endif::[]
 
-Security using Shiro
+Authenticate and authorize the messages of a route with Apache Shiro, with a route policy that reads the username and password from message headers or a security token
 
 [id="extensions-shiro-whats-inside"]
 == What's inside

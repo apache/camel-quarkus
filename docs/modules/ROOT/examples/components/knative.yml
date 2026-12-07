@@ -9,5 +9,5 @@ cqJvmSince: 2.14.0
 cqNativeSince: 2.14.0
 cqCamelPartName: knative
 cqCamelPartTitle: Knative
-cqCamelPartDescription: Send and receive events from Knative.
+cqCamelPartDescription: Send events to and receive events from Knative brokers, channels and services as CloudEvents over HTTP.
 cqExtensionPageTitle: Knative

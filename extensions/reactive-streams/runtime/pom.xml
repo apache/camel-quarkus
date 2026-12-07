@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-reactive-streams</artifactId>
     <name>Camel Quarkus :: Reactive Streams :: Runtime</name>
-    <description>Exchange messages with reactive stream processing libraries compatible with the reactive streams standard.</description>
+    <description>Exchange messages with Reactive Streams Publishers and Subscribers, such as those of Reactor or RxJava, with backpressure.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-validator</artifactId>
     <name>Camel Quarkus :: Validator :: Runtime</name>
-    <description>Validate the payload using XML Schema and JAXP Validation.</description>
+    <description>Validate the XML message body, or a header, against an XML schema with the JAXP Validation API.</description>
 
     <properties>
         <camel.quarkus.jvmSince>0.4.0</camel.quarkus.jvmSince>

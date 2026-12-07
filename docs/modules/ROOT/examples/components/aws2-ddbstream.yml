@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: aws2-ddbstream
 cqCamelPartTitle: AWS DynamoDB Streams
-cqCamelPartDescription: Receive messages from AWS DynamoDB Stream.
+cqCamelPartDescription: Receive the change records of a table from AWS DynamoDB Streams.
 cqExtensionPageTitle: AWS 2 DynamoDB

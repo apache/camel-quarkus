@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: bean-validator
 cqCamelPartTitle: Bean Validator
-cqCamelPartDescription: Validate the message body using the Java Bean Validation API.
+cqCamelPartDescription: Validate the message body against its Jakarta Bean Validation constraints, failing with a BeanValidationException on a violation.
 cqExtensionPageTitle: Bean Validator

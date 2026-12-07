@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Have only a single consumer in a cluster consuming from a given endpoint; with automatic failover if the JVM dies.
+:cq-description: Consume from an endpoint on only one node of a cluster at a time, with automatic failover to another node when that node loses the leadership.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-Have only a single consumer in a cluster consuming from a given endpoint; with automatic failover if the JVM dies.
+Consume from an endpoint on only one node of a cluster at a time, with automatic failover to another node when that node loses the leadership.
 
 [id="extensions-master-whats-inside"]
 == What's inside

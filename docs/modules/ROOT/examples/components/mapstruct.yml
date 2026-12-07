@@ -9,5 +9,5 @@ cqJvmSince: 3.2.0
 cqNativeSince: 3.2.0
 cqCamelPartName: mapstruct
 cqCamelPartTitle: MapStruct
-cqCamelPartDescription: Type Conversion using MapStruct
+cqCamelPartDescription: Convert the message body to another Java type with the MapStruct mappers found on the classpath.
 cqExtensionPageTitle: MapStruct

@@ -9,5 +9,5 @@ cqJvmSince: 0.2.0
 cqNativeSince: 0.2.0
 cqCamelPartName: netty-http
 cqCamelPartTitle: Netty HTTP
-cqCamelPartDescription: Netty HTTP server and client using the Netty 4.x.
+cqCamelPartDescription: Expose HTTP endpoints and send requests to HTTP servers, using Netty.
 cqExtensionPageTitle: Netty HTTP

@@ -9,5 +9,5 @@ cqJvmSince: 0.0.1
 cqNativeSince: 0.0.1
 cqCamelPartName: direct
 cqCamelPartTitle: Direct
-cqCamelPartDescription: Call another endpoint from the same Camel Context synchronously.
+cqCamelPartDescription: Call another route in the same CamelContext synchronously.
 cqExtensionPageTitle: Direct

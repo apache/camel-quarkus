@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Validate the message body using the Java Bean Validation API.
+:cq-description: Validate the message body against its Jakarta Bean Validation constraints, failing with a BeanValidationException on a violation.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-Validate the message body using the Java Bean Validation API.
+Validate the message body against its Jakarta Bean Validation constraints, failing with a BeanValidationException on a violation.
 
 [id="extensions-bean-validator-whats-inside"]
 == What's inside

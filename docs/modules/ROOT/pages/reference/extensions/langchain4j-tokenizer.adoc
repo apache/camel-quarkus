@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: LangChain4j Tokenizer
+:cq-description: Split text into chunks by paragraph, sentence, line, word or character with the LangChain4j document splitters, for example to store them in a vector database
 :cq-deprecated: false
 :cq-jvm-since: 3.15.0
 :cq-native-since: 3.24.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.15.0## [.badge-key]##Native since##[.badge-supported]##3.24.0##
 endif::[]
 
-LangChain4j Tokenizer
+Split text into chunks by paragraph, sentence, line, word or character with the LangChain4j document splitters, for example to store them in a vector database
 
 [id="extensions-langchain4j-tokenizer-whats-inside"]
 == What's inside

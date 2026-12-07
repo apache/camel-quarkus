@@ -9,5 +9,5 @@ cqJvmSince: 0.2.0
 cqNativeSince: 0.1.0
 cqCamelPartName: twitter-search
 cqCamelPartTitle: Twitter Search
-cqCamelPartDescription: Access Twitter Search.
+cqCamelPartDescription: Search for tweets with the Twitter search API.
 cqExtensionPageTitle: Twitter

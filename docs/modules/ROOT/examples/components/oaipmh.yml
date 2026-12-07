@@ -9,5 +9,5 @@ cqJvmSince: 1.7.0
 cqNativeSince: 1.7.0
 cqCamelPartName: oaipmh
 cqCamelPartTitle: OAI-PMH
-cqCamelPartDescription: Harvest metadata using OAI-PMH protocol
+cqCamelPartDescription: Harvest records and metadata from a repository with the OAI-PMH protocol.
 cqExtensionPageTitle: OAI-PMH

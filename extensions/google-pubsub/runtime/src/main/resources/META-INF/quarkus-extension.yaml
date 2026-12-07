@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel Google Pubsub"
-description: "Send and receive messages to/from Google Cloud Platform PubSub Service"
+description: "Send messages to Google Cloud Pub/Sub topics and receive messages from Pub/Sub subscriptions"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

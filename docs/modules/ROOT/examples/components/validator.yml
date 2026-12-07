@@ -9,5 +9,5 @@ cqJvmSince: 0.4.0
 cqNativeSince: 0.4.0
 cqCamelPartName: validator
 cqCamelPartTitle: Validator
-cqCamelPartDescription: Validate the payload using XML Schema and JAXP Validation.
+cqCamelPartDescription: Validate the XML message body, or a header, against an XML schema with the JAXP Validation API.
 cqExtensionPageTitle: Validator

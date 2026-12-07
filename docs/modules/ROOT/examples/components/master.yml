@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: master
 cqCamelPartTitle: Master
-cqCamelPartDescription: Have only a single consumer in a cluster consuming from a given endpoint; with automatic failover if the JVM dies.
+cqCamelPartDescription: Consume from an endpoint on only one node of a cluster at a time, with automatic failover to another node when that node loses the leadership.
 cqExtensionPageTitle: Master

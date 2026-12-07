@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: OpenAPI validator for Camel Rest DSL
+:cq-description: Validate the requests and responses of Rest DSL services against the OpenAPI specification with the Atlassian Swagger Request Validator
 :cq-deprecated: false
 :cq-jvm-since: 3.38.0
 :cq-native-since: 3.38.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.38.0## [.badge-key]##Native since##[.badge-supported]##3.38.0##
 endif::[]
 
-OpenAPI validator for Camel Rest DSL
+Validate the requests and responses of Rest DSL services against the OpenAPI specification with the Atlassian Swagger Request Validator
 
 [id="extensions-openapi-validator-whats-inside"]
 == What's inside

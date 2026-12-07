@@ -9,5 +9,5 @@ cqJvmSince: 2.11.0
 cqNativeSince: 2.11.0
 cqCamelPartName: dataset-test
 cqCamelPartTitle: DataSet Test
-cqCamelPartDescription: Extends the mock component by pulling messages from another endpoint on startup to set the expected message bodies.
+cqCamelPartDescription: Check that the messages received match the expected bodies, which are polled from another endpoint on startup.
 cqExtensionPageTitle: Dataset

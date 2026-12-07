@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-debug</artifactId>
     <name>Camel Quarkus :: Debug :: Runtime</name>
-    <description>Enables Camel Route Debugging</description>
+    <description>Turn on the Camel debugger at startup and expose it over JMX, so IDEs such as IntelliJ IDEA, Eclipse and VS Code can debug routes, for development only</description>
 
     <properties>
         <camel.quarkus.jvmSince>2.10.0</camel.quarkus.jvmSince>

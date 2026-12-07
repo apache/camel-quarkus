@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-debezium-oracle</artifactId>
     <name>Camel Quarkus :: Debezium Oracle Connector :: Runtime</name>
-    <description>Capture changes from an Oracle database.</description>
+    <description>Capture the row changes of tables in an Oracle database with the Debezium Oracle connector.</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.24.0</camel.quarkus.jvmSince>

@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.1.0
 cqCamelPartName: aws2-sts
 cqCamelPartTitle: AWS Security Token Service (STS)
-cqCamelPartDescription: Manage AWS STS cluster instances.
+cqCamelPartDescription: Get temporary AWS credentials from AWS Security Token Service (STS) by assuming an IAM role or with a session or federation token.
 cqExtensionPageTitle: AWS 2 Security Token Service (STS)

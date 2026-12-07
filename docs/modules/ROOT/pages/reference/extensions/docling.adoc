@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Process documents using Docling library for parsing and conversion.
+:cq-description: Convert documents such as PDF, Word or HTML files to Markdown, HTML, JSON or text, extract their metadata or chunk them, with the docling CLI or a docling-serve server.
 :cq-deprecated: false
 :cq-jvm-since: 3.29.0
 :cq-native-since: 3.31.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.29.0## [.badge-key]##Native since##[.badge-supported]##3.31.0##
 endif::[]
 
-Process documents using Docling library for parsing and conversion.
+Convert documents such as PDF, Word or HTML files to Markdown, HTML, JSON or text, extract their metadata or chunk them, with the docling CLI or a docling-serve server.
 
 [id="extensions-docling-whats-inside"]
 == What's inside

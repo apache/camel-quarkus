@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Harvest metadata using OAI-PMH protocol
+:cq-description: Harvest records and metadata from a repository with the OAI-PMH protocol.
 :cq-deprecated: false
 :cq-jvm-since: 1.7.0
 :cq-native-since: 1.7.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.7.0## [.badge-key]##Native since##[.badge-supported]##1.7.0##
 endif::[]
 
-Harvest metadata using OAI-PMH protocol
+Harvest records and metadata from a repository with the OAI-PMH protocol.
 
 [id="extensions-oaipmh-whats-inside"]
 == What's inside

@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Security using Jasypt
+:cq-description: Decrypt property values encrypted with Jasypt, written as ENC(...), when Camel resolves property placeholders
 :cq-deprecated: false
 :cq-jvm-since: 1.2.0
 :cq-native-since: 3.7.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.2.0## [.badge-key]##Native since##[.badge-supported]##3.7.0##
 endif::[]
 
-Security using Jasypt
+Decrypt property values encrypted with Jasypt, written as ENC(...), when Camel resolves property placeholders
 
 [id="extensions-jasypt-whats-inside"]
 == What's inside

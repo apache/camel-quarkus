@@ -7,7 +7,7 @@
 :cq-native-supported: false
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Transforms fixed format data such as EDI message from/to XML using a Data Format Description Language (DFDL).
+:cq-description: Transform fixed format data, such as EDI messages, to and from XML with a DFDL (Data Format Description Language) schema, using Apache Daffodil.
 :cq-deprecated: false
 :cq-jvm-since: 3.22.0
 :cq-native-since: n/a
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.22.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
 endif::[]
 
-Transforms fixed format data such as EDI message from/to XML using a Data Format Description Language (DFDL).
+Transform fixed format data, such as EDI messages, to and from XML with a DFDL (Data Format Description Language) schema, using Apache Daffodil.
 
 [id="extensions-dfdl-whats-inside"]
 == What's inside

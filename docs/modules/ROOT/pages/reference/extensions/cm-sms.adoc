@@ -7,7 +7,7 @@
 :cq-native-supported: false
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Send SMS messages via CM SMS Gateway.
+:cq-description: Send SMS messages via the CM.com SMS Gateway.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: n/a
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
 endif::[]
 
-Send SMS messages via CM SMS Gateway.
+Send SMS messages via the CM.com SMS Gateway.
 
 [id="extensions-cm-sms-whats-inside"]
 == What's inside

@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: aws2-translate
 cqCamelPartTitle: AWS Translate
-cqCamelPartDescription: Translate texts using AWS Translate and AWS SDK version 2.x.
+cqCamelPartDescription: Translate text from a source language into a target language with Amazon Translate.
 cqExtensionPageTitle: AWS 2 Translate

@@ -9,5 +9,5 @@ cqJvmSince: 3.29.0
 cqNativeSince: 3.31.0
 cqCamelPartName: docling
 cqCamelPartTitle: Docling
-cqCamelPartDescription: Process documents using Docling library for parsing and conversion.
+cqCamelPartDescription: Convert documents such as PDF, Word or HTML files to Markdown, HTML, JSON or text, extract their metadata or chunk them, with the docling CLI or a docling-serve server.
 cqExtensionPageTitle: Docling

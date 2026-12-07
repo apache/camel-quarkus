@@ -9,5 +9,5 @@ cqJvmSince: 3.8.0
 cqNativeSince: n/a
 cqCamelPartName: opensearch
 cqCamelPartTitle: OpenSearch
-cqCamelPartDescription: Send requests to OpenSearch via Java Client API.
+cqCamelPartDescription: Index, update, get, search and delete documents and indices in OpenSearch with the OpenSearch Java client.
 cqExtensionPageTitle: OpenSearch

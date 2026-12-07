@@ -7,7 +7,7 @@
 :cq-native-supported: false
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Pass camel exchanges to acceptance test written in Robot DSL.
+:cq-description: Run Robot Framework test suites, passing the message body, headers and variables to the test cases as Robot Framework variables.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: n/a
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
 endif::[]
 
-Pass camel exchanges to acceptance test written in Robot DSL.
+Run Robot Framework test suites, passing the message body, headers and variables to the test cases as Robot Framework variables.
 
 [id="extensions-robotframework-whats-inside"]
 == What's inside

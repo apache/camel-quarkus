@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Receive logs messages using the Lumberjack protocol.
+:cq-description: Receive log events from Elastic Beats, such as Filebeat, and other clients of the Lumberjack protocol.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 1.4.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native since##[.badge-supported]##1.4.0##
 endif::[]
 
-Receive logs messages using the Lumberjack protocol.
+Receive log events from Elastic Beats, such as Filebeat, and other clients of the Lumberjack protocol.
 
 [id="extensions-lumberjack-whats-inside"]
 == What's inside

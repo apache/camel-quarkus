@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-odata</artifactId>
     <name>Camel Quarkus :: OData :: Runtime</name>
-    <description>Camel OData Component</description>
+    <description>Read, create, update and delete the entities of an OData V4 service over HTTP, using JSON.</description>
 
     <properties>
         <quarkus.metadata.status>preview</quarkus.metadata.status>

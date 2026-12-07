@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 2.0.0
 cqCamelPartName: openstack-swift
 cqCamelPartTitle: OpenStack Swift
-cqCamelPartDescription: Access OpenStack Swift object/blob store.
+cqCamelPartDescription: Store and retrieve objects and manage containers in OpenStack Swift object storage.
 cqExtensionPageTitle: OpenStack

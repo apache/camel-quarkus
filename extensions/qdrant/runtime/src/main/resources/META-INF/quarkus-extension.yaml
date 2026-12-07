@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel Qdrant"
-description: "Perform operations on the Qdrant Vector Database"
+description: "Create, inspect and delete collections, and upsert, retrieve, delete and search points in the Qdrant vector database"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

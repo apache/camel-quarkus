@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.7.0
 cqCamelPartName: pubnub
 cqCamelPartTitle: PubNub
-cqCamelPartDescription: Send and receive messages to/from PubNub data stream network for connected devices.
+cqCamelPartDescription: Send and receive messages over PubNub channels.
 cqExtensionPageTitle: PubNub

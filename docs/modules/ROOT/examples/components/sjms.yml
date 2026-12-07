@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: sjms
 cqCamelPartTitle: Simple JMS
-cqCamelPartDescription: Send and receive messages to/from a JMS Queue or Topic using plain JMS 1.x API.
+cqCamelPartDescription: Send messages to and receive messages from a JMS queue or topic using the plain JMS 1.1 API, without Spring JMS.
 cqExtensionPageTitle: Simple JMS

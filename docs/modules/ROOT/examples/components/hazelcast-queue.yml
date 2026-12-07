@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.6.0
 cqCamelPartName: hazelcast-queue
 cqCamelPartTitle: Hazelcast Queue
-cqCamelPartDescription: Perform operations on Hazelcast distributed queue.
+cqCamelPartDescription: Add, poll and remove the items of a Hazelcast distributed queue, and receive its items or an event when an item is added or removed.
 cqExtensionPageTitle: Hazelcast

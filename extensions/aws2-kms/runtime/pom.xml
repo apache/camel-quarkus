@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-aws2-kms</artifactId>
     <name>Camel Quarkus :: AWS 2 Key Management Service (KMS) :: Runtime</name>
-    <description>Manage keys stored in AWS KMS instances.</description>
+    <description>Create, describe, list, enable, disable and schedule the deletion of keys in AWS Key Management Service (KMS).</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

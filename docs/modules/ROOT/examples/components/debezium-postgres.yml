@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: debezium-postgres
 cqCamelPartTitle: Debezium PostgreSQL Connector
-cqCamelPartDescription: Capture changes from a PostgreSQL database.
+cqCamelPartDescription: Capture the row changes of tables in a PostgreSQL database with the Debezium PostgreSQL connector.
 cqExtensionPageTitle: Debezium PostgresSQL Connector

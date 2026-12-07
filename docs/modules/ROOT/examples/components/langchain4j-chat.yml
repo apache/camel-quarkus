@@ -9,5 +9,5 @@ cqJvmSince: 3.11.0
 cqNativeSince: 3.12.0
 cqCamelPartName: langchain4j-chat
 cqCamelPartTitle: LangChain4j Chat
-cqCamelPartDescription: LangChain4j Chat component
+cqCamelPartDescription: Send a message, a prompt template filled with variables, or a conversation to a chat model of LangChain4j and return its answer as text.
 cqExtensionPageTitle: LangChain4j Chat

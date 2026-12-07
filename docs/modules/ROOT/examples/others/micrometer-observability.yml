@@ -9,5 +9,5 @@ cqJvmSince: 3.39.0
 cqNativeSince: 3.39.0
 cqCamelPartName: micrometer-observability
 cqCamelPartTitle: Micrometer Observability 2
-cqCamelPartDescription: Micrometer Observability implementation of Camel Telemetry
+cqCamelPartDescription: Trace Camel routes with Micrometer Tracing and Micrometer Observation, as an implementation of camel-telemetry
 cqExtensionPageTitle: Micrometer Observability 2

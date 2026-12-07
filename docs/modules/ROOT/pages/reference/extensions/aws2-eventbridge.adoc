@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Manage AWS EventBridge cluster instances and consume events via SQS-backed polling.
+:cq-description: Send events to AWS EventBridge, manage the rules and targets of an event bus, and receive the events of a rule through an Amazon SQS queue.
 :cq-deprecated: false
 :cq-jvm-since: 1.4.0
 :cq-native-since: 1.7.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.4.0## [.badge-key]##Native since##[.badge-supported]##1.7.0##
 endif::[]
 
-Manage AWS EventBridge cluster instances and consume events via SQS-backed polling.
+Send events to AWS EventBridge, manage the rules and targets of an event bus, and receive the events of a rule through an Amazon SQS queue.
 
 [id="extensions-aws2-eventbridge-whats-inside"]
 == What's inside

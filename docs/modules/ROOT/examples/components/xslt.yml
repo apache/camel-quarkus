@@ -9,5 +9,5 @@ cqJvmSince: 0.4.0
 cqNativeSince: 0.4.0
 cqCamelPartName: xslt
 cqCamelPartTitle: XSLT
-cqCamelPartDescription: Transforms XML payload using an XSLT template.
+cqCamelPartDescription: Transform XML messages with an XSLT stylesheet.
 cqExtensionPageTitle: XSLT

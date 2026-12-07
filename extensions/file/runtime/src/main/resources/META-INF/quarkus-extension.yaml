@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel File"
-description: "Read and write files"
+description: "Read and write files in a directory of the file system"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

@@ -6,18 +6,18 @@
 :cq-artifact-id: camel-quarkus-dsl-modeline
 :cq-native-supported: false
 :cq-status: Preview
-:cq-status-deprecation: Preview
-:cq-description: Camel DSL modeline
-:cq-deprecated: false
+:cq-status-deprecation: Preview Deprecated
+:cq-description: Read the JBang //DEPS comment lines of route source files, so the Camel CLI adds these dependencies when it runs the routes
+:cq-deprecated: true
 :cq-jvm-since: 2.14.0
 :cq-native-since: n/a
 
 ifeval::[{doc-show-badges} == true]
 [.badges]
-[.badge-key]##JVM since##[.badge-supported]##2.14.0## [.badge-key]##Native##[.badge-unsupported]##unsupported##
+[.badge-key]##JVM since##[.badge-supported]##2.14.0## [.badge-key]##Native##[.badge-unsupported]##unsupported## [.badge-key]##⚠️##[.badge-unsupported]##Deprecated##
 endif::[]
 
-Camel DSL modeline
+Read the JBang //DEPS comment lines of route source files, so the Camel CLI adds these dependencies when it runs the routes
 
 [id="extensions-dsl-modeline-whats-inside"]
 == What's inside

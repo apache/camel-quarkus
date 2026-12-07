@@ -9,5 +9,5 @@ cqJvmSince: 2.10.0
 cqNativeSince: 3.2.0
 cqCamelPartName: debug
 cqCamelPartTitle: Debug
-cqCamelPartDescription: Enables Camel Route Debugging
+cqCamelPartDescription: Turn on the Camel debugger at startup and expose it over JMX, so IDEs such as IntelliJ IDEA, Eclipse and VS Code can debug routes, for development only
 cqExtensionPageTitle: Debug

@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-web3j</artifactId>
     <name>Camel Quarkus :: Web3j Ethereum Blockchain :: Runtime</name>
-    <description>Interact with Ethereum nodes using web3j client API.</description>
+    <description>Call the JSON-RPC API of an Ethereum node with web3j, and receive new blocks, transactions and logs from it.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>
