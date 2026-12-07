@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Capture changes from a MongoDB database.
+:cq-description: Capture the document changes of collections in a MongoDB replica set or sharded cluster with the Debezium MongoDB connector.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.6.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.6.0##
 endif::[]
 
-Capture changes from a MongoDB database.
+Capture the document changes of collections in a MongoDB replica set or sharded cluster with the Debezium MongoDB connector.
 
 [id="extensions-debezium-mongodb-whats-inside"]
 == What's inside

@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.2.0
 cqCamelPartName: caffeine-loadcache
 cqCamelPartTitle: Caffeine LoadCache
-cqCamelPartDescription: Perform caching operations using Caffeine Cache with an attached CacheLoader.
+cqCamelPartDescription: Store, get and invalidate entries in a local Caffeine LoadingCache, which loads missing entries with a CacheLoader.
 cqExtensionPageTitle: Caffeine Cache

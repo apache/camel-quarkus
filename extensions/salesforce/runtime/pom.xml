@@ -27,7 +27,7 @@
 
     <artifactId>camel-quarkus-salesforce</artifactId>
     <name>Camel Quarkus :: Salesforce :: Runtime</name>
-    <description>Communicate with Salesforce using Java DTOs.</description>
+    <description>Send requests to the Salesforce REST, Bulk and Apex APIs, publish events with the Pub/Sub API, and receive events from the Streaming and Pub/Sub APIs.</description>
 
     <properties>
         <camel.quarkus.jvmSince>0.2.0</camel.quarkus.jvmSince>

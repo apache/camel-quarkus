@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Schedule sending of messages using the Quartz 2.x scheduler.
+:cq-description: Generate messages on a schedule using the cron and simple triggers of the Quartz Scheduler.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-Schedule sending of messages using the Quartz 2.x scheduler.
+Generate messages on a schedule using the cron and simple triggers of the Quartz Scheduler.
 
 [id="extensions-quartz-whats-inside"]
 == What's inside

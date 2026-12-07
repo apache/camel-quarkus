@@ -9,5 +9,5 @@ cqJvmSince: 0.2.0
 cqNativeSince: 0.0.2
 cqCamelPartName: salesforce
 cqCamelPartTitle: Salesforce
-cqCamelPartDescription: Communicate with Salesforce using Java DTOs.
+cqCamelPartDescription: Send requests to the Salesforce REST, Bulk and Apex APIs, publish events with the Pub/Sub API, and receive events from the Streaming and Pub/Sub APIs.
 cqExtensionPageTitle: Salesforce

@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-redis</artifactId>
     <name>Camel Quarkus :: Redis :: Runtime</name>
-    <description>Aggregation repository using Redis as datastore</description>
+    <description>Aggregation repository and key-value repository that store their data in Redis with the Redisson client</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.6.0</camel.quarkus.jvmSince>

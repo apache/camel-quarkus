@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: box
 cqCamelPartTitle: Box
-cqCamelPartDescription: Upload, download and manage files, folders, groups, collaborations, etc. on box.com.
+cqCamelPartDescription: Upload, download and manage the files, folders, comments, collaborations, tasks, groups and users of Box, and receive the events of a Box user.
 cqExtensionPageTitle: Box

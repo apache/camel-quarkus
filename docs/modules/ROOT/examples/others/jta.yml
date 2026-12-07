@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: jta
 cqCamelPartTitle: JTA
-cqCamelPartDescription: Using Camel With JTA Transaction Manager
+cqCamelPartDescription: Base JtaTransactionPolicy and JTA transaction error handler for transacted routes that use a JTA TransactionManager
 cqExtensionPageTitle: JTA

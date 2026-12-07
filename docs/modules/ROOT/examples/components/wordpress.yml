@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: wordpress
 cqCamelPartTitle: WordPress
-cqCamelPartDescription: Manage posts and users using the WordPress API.
+cqCamelPartDescription: Read, create, update and delete the posts and users of a WordPress site with the WordPress REST API.
 cqExtensionPageTitle: Wordpress

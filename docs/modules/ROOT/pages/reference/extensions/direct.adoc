@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Call another endpoint from the same Camel Context synchronously.
+:cq-description: Call another route in the same CamelContext synchronously.
 :cq-deprecated: false
 :cq-jvm-since: 0.0.1
 :cq-native-since: 0.0.1
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##0.0.1## [.badge-key]##Native since##[.badge-supported]##0.0.1##
 endif::[]
 
-Call another endpoint from the same Camel Context synchronously.
+Call another route in the same CamelContext synchronously.
 
 [id="extensions-direct-whats-inside"]
 == What's inside

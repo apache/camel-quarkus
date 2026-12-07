@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-dsl-modeline</artifactId>
     <name>Camel Quarkus :: DSL Modeline :: Runtime</name>
-    <description>Camel DSL modeline</description>
+    <description>Read the JBang //DEPS comment lines of route source files, so the Camel CLI adds these dependencies when it runs the routes</description>
 
     <properties>
         <camel.quarkus.jvmSince>2.14.0</camel.quarkus.jvmSince>

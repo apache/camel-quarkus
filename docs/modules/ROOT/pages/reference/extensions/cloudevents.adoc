@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Camel support for the CloudEvents specification
+:cq-description: Data type transformers that turn the CloudEvent headers of a Camel message into CloudEvents HTTP binding headers or a CloudEvents JSON event (specification 1.0)
 :cq-deprecated: false
 :cq-jvm-since: 2.14.0
 :cq-native-since: 2.14.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##2.14.0## [.badge-key]##Native since##[.badge-supported]##2.14.0##
 endif::[]
 
-Camel support for the CloudEvents specification
+Data type transformers that turn the CloudEvent headers of a Camel message into CloudEvents HTTP binding headers or a CloudEvents JSON event (specification 1.0)
 
 [id="extensions-cloudevents-whats-inside"]
 == What's inside

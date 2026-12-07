@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-workday</artifactId>
     <name>Camel Quarkus :: Workday :: Runtime</name>
-    <description>Detect and parse documents using Workday.</description>
+    <description>Read custom reports through Workday Report-as-a-Service (RaaS) and resources of the Workday REST API.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: ehcache
 cqCamelPartTitle: Ehcache
-cqCamelPartDescription: Perform caching operations using Ehcache.
+cqCamelPartDescription: Store, get and remove the entries of an Ehcache 3 cache, and receive the events of its entries.
 cqExtensionPageTitle: Ehcache

@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-console</artifactId>
     <name>Camel Quarkus :: Console :: Runtime</name>
-    <description>Camel Developer Console</description>
+    <description>Developer consoles that show the internals of a running Camel application (context, routes, endpoints, health, threads, memory, traces and more) to the Camel CLI and the /q/dev HTTP endpoint</description>
 
     <properties>
         <camel.quarkus.jvmSince>2.16.0</camel.quarkus.jvmSince>

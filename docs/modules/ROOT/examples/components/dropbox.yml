@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.1.0
 cqCamelPartName: dropbox
 cqCamelPartTitle: Dropbox
-cqCamelPartDescription: Upload, download and manage files, folders, groups, collaborations, etc on Dropbox.
+cqCamelPartDescription: Upload, download, move, delete and search files and folders on Dropbox.
 cqExtensionPageTitle: Dropbox

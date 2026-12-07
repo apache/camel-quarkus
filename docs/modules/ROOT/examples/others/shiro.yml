@@ -9,5 +9,5 @@ cqJvmSince: 1.2.0
 cqNativeSince: 1.2.0
 cqCamelPartName: shiro
 cqCamelPartTitle: Shiro
-cqCamelPartDescription: Security using Shiro
+cqCamelPartDescription: Authenticate and authorize the messages of a route with Apache Shiro, with a route policy that reads the username and password from message headers or a security token
 cqExtensionPageTitle: Shiro

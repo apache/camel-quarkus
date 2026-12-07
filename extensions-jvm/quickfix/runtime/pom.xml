@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-quickfix</artifactId>
     <name>Camel Quarkus :: QuickFix :: Runtime</name>
-    <description>Open a Financial Interchange (FIX) session using an embedded QuickFix/J engine.</description>
+    <description>Send and receive Financial Information eXchange (FIX) messages over the FIX sessions of an embedded QuickFIX/J engine.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

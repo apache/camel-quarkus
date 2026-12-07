@@ -9,5 +9,5 @@ cqJvmSince: 3.31.0
 cqNativeSince: n/a
 cqCamelPartName: cli-debug
 cqCamelPartTitle: CLI Debug
-cqCamelPartDescription: Remote CLI debugger
+cqCamelPartDescription: Turn on the Camel debugger at startup and wait for the Camel CLI to attach with camel debug --remote-attach, for development only
 cqExtensionPageTitle: CLI Debug

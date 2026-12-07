@@ -9,5 +9,5 @@ cqJvmSince: 3.15.0
 cqNativeSince: 3.24.0
 cqCamelPartName: langchain4j-tokenizer
 cqCamelPartTitle: LangChain4j Tokenizer
-cqCamelPartDescription: LangChain4j Tokenizer
+cqCamelPartDescription: Split text into chunks by paragraph, sentence, line, word or character with the LangChain4j document splitters, for example to store them in a vector database
 cqExtensionPageTitle: LangChain4j Tokenizer

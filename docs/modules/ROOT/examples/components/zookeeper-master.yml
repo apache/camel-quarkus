@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: zookeeper-master
 cqCamelPartTitle: ZooKeeper Master
-cqCamelPartDescription: Have only a single consumer in a cluster consuming from a given endpoint; with automatic failover if the JVM dies.
+cqCamelPartDescription: Run the consumer of an endpoint on only one node of a cluster, the master elected with ZooKeeper, with failover to another node when the master goes away.
 cqExtensionPageTitle: ZooKeeper Master

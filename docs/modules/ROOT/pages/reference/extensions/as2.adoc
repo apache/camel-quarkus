@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Transfer data securely and reliably using the AS2 protocol (RFC4130).
+:cq-description: Send and receive EDI messages over HTTP with the AS2 protocol (RFC 4130).
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-Transfer data securely and reliably using the AS2 protocol (RFC4130).
+Send and receive EDI messages over HTTP with the AS2 protocol (RFC 4130).
 
 [id="extensions-as2-whats-inside"]
 == What's inside

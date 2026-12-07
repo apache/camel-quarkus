@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Transforms XML payload using an XSLT template.
+:cq-description: Transform XML messages with an XSLT stylesheet.
 :cq-deprecated: false
 :cq-jvm-since: 0.4.0
 :cq-native-since: 0.4.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##0.4.0## [.badge-key]##Native since##[.badge-supported]##0.4.0##
 endif::[]
 
-Transforms XML payload using an XSLT template.
+Transform XML messages with an XSLT stylesheet.
 
 [id="extensions-xslt-whats-inside"]
 == What's inside

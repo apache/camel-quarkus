@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-lucene</artifactId>
     <name>Camel Quarkus :: Lucene :: Runtime</name>
-    <description>Perform inserts or queries against Apache Lucene databases.</description>
+    <description>Index messages into an Apache Lucene index and search the index with Lucene queries.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

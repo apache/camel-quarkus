@@ -9,5 +9,5 @@ cqJvmSince: 3.38.0
 cqNativeSince: n/a
 cqCamelPartName: diagram
 cqCamelPartTitle: Diagram
-cqCamelPartDescription: Camel Route Diagram rendering
+cqCamelPartDescription: Render routes as diagrams, as PNG images or ASCII art text, for the Camel API, the Camel CLI and a developer console
 cqExtensionPageTitle: Diagram

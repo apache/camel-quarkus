@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-mail</artifactId>
     <name>Camel Quarkus :: Mail :: Runtime</name>
-    <description>Send and receive emails using imap, pop3 and smtp protocols.</description>
+    <description>Send emails with SMTP and receive emails by polling a mailbox with IMAP or POP3.</description>
 
     <properties>
         <camel.quarkus.jvmSince>0.2.0</camel.quarkus.jvmSince>

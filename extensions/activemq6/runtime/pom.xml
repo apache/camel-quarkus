@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-activemq6</artifactId>
     <name>Camel Quarkus :: ActiveMQ 6.x :: Runtime</name>
-    <description>Send messages to (or consume from) Apache ActiveMQ 6.x. This component extends the Camel JMS component.</description>
+    <description>Send messages to and consume messages from Apache ActiveMQ Classic 6.x brokers, using the JMS component with the ActiveMQ Classic client.</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.30.0</camel.quarkus.jvmSince>

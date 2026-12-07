@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-debezium-sqlserver</artifactId>
     <name>Camel Quarkus :: Debezium SQL Server Connector :: Runtime</name>
-    <description>Capture changes from an SQL Server database.</description>
+    <description>Capture the row changes of tables in a SQL Server database with the Debezium SQL Server connector.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

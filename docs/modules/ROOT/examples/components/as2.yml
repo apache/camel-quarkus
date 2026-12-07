@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: as2
 cqCamelPartTitle: AS2
-cqCamelPartDescription: Transfer data securely and reliably using the AS2 protocol (RFC4130).
+cqCamelPartDescription: Send and receive EDI messages over HTTP with the AS2 protocol (RFC 4130).
 cqExtensionPageTitle: AS2

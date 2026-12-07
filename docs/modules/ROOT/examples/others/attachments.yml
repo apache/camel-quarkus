@@ -9,5 +9,5 @@ cqJvmSince: 0.3.0
 cqNativeSince: 0.3.0
 cqCamelPartName: attachments
 cqCamelPartTitle: Attachments
-cqCamelPartDescription: Support for attachments on Camel messages
+cqCamelPartDescription: Attachments (Jakarta Activation DataHandler) on Camel messages, as used by the mail, CXF and HTTP components, and the attachment functions of the simple language
 cqExtensionPageTitle: Attachments

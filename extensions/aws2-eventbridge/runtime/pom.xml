@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-aws2-eventbridge</artifactId>
     <name>Camel Quarkus :: AWS 2 Eventbridge :: Runtime</name>
-    <description>Manage AWS EventBridge cluster instances and consume events via SQS-backed polling.</description>
+    <description>Send events to AWS EventBridge, manage the rules and targets of an event bus, and receive the events of a rule through an Amazon SQS queue.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.4.0</camel.quarkus.jvmSince>

@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 2.0.0
 cqCamelPartName: mllp
 cqCamelPartTitle: MLLP
-cqCamelPartDescription: Communicate with external systems using the MLLP protocol.
+cqCamelPartDescription: Send and receive HL7 messages over TCP with the MLLP (Minimal Lower Layer Protocol) framing.
 cqExtensionPageTitle: MLLP

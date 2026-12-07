@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-opentelemetry2</artifactId>
     <name>Camel Quarkus :: Opentelemetry2 :: Runtime</name>
-    <description>Implementation of Camel Opentelemetry based on the Camel Telemetry spec</description>
+    <description>Trace Camel routes, processors and endpoint calls with OpenTelemetry, as an implementation of camel-telemetry</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.22.0</camel.quarkus.jvmSince>

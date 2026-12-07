@@ -9,5 +9,5 @@ cqJvmSince: 0.0.1
 cqNativeSince: 0.0.1
 cqCamelPartName: jdbc
 cqCamelPartTitle: JDBC
-cqCamelPartDescription: Access databases through SQL and JDBC.
+cqCamelPartDescription: Execute the SQL statement of the message body on a database through a JDBC DataSource.
 cqExtensionPageTitle: JDBC

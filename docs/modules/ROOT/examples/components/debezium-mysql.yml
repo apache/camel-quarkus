@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: debezium-mysql
 cqCamelPartTitle: Debezium MySQL Connector
-cqCamelPartDescription: Capture changes from a MySQL database.
+cqCamelPartDescription: Capture the row changes of tables in a MySQL database with the Debezium MySQL connector.
 cqExtensionPageTitle: Debezium MySQL Connector

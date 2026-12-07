@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-jta</artifactId>
     <name>Camel Quarkus :: JTA :: Runtime</name>
-    <description>Using Camel With JTA Transaction Manager</description>
+    <description>Base JtaTransactionPolicy and JTA transaction error handler for transacted routes that use a JTA TransactionManager</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

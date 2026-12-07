@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: braintree
 cqCamelPartTitle: Braintree
-cqCamelPartDescription: Process payments using Braintree Payments.
+cqCamelPartDescription: Process payments and manage customers, payment methods, subscriptions and disputes with the Braintree payment gateway.
 cqExtensionPageTitle: Braintree

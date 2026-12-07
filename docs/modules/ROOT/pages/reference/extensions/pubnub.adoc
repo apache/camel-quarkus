@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Send and receive messages to/from PubNub data stream network for connected devices.
+:cq-description: Send and receive messages over PubNub channels.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.7.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.7.0##
 endif::[]
 
-Send and receive messages to/from PubNub data stream network for connected devices.
+Send and receive messages over PubNub channels.
 
 [id="extensions-pubnub-whats-inside"]
 == What's inside

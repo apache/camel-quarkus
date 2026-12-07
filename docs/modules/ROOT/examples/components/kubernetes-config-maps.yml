@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: kubernetes-config-maps
 cqCamelPartTitle: Kubernetes ConfigMap
-cqCamelPartDescription: Perform operations on Kubernetes ConfigMaps and get notified on ConfigMaps changes.
+cqCamelPartDescription: Perform operations on Kubernetes ConfigMaps and get notified on ConfigMap changes.
 cqExtensionPageTitle: Kubernetes

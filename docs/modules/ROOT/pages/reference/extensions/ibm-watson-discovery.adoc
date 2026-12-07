@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Perform document understanding and search using IBM Watson Discovery
+:cq-description: Search an IBM Watson Discovery project with natural language queries and manage its collections and documents.
 :cq-deprecated: false
 :cq-jvm-since: 3.30.0
 :cq-native-since: 3.35.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.30.0## [.badge-key]##Native since##[.badge-supported]##3.35.0##
 endif::[]
 
-Perform document understanding and search using IBM Watson Discovery
+Search an IBM Watson Discovery project with natural language queries and manage its collections and documents.
 
 [id="extensions-ibm-watson-discovery-whats-inside"]
 == What's inside

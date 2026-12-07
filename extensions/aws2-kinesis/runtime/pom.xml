@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-aws2-kinesis</artifactId>
     <name>Camel Quarkus :: AWS 2 Kinesis :: Runtime</name>
-    <description>Consume and produce records from and to AWS Kinesis Streams. Produce data to AWS Kinesis Firehose streams.</description>
+    <description>Send records to and receive records from Amazon Kinesis Data Streams. Send records to Amazon Data Firehose and manage its delivery streams.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

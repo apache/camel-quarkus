@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: web3j
 cqCamelPartTitle: Web3j Ethereum Blockchain
-cqCamelPartDescription: Interact with Ethereum nodes using web3j client API.
+cqCamelPartDescription: Call the JSON-RPC API of an Ethereum node with web3j, and receive new blocks, transactions and logs from it.
 cqExtensionPageTitle: Web3j Ethereum Blockchain

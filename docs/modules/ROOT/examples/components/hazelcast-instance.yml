@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.6.0
 cqCamelPartName: hazelcast-instance
 cqCamelPartTitle: Hazelcast Instance
-cqCamelPartDescription: Consume join/leave events of a cache instance in a Hazelcast cluster.
+cqCamelPartDescription: Receive an event when a member joins or leaves a Hazelcast cluster.
 cqExtensionPageTitle: Hazelcast

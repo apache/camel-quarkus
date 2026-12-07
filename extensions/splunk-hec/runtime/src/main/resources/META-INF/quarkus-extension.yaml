@@ -22,7 +22,7 @@
 #
 ---
 name: "Camel Splunk HEC"
-description: "The splunk component allows publishing events in Splunk using the HTTP Event Collector"
+description: "Send events to Splunk using the HTTP Event Collector (HEC)"
 metadata:
   icon-url: "https://raw.githubusercontent.com/apache/camel-website/main/antora-ui-camel/src/img/logo-d.svg"
   sponsor: "Apache Software Foundation"

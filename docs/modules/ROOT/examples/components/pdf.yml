@@ -9,5 +9,5 @@ cqJvmSince: 0.3.1
 cqNativeSince: 0.3.1
 cqCamelPartName: pdf
 cqCamelPartTitle: PDF
-cqCamelPartDescription: Create, modify or extract content from PDF documents.
+cqCamelPartDescription: Create PDF documents from text, append text to PDF documents, merge PDF files or extract the text of PDF documents.
 cqExtensionPageTitle: PDF

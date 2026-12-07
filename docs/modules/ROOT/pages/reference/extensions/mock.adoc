@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Test routes and mediation rules using mocks.
+:cq-description: Test routes by recording the messages sent to the endpoint and checking them against expectations.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-Test routes and mediation rules using mocks.
+Test routes by recording the messages sent to the endpoint and checking them against expectations.
 
 [id="extensions-mock-whats-inside"]
 == What's inside

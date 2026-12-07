@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: chatscript
 cqCamelPartTitle: ChatScript
-cqCamelPartDescription: Chat with a ChatScript Server.
+cqCamelPartDescription: Send a message to a bot on a ChatScript server and receive the reply of the bot.
 cqExtensionPageTitle: ChatScript

@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-aws2-athena</artifactId>
     <name>Camel Quarkus :: AWS 2 Athena :: Runtime</name>
-    <description>Access AWS Athena.</description>
+    <description>Run SQL queries with AWS Athena and read the state and the results of query executions.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

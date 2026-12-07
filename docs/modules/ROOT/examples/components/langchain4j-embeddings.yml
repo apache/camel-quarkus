@@ -9,5 +9,5 @@ cqJvmSince: 3.10.0
 cqNativeSince: 3.29.0
 cqCamelPartName: langchain4j-embeddings
 cqCamelPartTitle: LangChain4j Embeddings
-cqCamelPartDescription: LangChain4j Embeddings
+cqCamelPartDescription: Compute the embedding of a text, or of a List of texts, with an embedding model of LangChain4j, to store in a vector database or to search one by similarity.
 cqExtensionPageTitle: LangChain4j Embeddings

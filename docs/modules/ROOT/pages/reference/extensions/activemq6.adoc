@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Send messages to (or consume from) Apache ActiveMQ 6.x. This component extends the Camel JMS component.
+:cq-description: Send messages to and consume messages from Apache ActiveMQ Classic 6.x brokers, using the JMS component with the ActiveMQ Classic client.
 :cq-deprecated: false
 :cq-jvm-since: 3.30.0
 :cq-native-since: 3.30.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.30.0## [.badge-key]##Native since##[.badge-supported]##3.30.0##
 endif::[]
 
-Send messages to (or consume from) Apache ActiveMQ 6.x. This component extends the Camel JMS component.
+Send messages to and consume messages from Apache ActiveMQ Classic 6.x brokers, using the JMS component with the ActiveMQ Classic client.
 
 [id="extensions-activemq6-whats-inside"]
 == What's inside

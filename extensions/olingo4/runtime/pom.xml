@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-olingo4</artifactId>
     <name>Camel Quarkus :: Olingo4 :: Runtime</name>
-    <description>Communicate with OData 4.0 services using Apache Olingo OData API.</description>
+    <description>Read, create, update and delete the resources of OData 4.0 services using the Apache Olingo client.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.0.0</camel.quarkus.jvmSince>

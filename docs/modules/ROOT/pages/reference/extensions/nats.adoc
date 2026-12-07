@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Send and receive messages from NATS messaging system.
+:cq-description: Send and receive messages with the NATS messaging system, including JetStream streams.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 1.1.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native since##[.badge-supported]##1.1.0##
 endif::[]
 
-Send and receive messages from NATS messaging system.
+Send and receive messages with the NATS messaging system, including JetStream streams.
 
 [id="extensions-nats-whats-inside"]
 == What's inside

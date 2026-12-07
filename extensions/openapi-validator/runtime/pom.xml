@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-openapi-validator</artifactId>
     <name>Camel Quarkus :: OpenAPI Validator :: Runtime</name>
-    <description>OpenAPI validator for Camel Rest DSL</description>
+    <description>Validate the requests and responses of Rest DSL services against the OpenAPI specification with the Atlassian Swagger Request Validator</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.38.0</camel.quarkus.jvmSince>

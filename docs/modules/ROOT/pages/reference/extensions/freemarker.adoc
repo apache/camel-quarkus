@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Transform messages using FreeMarker templates.
+:cq-description: Render a FreeMarker template with the data of the message and use the text it writes as the new message body.
 :cq-deprecated: false
 :cq-jvm-since: 1.1.0
 :cq-native-since: 1.8.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.1.0## [.badge-key]##Native since##[.badge-supported]##1.8.0##
 endif::[]
 
-Transform messages using FreeMarker templates.
+Render a FreeMarker template with the data of the message and use the text it writes as the new message body.
 
 [id="extensions-freemarker-whats-inside"]
 == What's inside

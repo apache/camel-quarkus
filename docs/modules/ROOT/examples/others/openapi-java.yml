@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: openapi-java
 cqCamelPartTitle: Openapi Java
-cqCamelPartDescription: Rest DSL support for using OpenApi doc
+cqCamelPartDescription: Generate the OpenAPI 3 specification of the Rest DSL services and serve it at the api context path of the Rest DSL
 cqExtensionPageTitle: OpenAPI Java

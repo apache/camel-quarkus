@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-cli-connector</artifactId>
     <name>Camel Quarkus :: CLI Connector :: Runtime</name>
-    <description>Runtime adapter connecting with Camel CLI</description>
+    <description>Let the Camel CLI see and manage the running application (status, start and stop routes, send messages, trace, debug) through files in ~/.camel or a WebSocket</description>
 
     <properties>
         <camel.quarkus.jvmSince>3.2.0</camel.quarkus.jvmSince>

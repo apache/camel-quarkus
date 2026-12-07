@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Send and receive messages to/from Google Cloud Platform PubSub Service.
+:cq-description: Send messages to Google Cloud Pub/Sub topics and receive messages from Pub/Sub subscriptions.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.5.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.5.0##
 endif::[]
 
-Send and receive messages to/from Google Cloud Platform PubSub Service.
+Send messages to Google Cloud Pub/Sub topics and receive messages from Pub/Sub subscriptions.
 
 [id="extensions-google-pubsub-whats-inside"]
 == What's inside

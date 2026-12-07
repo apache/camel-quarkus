@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Upload, download and manage files, folders, groups, collaborations, etc. on box.com.
+:cq-description: Upload, download and manage the files, folders, comments, collaborations, tasks, groups and users of Box, and receive the events of a Box user.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-Upload, download and manage files, folders, groups, collaborations, etc. on box.com.
+Upload, download and manage the files, folders, comments, collaborations, tasks, groups and users of Box, and receive the events of a Box user.
 
 [id="extensions-box-whats-inside"]
 == What's inside

@@ -9,5 +9,5 @@ cqJvmSince: 3.29.0
 cqNativeSince: 3.31.0
 cqCamelPartName: keycloak
 cqCamelPartTitle: Keycloak
-cqCamelPartDescription: Manage Keycloak instances via Admin API.
+cqCamelPartDescription: Manage the realms, users, roles, groups, clients and other resources of Keycloak with its Admin API, and receive Keycloak user and admin events.
 cqExtensionPageTitle: Keycloak

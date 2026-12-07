@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-cm-sms</artifactId>
     <name>Camel Quarkus :: CM SMS Gateway :: Runtime</name>
-    <description>Send SMS messages via CM SMS Gateway.</description>
+    <description>Send SMS messages via the CM.com SMS Gateway.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

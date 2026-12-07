@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 1.0.0
 cqCamelPartName: reactive-streams
 cqCamelPartTitle: Reactive Streams
-cqCamelPartDescription: Exchange messages with reactive stream processing libraries compatible with the reactive streams standard.
+cqCamelPartDescription: Exchange messages with Reactive Streams Publishers and Subscribers, such as those of Reactor or RxJava, with backpressure.
 cqExtensionPageTitle: Reactive Streams

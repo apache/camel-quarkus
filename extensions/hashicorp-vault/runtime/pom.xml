@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-hashicorp-vault</artifactId>
     <name>Camel Quarkus :: Hashicorp Vault :: Runtime</name>
-    <description>Manage secrets in HashiCorp Vault Service</description>
+    <description>Create, read, delete and list secrets in a KV version 2 secrets engine of HashiCorp Vault.</description>
 
     <properties>
         <camel.quarkus.jvmSince>2.11.0</camel.quarkus.jvmSince>

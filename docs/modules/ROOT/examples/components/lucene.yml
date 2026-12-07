@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: n/a
 cqCamelPartName: lucene
 cqCamelPartTitle: Lucene
-cqCamelPartDescription: Perform inserts or queries against Apache Lucene databases.
+cqCamelPartDescription: Index messages into an Apache Lucene index and search the index with Lucene queries.
 cqExtensionPageTitle: Lucene

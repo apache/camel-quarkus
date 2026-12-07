@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 2.0.0
 cqCamelPartName: openstack-nova
 cqCamelPartTitle: OpenStack Nova
-cqCamelPartDescription: Access OpenStack to manage compute resources.
+cqCamelPartDescription: Manage servers, flavors and key pairs in OpenStack Nova compute.
 cqExtensionPageTitle: OpenStack

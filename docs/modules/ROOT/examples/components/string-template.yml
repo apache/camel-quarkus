@@ -9,5 +9,5 @@ cqJvmSince: 1.1.0
 cqNativeSince: 1.2.0
 cqCamelPartName: string-template
 cqCamelPartTitle: String Template
-cqCamelPartDescription: Transform messages using StringTemplate engine.
+cqCamelPartDescription: Render a StringTemplate (ST4) template with the data of the message and use the text it writes as the new message body.
 cqExtensionPageTitle: String Template

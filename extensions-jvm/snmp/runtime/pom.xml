@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-snmp</artifactId>
     <name>Camel Quarkus :: SNMP :: Runtime</name>
-    <description>Receive traps and poll SNMP (Simple Network Management Protocol) capable devices.</description>
+    <description>Poll and walk SNMP (Simple Network Management Protocol) devices, and send and receive SNMP traps.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

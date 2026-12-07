@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-atom</artifactId>
     <name>Camel Quarkus :: Atom :: Runtime</name>
-    <description>Poll Atom RSS feeds.</description>
+    <description>Poll an Atom feed and receive its entries.</description>
 
     <properties>
         <camel.quarkus.jvmSince>1.1.0</camel.quarkus.jvmSince>

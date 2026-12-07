@@ -9,5 +9,5 @@ cqJvmSince: 1.0.0
 cqNativeSince: 2.0.0
 cqCamelPartName: openstack-keystone
 cqCamelPartTitle: OpenStack Keystone
-cqCamelPartDescription: Access OpenStack Keystone for API client authentication, service discovery and distributed multi-tenant authorization.
+cqCamelPartDescription: Manage regions, domains, projects, users and groups in the OpenStack Keystone identity service.
 cqExtensionPageTitle: OpenStack

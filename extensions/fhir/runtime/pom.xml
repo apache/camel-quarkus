@@ -28,7 +28,7 @@
 
     <artifactId>camel-quarkus-fhir</artifactId>
     <name>Camel Quarkus :: FHIR :: Runtime</name>
-    <description>Exchange information in the healthcare domain using the FHIR (Fast Healthcare Interoperability Resources) standard.</description>
+    <description>Create, read, update, delete and search healthcare resources on a FHIR (Fast Healthcare Interoperability Resources) server with the HAPI FHIR client.</description>
 
     <properties>
         <camel.quarkus.jvmSince>0.3.0</camel.quarkus.jvmSince>

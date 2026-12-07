@@ -9,5 +9,5 @@ cqJvmSince: 3.10.0
 cqNativeSince: 3.10.0
 cqCamelPartName: qdrant
 cqCamelPartTitle: Qdrant
-cqCamelPartDescription: Perform operations on the Qdrant Vector Database.
+cqCamelPartDescription: Create, inspect and delete collections, and upsert, retrieve, delete and search points in the Qdrant vector database.
 cqExtensionPageTitle: Qdrant

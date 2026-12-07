@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Preview
 :cq-status-deprecation: Preview
-:cq-description: Camel OData Component
+:cq-description: Read, create, update and delete the entities of an OData V4 service over HTTP, using JSON.
 :cq-deprecated: false
 :cq-jvm-since: 4.0.0
 :cq-native-since: 4.0.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##4.0.0## [.badge-key]##Native since##[.badge-supported]##4.0.0##
 endif::[]
 
-Camel OData Component
+Read, create, update and delete the entities of an OData V4 service over HTTP, using JSON.
 
 [id="extensions-odata-whats-inside"]
 == What's inside

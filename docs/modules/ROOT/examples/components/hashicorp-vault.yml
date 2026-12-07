@@ -9,5 +9,5 @@ cqJvmSince: 2.11.0
 cqNativeSince: 3.15.0
 cqCamelPartName: hashicorp-vault
 cqCamelPartTitle: HashiCorp Vault
-cqCamelPartDescription: Manage secrets in HashiCorp Vault Service
+cqCamelPartDescription: Create, read, delete and list secrets in a KV version 2 secrets engine of HashiCorp Vault.
 cqExtensionPageTitle: Hashicorp Vault

@@ -8,7 +8,7 @@
 :cq-native-supported: true
 :cq-status: Stable
 :cq-status-deprecation: Stable
-:cq-description: Perform operations on MongoDB documents and collections.
+:cq-description: Insert, query, update and delete documents in MongoDB collections, and receive new documents or change events from a collection.
 :cq-deprecated: false
 :cq-jvm-since: 1.0.0
 :cq-native-since: 1.0.0
@@ -18,7 +18,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##1.0.0## [.badge-key]##Native since##[.badge-supported]##1.0.0##
 endif::[]
 
-Perform operations on MongoDB documents and collections.
+Insert, query, update and delete documents in MongoDB collections, and receive new documents or change events from a collection.
 
 [id="extensions-mongodb-whats-inside"]
 == What's inside
