@@ -128,10 +128,24 @@ class McpServerOAuthTest {
         Handler handler = new Handler() {
             @Override
             public void publish(LogRecord record) {
-                if (record != null) {
-                    captured.append(record.getMessage()).append(' ');
-                    if (record.getThrown() != null) {
-                        captured.append(record.getThrown().getClass().getName()).append(' ');
+                if (record == null) {
+                    return;
+                }
+
+                captured.append(record.getMessage()).append(' ');
+
+                Object[] parameters = record.getParameters();
+                if (parameters != null) {
+                    for (Object parameter : parameters) {
+                        captured.append(String.valueOf(parameter)).append(' ');
+                    }
+                }
+
+                Throwable thrown = record.getThrown();
+                if (thrown != null) {
+                    captured.append(thrown).append(' ');
+                    if (thrown.getMessage() != null) {
+                        captured.append(thrown.getMessage()).append(' ');
                     }
                 }
             }
@@ -145,12 +159,26 @@ class McpServerOAuthTest {
             }
         };
 
+        McpStreamableTestClient client = null;
         rootLogger.addHandler(handler);
         try {
-            postInitialize(token, 200, false);
+            client = authenticatedClient(token);
+            client.when()
+                    .toolsCall("whooauth", Map.of(), response -> {
+                        assertThat(response.isError()).isFalse();
+                        assertThat(textOf(response)).contains("alice").doesNotContain(token);
+                    })
+                    .thenAssertResults();
         } finally {
-            rootLogger.removeHandler(handler);
+            try {
+                if (client != null) {
+                    client.disconnect();
+                }
+            } finally {
+                rootLogger.removeHandler(handler);
+            }
         }
+
         assertThat(captured.toString()).doesNotContain(token);
     }
 

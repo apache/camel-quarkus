@@ -51,6 +51,15 @@ For authenticated HTTP requests, the MCP bridge propagates the validated
 Quarkus caller principal, roles and (when available) JWT subject, scopes and
 claims to Camel tool exchanges. The synthetic `raw_token` claim is omitted.
 
+The corresponding Camel exchange properties are:
+
+* `CamelMcpSecurityPrincipal` — authenticated Java principal.
+* `CamelAiToolSecurityPrincipalName` — principal name.
+* `CamelAiToolSecurityPrincipalRoles` — caller role names.
+* `CamelMcpOAuthSubject`, `CamelMcpOAuthScopes` and `CamelMcpOAuthClaims` —
+  optional validated JWT data.
+
+
 Configure authentication with Quarkus OIDC and an HTTP permission for the MCP
 endpoint:
 
@@ -65,6 +74,10 @@ quarkus.http.auth.permission.mcp.policy=authenticated
 
 Identity propagation is not authorization. Check caller roles or scopes in
 each tool route before accessing tenant data or privileged operations.
+
+The built-in Origin/DNS-rebinding check is not a configurable
+Origin allow-list. For deployments exposed on non-loopback interfaces, enforce
+an explicit Origin policy at the ingress or reverse proxy.
 Applications without Quarkus security run anonymously; the no-security module
 is a test fixture, not a production profile.
 

@@ -50,7 +50,7 @@ public class McpServerRoutes extends RouteBuilder {
             return values.stream().anyMatch(McpServerRoutes::containsRawToken);
         }
         if (value instanceof String text) {
-            return text.matches("[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]+");
+            return text.matches("[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+");
         }
         return false;
     }
