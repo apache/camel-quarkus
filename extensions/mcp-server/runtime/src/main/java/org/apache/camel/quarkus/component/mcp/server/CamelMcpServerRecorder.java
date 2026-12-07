@@ -16,23 +16,86 @@
  */
 package org.apache.camel.quarkus.component.mcp.server;
 
+import java.util.List;
+
 import io.quarkus.arc.Arc;
 import io.quarkus.runtime.RuntimeValue;
 import io.quarkus.runtime.annotations.Recorder;
+import io.vertx.core.Handler;
+import io.vertx.core.http.HttpHeaders;
+import io.vertx.ext.web.RoutingContext;
 import org.apache.camel.CamelContext;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.component.mcp.server.McpServerBridge;
 import org.apache.camel.component.mcp.server.McpServerConfiguration;
 import org.apache.camel.component.mcp.server.McpServerEngine;
+import org.apache.camel.component.mcp.server.McpServerOrigins;
 import org.apache.camel.spi.CamelContextCustomizer;
 
 @Recorder
 public class CamelMcpServerRecorder {
 
+    private static final List<String> DEFAULT_ALLOWED_ORIGINS = List.of(
+            "http://localhost:*", "https://localhost:*",
+            "http://127.0.0.1:*", "https://127.0.0.1:*",
+            "http://[::1]:*", "https://[::1]:*");
+
     private final RuntimeValue<CamelMcpServerRunTimeConfig> runtimeConfig;
 
     public CamelMcpServerRecorder(RuntimeValue<CamelMcpServerRunTimeConfig> runtimeConfig) {
         this.runtimeConfig = runtimeConfig;
+    }
+
+    public Handler<RoutingContext> createOriginFilter(List<String> mcpPaths) {
+        List<String> allowed = McpServerOrigins.parseAllowedOrigins(runtimeConfig.getValue().allowedOrigins().orElse(null));
+        if (allowed == null) {
+            allowed = McpServerOrigins.parseAllowedOrigins(String.join(",", DEFAULT_ALLOWED_ORIGINS));
+        }
+        List<String> origins = List.copyOf(allowed);
+        List<String> paths = List.copyOf(mcpPaths);
+
+        return ctx -> {
+            if (!isMcpPath(ctx.request().path(), paths)) {
+                ctx.next();
+                return;
+            }
+            List<String> requestOrigins = ctx.request().headers().getAll(HttpHeaders.ORIGIN);
+            if (requestOrigins.isEmpty() || requestOrigins.stream().allMatch(origin -> isAllowed(origin, origins))) {
+                ctx.next();
+                return;
+            }
+            ctx.response()
+                    .setStatusCode(403)
+                    .setStatusMessage("Invalid origin")
+                    .end();
+        };
+    }
+
+    private static boolean isMcpPath(String path, List<String> mcpPaths) {
+        for (String mcpPath : mcpPaths) {
+            String base = mcpPath.endsWith("/") && mcpPath.length() > 1
+                    ? mcpPath.substring(0, mcpPath.length() - 1)
+                    : mcpPath;
+            if (path.equals(base) || path.startsWith(base + "/")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isAllowed(String origin, List<String> allowedOrigins) {
+        String normalized = McpServerOrigins.normalizeOrigin(origin);
+        for (String allowed : allowedOrigins) {
+            if (allowed.endsWith(":*")) {
+                String withoutPort = allowed.substring(0, allowed.length() - 2);
+                if (normalized.equals(withoutPort) || normalized.startsWith(withoutPort + ":")) {
+                    return true;
+                }
+            } else if (allowed.equals(normalized)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public RuntimeValue<CamelContextCustomizer> createContextCustomizer(

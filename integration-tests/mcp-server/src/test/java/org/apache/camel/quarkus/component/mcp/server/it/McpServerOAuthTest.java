@@ -195,7 +195,7 @@ class McpServerOAuthTest {
         assertThat(metadata).contains("authorization_servers").contains(issuer);
     }
 
-    // This exercises quarkus-mcp-server's loopback DNS-rebinding check, not a general Origin allow-list.
+    // This exercises the MCP Origin allow-list, whose default is loopback origins.
     @Test
     void untrustedOriginIsRejectedEvenWithValidBearerToken() {
         postInitialize(accessToken(), 403, true);

@@ -139,9 +139,34 @@ quarkus.http.auth.permission.mcp.policy=authenticated
 Identity propagation is not authorization. Check caller roles or scopes in
 each tool route before accessing tenant data or privileged operations.
 
-The built-in Origin/DNS-rebinding check is not a configurable
-Origin allow-list. For deployments exposed on non-loopback interfaces, enforce
-an explicit Origin policy at the ingress or reverse proxy.
+[id="extensions-mcp-server-usage-origin-allow-list"]
+=== Origin allow-list
+
+The MCP endpoint checks the `Origin` header of every request, whatever the
+address the HTTP server binds to. Requests without an `Origin` header, as sent
+by MCP clients that are not browsers, are always served. By default, only
+loopback origins are allowed:
+
+[source,properties]
+----
+quarkus.camel.mcp-server.allowed-origins=https://app.example.com,http://localhost:*
+----
+
+Each entry is `scheme://host` or `scheme://host:port`, where the port may be
+`*` to match any port. Scheme and host are compared ignoring case, and a
+default port (`:80` for http, `:443` for https) may be left out. A wildcard
+for all origins is not supported: an entry that is not an origin fails the
+startup. An `Origin` that is not allowed is rejected with HTTP 403 before the
+request reaches the MCP server.
+
+[NOTE]
+====
+Origin validation is owned by this extension. quarkus-mcp-server's
+DNS-rebinding check is disabled for the Camel servers, and
+`quarkus.mcp.server.http.dns-rebinding-check.enabled` no longer decides
+which Origins are accepted.
+====
+
 Applications without Quarkus security run anonymously.
 
 [id="extensions-mcp-server-usage-resources"]
@@ -204,9 +229,9 @@ upstream `PromptManager` API.
 The configuration is split by ownership: `quarkus.camel.mcp-server.*`
 decides *which tools and resources exist and how they execute* (semantics
 owned by the `camel-mcp-server-api` bridge, except for the tool and
-resource clashes refused by quarkus-mcp-server), while
-`quarkus.mcp.server.*` decides *how the server is exposed*. Both are set
-side by side in `application.properties`:
+resource clashes refused by quarkus-mcp-server) and *which Origins may
+call the endpoint*, while `quarkus.mcp.server.*` decides *how the server is
+exposed*. Both are set side by side in `application.properties`:
 
 [source,properties]
 ----
@@ -215,6 +240,7 @@ quarkus.camel.mcp-server.tags = crm,notify
 quarkus.camel.mcp-server.tool-timeout = 10000
 quarkus.camel.mcp-server.resource-timeout = 5000
 quarkus.camel.mcp-server.prompt-timeout = 5000
+quarkus.camel.mcp-server.allowed-origins = https://app.example.com
 
 # quarkus-mcp-server-owned: serving and server identity
 quarkus.mcp.server.server-info.name = my-integration-app
@@ -418,6 +444,17 @@ Per-prompt execution timeout in milliseconds. A prompt exceeding the timeout ret
 an error to the MCP client; the underlying route keeps running until it completes.
 | `long`
 | `20000`
+
+a| [[quarkus-camel-mcp-server-allowed-origins]]`link:#quarkus-camel-mcp-server-allowed-origins[quarkus.camel.mcp-server.allowed-origins]`
+
+Comma-separated list of origins allowed to call the MCP endpoint, such as `https://app.example.com` or
+`http://localhost:*` (any port). Scheme and host are compared ignoring case, and a default port (`:80` for
+http, `:443` for https) may be left out. A request without an `Origin` header is always served; a request whose
+`Origin` is not allowed is rejected with HTTP 403. An entry that is not of the form `scheme://host[:port]`,
+such as `*`, fails the startup. When not set, only loopback origins (localhost, 127.0.0.1 and ::1 on any port)
+are allowed.
+| `string`
+| 
 |===
 
 [.configuration-legend]
