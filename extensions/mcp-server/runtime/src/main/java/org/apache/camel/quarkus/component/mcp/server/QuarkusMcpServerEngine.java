@@ -255,7 +255,7 @@ public class QuarkusMcpServerEngine extends ServiceSupport implements McpServerE
             definition.setTitle(resource.title());
         }
         definition.setHandler(arguments -> {
-            McpResourceReadResult result = resource.handler().read();
+            McpResourceReadResult result = resource.handler().read(currentToolCallContext());
             if (result.isError()) {
                 // resources/read has no in-band error flag; the message is pre-sanitized by the bridge
                 throw new McpException(result.errorMessage(), JsonRpcErrorCodes.INTERNAL_ERROR);
@@ -364,7 +364,7 @@ public class QuarkusMcpServerEngine extends ServiceSupport implements McpServerE
                 throw new McpException("Resource URI does not match the registered template",
                         JsonRpcErrorCodes.RESOURCE_NOT_FOUND);
             }
-            McpResourceReadResult result = resourceTemplate.handler().read(requestedUri);
+            McpResourceReadResult result = resourceTemplate.handler().read(requestedUri, currentToolCallContext());
             if (result.isError()) {
                 throw new McpException(result.errorMessage(), JsonRpcErrorCodes.INTERNAL_ERROR);
             }
@@ -682,7 +682,7 @@ public class QuarkusMcpServerEngine extends ServiceSupport implements McpServerE
 
         definition.setHandler(arguments -> {
             Map<String, String> args = arguments.args() != null ? arguments.args() : Map.of();
-            McpPromptResult result = prompt.handler().get(args);
+            McpPromptResult result = prompt.handler().get(args, currentToolCallContext());
 
             if (result == null) {
                 throw new McpException("Prompt execution failed", JsonRpcErrorCodes.INTERNAL_ERROR);

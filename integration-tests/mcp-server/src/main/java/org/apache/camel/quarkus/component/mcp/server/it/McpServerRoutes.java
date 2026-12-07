@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mcp.server.McpToolCallContext;
 import org.apache.camel.model.dataformat.JsonLibrary;
@@ -39,6 +40,10 @@ public class McpServerRoutes extends RouteBuilder {
     public static final byte[] REPORT = "%PDF-1.7 latest report, long enough to span more than one MIME Base64 line"
             .getBytes(StandardCharsets.US_ASCII);
 
+    /**
+     * Checks exchange properties and nested claim structures for the synthetic
+     * raw_token key. Arbitrary dotted strings are not treated as JWT values.
+     */
     private static boolean containsRawToken(Object value) {
         if (value instanceof Map<?, ?> map) {
             if (map.containsKey("raw_token")) {
@@ -49,10 +54,22 @@ public class McpServerRoutes extends RouteBuilder {
         if (value instanceof Collection<?> values) {
             return values.stream().anyMatch(McpServerRoutes::containsRawToken);
         }
-        if (value instanceof String text) {
-            return text.matches("[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+");
-        }
         return false;
+    }
+
+    private static String callerIdentity(Exchange exchange) {
+        Principal principal = exchange.getProperty(
+                McpToolCallContext.SECURITY_PRINCIPAL_PROPERTY, Principal.class);
+        String principalName = exchange.getProperty(
+                McpToolCallContext.SECURITY_PRINCIPAL_NAME_PROPERTY, String.class);
+        Collection<?> roles = exchange.getProperty(
+                McpToolCallContext.SECURITY_PRINCIPAL_ROLES_PROPERTY, Collection.class);
+        String roleNames = roles == null
+                ? ""
+                : roles.stream().map(String::valueOf).sorted().collect(Collectors.joining(","));
+        return (principal != null ? principal.getName() : "no-principal")
+                + "|" + (principalName != null ? principalName : "no-name")
+                + "|" + roleNames;
     }
 
     @Override
@@ -154,8 +171,7 @@ public class McpServerRoutes extends RouteBuilder {
                             : scopes.stream().map(String::valueOf).sorted()
                                     .collect(Collectors.joining(" "));
                     Object username = claims != null ? claims.get("preferred_username") : null;
-                    boolean rawTokenPresent = e.getProperties().values().stream()
-                            .anyMatch(McpServerRoutes::containsRawToken);
+                    boolean rawTokenPresent = containsRawToken(e.getProperties());
                     boolean realmAccessIsMap = claims != null && claims.get("realm_access") instanceof Map<?, ?>;
 
                     e.getMessage().setBody(
@@ -180,6 +196,10 @@ public class McpServerRoutes extends RouteBuilder {
                 + "&description=Application configuration&mimeType=application/json&title=App config")
                 .routeId("app-config-route")
                 .setBody(constant("{\"env\":\"test\"}"));
+
+        from("ai-resource:oauth_identity?resourceUri=camel:///oauth/identity&tags=conformance"
+                + "&description=Caller identity propagation test resource")
+                .process(e -> e.getMessage().setBody(callerIdentity(e)));
 
         from("ai-resource:latest_report?resourceUri=camel:///reports/latest.pdf&tags=conformance"
                 + "&description=Latest report&mimeType=application/pdf")
@@ -253,6 +273,12 @@ public class McpServerRoutes extends RouteBuilder {
                 .routeId("customer-resource-template-route")
                 .process(e -> e.getMessage().setBody(
                         "customer " + e.getMessage().getHeader("CamelAiResourceTemplateVariable.id", String.class)));
+
+        from("ai-resource:oauth_identity_template?uriTemplate=crm://oauth-callers/{id}&tags=conformance"
+                + "&description=Caller identity propagation test resource template")
+                .process(e -> e.getMessage().setBody(
+                        callerIdentity(e) + "|"
+                                + e.getMessage().getHeader("CamelAiResourceTemplateVariable.id", String.class)));
 
         from("ai-resource:hidden_customer_template?uriTemplate=crm://hidden-customers/{id}"
                 + "&description=Untagged resource template, must not be exposed")
@@ -330,6 +356,14 @@ public class McpServerRoutes extends RouteBuilder {
                 .routeId("clashing-programmatic-prompt-route")
                 .autoStartup(false)
                 .setBody(constant("camel"));
+
+        from("ai-prompt:slow_prompt?tags=conformance&description=Exceeds prompt timeout")
+                .routeId("slow-prompt-route")
+                .delay(8000)
+                .setBody(constant("slow prompt"));
+
+        from("ai-prompt:oauth_identity?tags=conformance&description=Caller identity propagation test prompt")
+                .process(e -> e.getMessage().setBody(callerIdentity(e)));
 
         from("ai-prompt:greeting?tags=conformance&description=Say hello&title=Greeting"
                 + "&argument.name.description=Who to greet&argument.name.required=true")

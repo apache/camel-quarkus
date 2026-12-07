@@ -671,7 +671,8 @@ class McpServerTest {
         client().when()
                 .promptsList(page -> {
                     assertThat(page.prompts()).extracting(PromptInfo::name)
-                            .contains("greeting", "map_prompt", "clashing_prompt", "mcpjava_clashing_prompt", "user_prompt")
+                            .contains("greeting", "map_prompt", "slow_prompt", "oauth_identity", "clashing_prompt",
+                                    "mcpjava_clashing_prompt", "user_prompt")
                             .doesNotContain("hidden_prompt", "other_prompt");
 
                     PromptInfo prompt = page.findByName("greeting");
@@ -693,6 +694,31 @@ class McpServerTest {
                     assertThat(response.messages().get(0).content().asText().text())
                             .isEqualTo("Hello World");
                 })
+                .thenAssertResults();
+    }
+
+    @Test
+    void testGetPromptMissingRequiredArgument() {
+        client().when()
+                .promptsGet("greeting")
+                .withArguments(Map.of())
+                .withErrorAssert(error -> {
+                    assertThat(error.code()).isEqualTo(JsonRpcErrorCodes.INVALID_PARAMS);
+                    assertThat(error.message()).isEqualTo("Missing required argument 'name' for prompt 'greeting'");
+                })
+                .send()
+                .thenAssertResults();
+    }
+
+    @Test
+    void testGetPromptTimeout() {
+        client().when()
+                .promptsGet("slow_prompt")
+                .withErrorAssert(error -> {
+                    assertThat(error.code()).isEqualTo(JsonRpcErrorCodes.INTERNAL_ERROR);
+                    assertThat(error.message()).isEqualTo("Prompt execution timed out");
+                })
+                .send()
                 .thenAssertResults();
     }
 

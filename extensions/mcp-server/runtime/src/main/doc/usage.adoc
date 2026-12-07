@@ -78,8 +78,7 @@ each tool route before accessing tenant data or privileged operations.
 The built-in Origin/DNS-rebinding check is not a configurable
 Origin allow-list. For deployments exposed on non-loopback interfaces, enforce
 an explicit Origin policy at the ingress or reverse proxy.
-Applications without Quarkus security run anonymously; the no-security module
-is a test fixture, not a production profile.
+Applications without Quarkus security run anonymously.
 
 === Resources
 
@@ -99,10 +98,12 @@ for resources the application defines itself.
 === Resource templates
 
 Set `uriTemplate` on an `ai-resource` route to expose an MCP resource
-template. Registered templates follow the Camel route lifecycle. Overlapping
-templates, malformed variables, regex metacharacters in literal URI text and
-variable names outside `[A-Za-z0-9_]` are refused. Exact static resources take
-precedence over templates.
+template. Registered templates follow the Camel route lifecycle. Overlapping templates and malformed variables are refused. Literal URI text
+containing regex metacharacters is also rejected. In particular, `.` is
+refused, so dotted host names and version segments such as
+`crm://api.example.com/customers/\{id}` and `docs://manual/v4.24/\{page}`
+are not supported. Variable names outside `[A-Za-z0-9_]` are refused. Exact
+static resources take precedence over templates.
 
 === Prompts
 

@@ -33,6 +33,7 @@ import io.quarkiverse.mcp.server.ToolResponse;
 import io.quarkiverse.mcp.server.test.McpAssured;
 import io.quarkiverse.mcp.server.test.McpAssured.McpStreamableTestClient;
 import io.quarkus.test.common.QuarkusTestResource;
+import io.quarkus.test.junit.DisabledOnIntegrationTest;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import org.eclipse.microprofile.config.ConfigProvider;
@@ -121,6 +122,7 @@ class McpServerOAuthTest {
     }
 
     @Test
+    @DisabledOnIntegrationTest("Native integration tests run the application in a separate process")
     void bearerTokenIsNotWrittenToApplicationLogs() {
         String token = accessToken();
         StringBuilder captured = new StringBuilder();
@@ -200,7 +202,7 @@ class McpServerOAuthTest {
     }
 
     @Test
-    void validKeycloakBearerTokenPropagatesIdentityIntoCamelTool() {
+    void validKeycloakBearerTokenPropagatesIdentityIntoCamelMcpRequests() {
         String token = accessToken();
         McpStreamableTestClient client = authenticatedClient(token);
 
@@ -218,6 +220,21 @@ class McpServerOAuthTest {
                         assertThat(context[2]).isEqualTo("alice");
                         assertThat(context[3]).isEqualTo("false"); // raw_token must not enter exchange properties
                         assertThat(context[4]).isEqualTo("true"); // JSON-P realm_access is exposed as a Java Map
+                    })
+                    .resourcesRead("camel:///oauth/identity", response -> {
+                        assertThat(response.contents()).hasSize(1);
+                        assertThat(response.contents().get(0).asText().text())
+                                .startsWith("alice|alice|").contains("mcp-operator");
+                    })
+                    .resourcesRead("crm://oauth-callers/42", response -> {
+                        String content = response.contents().get(0).asText().text();
+                        assertThat(content).startsWith("alice|alice|")
+                                .contains("mcp-operator").endsWith("|42");
+                    })
+                    .promptsGet("oauth_identity", Map.of(), response -> {
+                        assertThat(response.messages()).hasSize(1);
+                        assertThat(response.messages().get(0).content().asText().text())
+                                .startsWith("alice|alice|").contains("mcp-operator");
                     })
                     .thenAssertResults();
         } finally {
