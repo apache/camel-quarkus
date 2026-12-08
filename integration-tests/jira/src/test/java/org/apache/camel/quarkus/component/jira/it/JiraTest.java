@@ -24,11 +24,13 @@ import java.util.concurrent.TimeUnit;
 
 import com.atlassian.jira.rest.client.api.JiraRestClient;
 import com.atlassian.jira.rest.client.api.JiraRestClientFactory;
+import com.atlassian.jira.rest.client.api.RestClientException;
 import com.atlassian.jira.rest.client.api.domain.Attachment;
 import com.atlassian.jira.rest.client.api.domain.BasicWatchers;
 import com.atlassian.jira.rest.client.api.domain.Issue;
 import com.atlassian.jira.rest.client.api.domain.IssueLink;
 import com.atlassian.jira.rest.client.api.domain.Resolution;
+import com.atlassian.jira.rest.client.api.domain.Transition;
 import com.atlassian.jira.rest.client.api.domain.Worklog;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
@@ -38,6 +40,8 @@ import io.restassured.path.json.JsonPath;
 import io.smallrye.config.Config;
 import org.apache.camel.component.jira.oauth.JiraOAuthAuthenticationHandler;
 import org.apache.camel.component.jira.oauth.OAuthAsynchronousJiraRestClientFactory;
+import org.awaitility.core.ConditionFactory;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -58,6 +62,8 @@ public class JiraTest {
     private static final String ISSUE_TYPE = "Task";
     private static final String UPDATED_ISSUE_SUMMARY = "Updated summary";
     private static JiraRestClient REST_CLIENT;
+    // Jira Cloud needs more time than a local Jira Server to make changes visible via the REST API
+    private static long awaitTimeoutSeconds;
     Config config;
 
     @BeforeAll
@@ -69,6 +75,7 @@ public class JiraTest {
         Optional<String> consumerKey = config.getOptionalValue("camel.component.jira.consumer-key", String.class);
         Optional<String> privateKey = config.getOptionalValue("camel.component.jira.private-key", String.class);
         Optional<String> verificationCode = config.getOptionalValue("camel.component.jira.verification-code", String.class);
+        awaitTimeoutSeconds = config.getOptionalValue("jira.await-timeout-seconds", Long.class).orElse(60L);
 
         JiraRestClientFactory factory = new OAuthAsynchronousJiraRestClientFactory();
         URI jiraServerUri = URI.create(jiraUrl);
@@ -182,7 +189,7 @@ public class JiraTest {
                 .statusCode(204);
 
         // Verify deletion
-        await().atMost(10, TimeUnit.SECONDS).pollDelay(1, TimeUnit.SECONDS).until(() -> {
+        awaitJira().until(() -> {
             return RestAssured.given()
                     .pathParam("key", issueKey)
                     .get("/jira/issue/{key}")
@@ -247,7 +254,7 @@ public class JiraTest {
                     .statusCode(201);
 
             // Verify attachment
-            await().atMost(10, TimeUnit.SECONDS).pollDelay(1, TimeUnit.SECONDS).until(() -> {
+            awaitJira().until(() -> {
                 Issue issue = getClient().getIssueClient().getIssue(issueKey).claim();
                 assertNotNull(issue);
 
@@ -265,12 +272,15 @@ public class JiraTest {
 
     @Test
     public void watchers() {
+        // The Jira REST java client identifies a watcher by the user name. Jira Cloud does not expose user names
+        // since it moved to accountId, so the watchers producer cannot be exercised there.
+        String username = currentUserName();
+        Assumptions.assumeTrue(username != null, "The Jira instance does not expose the user name of the current user");
+
         // Create issue
         String issueKey = createIssue();
         try {
             // Unwatch issue
-            JiraRestClient client = getClient();
-            String username = client.getSessionClient().getCurrentSession().claim().getUsername();
             RestAssured.given()
                     .contentType(ContentType.TEXT)
                     .pathParam("key", issueKey)
@@ -282,7 +292,7 @@ public class JiraTest {
                     .statusCode(200);
 
             // Verify unwatch
-            await().atMost(10, TimeUnit.SECONDS).pollDelay(1, TimeUnit.SECONDS).until(() -> {
+            awaitJira().until(() -> {
                 Issue issue = getClient().getIssueClient().getIssue(issueKey).claim();
                 assertNotNull(issue);
 
@@ -301,8 +311,8 @@ public class JiraTest {
                     .then()
                     .statusCode(200);
 
-            // Verify unwatch
-            await().atMost(10, TimeUnit.SECONDS).pollDelay(1, TimeUnit.SECONDS).until(() -> {
+            // Verify watch
+            awaitJira().until(() -> {
                 Issue issue = getClient().getIssueClient().getIssue(issueKey).claim();
                 assertNotNull(issue);
 
@@ -337,17 +347,21 @@ public class JiraTest {
                     .statusCode(200);
 
             // Verify link
-            await().atMost(10, TimeUnit.SECONDS).pollDelay(1, TimeUnit.SECONDS).until(() -> {
+            awaitJira().until(() -> {
                 Issue parent = getClient().getIssueClient().getIssue(parentKey).claim();
                 assertNotNull(parent);
 
                 Iterable<IssueLink> issueLinks = parent.getIssueLinks();
-                assertNotNull(issueLinks);
+                if (issueLinks == null) {
+                    return false;
+                }
 
-                IssueLink link = issueLinks.iterator().next();
-                assertNotNull(link);
-
-                return childKey.equals(link.getTargetIssueKey());
+                for (IssueLink link : issueLinks) {
+                    if (childKey.equals(link.getTargetIssueKey())) {
+                        return true;
+                    }
+                }
+                return false;
             });
         } finally {
             issueKeys.forEach(this::deleteIssue);
@@ -370,17 +384,21 @@ public class JiraTest {
                     .statusCode(200);
 
             // Verify logged work
-            await().atMost(10, TimeUnit.SECONDS).pollDelay(1, TimeUnit.SECONDS).until(() -> {
+            awaitJira().until(() -> {
                 Issue issue = getClient().getIssueClient().getIssue(issueKey).claim();
                 assertNotNull(issue);
 
                 Iterable<Worklog> workLogs = issue.getWorklogs();
-                assertNotNull(workLogs);
+                if (workLogs == null) {
+                    return false;
+                }
 
-                Worklog workLog = workLogs.iterator().next();
-                assertNotNull(workLog);
-
-                return workLog.getMinutesSpent() == 30 && workLog.getComment().equals("Work logged: 30");
+                for (Worklog workLog : workLogs) {
+                    if (workLog.getMinutesSpent() == 30 && "Work logged: 30".equals(workLog.getComment())) {
+                        return true;
+                    }
+                }
+                return false;
             });
         } finally {
             deleteIssue(issueKey);
@@ -398,11 +416,8 @@ public class JiraTest {
             Resolution originalResolution = originalIssue.getResolution();
             assertNull(originalResolution);
 
-            String transitionId = System.getenv("JIRA_TRANSITION_ID");
-            if (transitionId == null) {
-                // The default for the 'done' resolution on the Jira docker server
-                transitionId = "41";
-            }
+            String originalStatus = originalIssue.getStatus() != null ? originalIssue.getStatus().getName() : null;
+            String transitionId = resolveTransitionId(originalIssue);
 
             // Transition issue
             RestAssured.given()
@@ -414,13 +429,18 @@ public class JiraTest {
                     .then()
                     .statusCode(200);
 
-            // Verify issue workflow transition
-            await().atMost(10, TimeUnit.SECONDS).pollDelay(1, TimeUnit.SECONDS).until(() -> {
+            // Verify issue workflow transition. Not every Jira workflow sets a resolution on transition,
+            // so a status change is accepted as well.
+            awaitJira().until(() -> {
                 Issue issue = getClient().getIssueClient().getIssue(issueKey).claim();
                 assertNotNull(issue);
 
-                Resolution resolution = issue.getResolution();
-                return resolution != null;
+                if (issue.getResolution() != null) {
+                    return true;
+                }
+
+                String status = issue.getStatus() != null ? issue.getStatus().getName() : null;
+                return status != null && !status.equals(originalStatus);
             });
         } finally {
             deleteIssue(issueKey);
@@ -454,6 +474,51 @@ public class JiraTest {
                     .claim();
         } catch (Exception e) {
             // Ignore - issue may not exist
+        }
+    }
+
+    private static ConditionFactory awaitJira() {
+        return await()
+                .atMost(awaitTimeoutSeconds, TimeUnit.SECONDS)
+                .pollDelay(1, TimeUnit.SECONDS)
+                .pollInterval(2, TimeUnit.SECONDS)
+                .ignoreExceptions();
+    }
+
+    /**
+     * Resolves the workflow transition to apply. {@code JIRA_TRANSITION_ID} wins, else a transition resembling 'done'
+     * is looked up on the Jira instance, else the default of the Jira docker server is used.
+     */
+    private String resolveTransitionId(Issue issue) {
+        String transitionId = System.getenv("JIRA_TRANSITION_ID");
+        if (transitionId != null) {
+            return transitionId;
+        }
+
+        try {
+            for (Transition transition : getClient().getIssueClient().getTransitions(issue).claim()) {
+                String name = transition.getName().toLowerCase();
+                if (name.contains("done") || name.contains("resolve") || name.contains("close")) {
+                    return String.valueOf(transition.getId());
+                }
+            }
+        } catch (Exception e) {
+            // Fall through to the default transition id
+        }
+
+        // The default for the 'done' resolution on the Jira docker server
+        return "41";
+    }
+
+    /**
+     * The user name of the authenticated user, or {@code null} if the Jira instance does not expose one. Jira Cloud
+     * identifies users by accountId and answers /rest/auth/latest/session without the loginInfo the client expects.
+     */
+    private String currentUserName() {
+        try {
+            return getClient().getSessionClient().getCurrentSession().claim().getUsername();
+        } catch (RestClientException e) {
+            return null;
         }
     }
 
