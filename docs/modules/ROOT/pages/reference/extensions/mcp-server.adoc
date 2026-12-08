@@ -161,10 +161,10 @@ request reaches the MCP server.
 
 [NOTE]
 ====
-Origin validation is owned by this extension. quarkus-mcp-server's
-DNS-rebinding check is disabled for the Camel servers, and
-`quarkus.mcp.server.http.dns-rebinding-check.enabled` no longer decides
-which Origins are accepted.
+The Camel allow-list is always enforced. The quarkus-mcp-server
+DNS-rebinding check defaults to disabled for these servers. Explicitly
+setting `quarkus.mcp.server.http.dns-rebinding-check.enabled=true` adds
+its loopback-only Origin check when the server binds to localhost.
 ====
 
 Applications without Quarkus security run anonymously.

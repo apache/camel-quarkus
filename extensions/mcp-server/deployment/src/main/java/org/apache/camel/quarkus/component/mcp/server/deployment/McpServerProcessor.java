@@ -20,7 +20,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
-import io.quarkiverse.mcp.server.McpServer;
 import io.quarkiverse.mcp.server.http.runtime.config.McpHttpServerBuildTimeConfig;
 import io.quarkiverse.mcp.server.http.runtime.config.McpHttpServersBuildTimeConfig;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
@@ -79,16 +78,14 @@ class McpServerProcessor {
     }
 
     @BuildStep(onlyIf = McpServerEnabled.class)
-    void disableQuarkusMcpDnsRebindingCheck(McpHttpServersBuildTimeConfig mcpConfig,
-            BuildProducer<RunTimeConfigurationDefaultBuildItem> runtimeDefaults) {
-        // The Camel extension owns Origin validation: its allow-list is enforced whatever the bind address,
-        // while quarkus-mcp-server only checks a localhost bind and knows no allowed-origins option.
-        for (String serverName : mcpConfig.servers().keySet()) {
-            String key = McpServer.DEFAULT.equals(serverName)
-                    ? "quarkus.mcp.server.http.dns-rebinding-check.enabled"
-                    : "quarkus.mcp.server." + serverName + ".http.dns-rebinding-check.enabled";
-            runtimeDefaults.produce(new RunTimeConfigurationDefaultBuildItem(key, "false"));
-        }
+    void defaultQuarkusMcpDnsRebindingCheck(BuildProducer<RunTimeConfigurationDefaultBuildItem> runtimeDefaults) {
+        // The Camel allow-list is enforced on any bind address. An explicitly enabled
+        // quarkus-mcp-server check adds its localhost-only validation.
+        runtimeDefaults.produce(new RunTimeConfigurationDefaultBuildItem(
+                "quarkus.mcp.server.http.dns-rebinding-check.enabled", "false"));
+        // Match named config entries without imposing a quoted or unquoted spelling.
+        runtimeDefaults.produce(new RunTimeConfigurationDefaultBuildItem(
+                "quarkus.mcp.server.*.http.dns-rebinding-check.enabled", "false"));
     }
 
     static final class McpServerEnabled implements BooleanSupplier {

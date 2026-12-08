@@ -17,6 +17,7 @@
 package org.apache.camel.quarkus.component.mcp.server;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 import io.quarkus.arc.Arc;
 import io.quarkus.runtime.RuntimeValue;
@@ -40,6 +41,10 @@ public class CamelMcpServerRecorder {
             "http://127.0.0.1:*", "https://127.0.0.1:*",
             "http://[::1]:*", "https://[::1]:*");
 
+    // A server mounted on / must not apply its Origin policy to unrelated application routes.
+    private static final Pattern ROOT_MCP_CHILD_PATH = Pattern.compile("/(?:sse|messages/[^/]+)/?");
+    private static final Pattern WILDCARD_ORIGIN_PORT = Pattern.compile("[0-9]{1,5}");
+
     private final RuntimeValue<CamelMcpServerRunTimeConfig> runtimeConfig;
 
     public CamelMcpServerRecorder(RuntimeValue<CamelMcpServerRunTimeConfig> runtimeConfig) {
@@ -55,7 +60,8 @@ public class CamelMcpServerRecorder {
         List<String> paths = List.copyOf(mcpPaths);
 
         return ctx -> {
-            if (!isMcpPath(ctx.request().path(), paths)) {
+            // Match the path Vert.x uses to select the route.
+            if (!isMcpPath(ctx.normalizedPath(), paths)) {
                 ctx.next();
                 return;
             }
@@ -71,25 +77,35 @@ public class CamelMcpServerRecorder {
         };
     }
 
-    private static boolean isMcpPath(String path, List<String> mcpPaths) {
+    static boolean isMcpPath(String path, List<String> mcpPaths) {
         for (String mcpPath : mcpPaths) {
             String base = mcpPath.endsWith("/") && mcpPath.length() > 1
                     ? mcpPath.substring(0, mcpPath.length() - 1)
                     : mcpPath;
-            if (path.equals(base) || path.startsWith(base + "/")) {
+            if (path.equals(base)) {
+                return true;
+            }
+            if ("/".equals(base) ? ROOT_MCP_CHILD_PATH.matcher(path).matches() : path.startsWith(base + "/")) {
                 return true;
             }
         }
         return false;
     }
 
-    private static boolean isAllowed(String origin, List<String> allowedOrigins) {
+    static boolean isAllowed(String origin, List<String> allowedOrigins) {
         String normalized = McpServerOrigins.normalizeOrigin(origin);
         for (String allowed : allowedOrigins) {
             if (allowed.endsWith(":*")) {
                 String withoutPort = allowed.substring(0, allowed.length() - 2);
-                if (normalized.equals(withoutPort) || normalized.startsWith(withoutPort + ":")) {
+                if (normalized.equals(withoutPort)) {
                     return true;
+                }
+                if (normalized.startsWith(withoutPort + ":")) {
+                    // normalizeOrigin returns the original value when it cannot parse the header.
+                    String port = normalized.substring(withoutPort.length() + 1);
+                    if (WILDCARD_ORIGIN_PORT.matcher(port).matches() && Integer.parseInt(port) <= 65535) {
+                        return true;
+                    }
                 }
             } else if (allowed.equals(normalized)) {
                 return true;

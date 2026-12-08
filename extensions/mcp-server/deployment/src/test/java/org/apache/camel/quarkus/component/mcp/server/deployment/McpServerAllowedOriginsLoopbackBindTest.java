@@ -37,7 +37,8 @@ class McpServerAllowedOriginsLoopbackBindTest {
     @RegisterExtension
     static final QuarkusExtensionTest CONFIG = new QuarkusExtensionTest()
             .overrideConfigKey("quarkus.camel.mcp-server.allowed-origins", "https://app.example.com")
-            .overrideConfigKey("quarkus.mcp.server.other.http.root-path", "/other-mcp");
+            .overrideConfigKey("quarkus.mcp.server.other.http.root-path", "/other-mcp")
+            .overrideConfigKey("quarkus.mcp.server.\"api.v1\".http.root-path", "/versioned-mcp");
 
     @Test
     void configuredNonLoopbackOriginIsAcceptedOnLoopbackBind() {
@@ -53,6 +54,11 @@ class McpServerAllowedOriginsLoopbackBindTest {
     void namedServerUsesTheSameAllowList() {
         assertThat(post("/other-mcp", "https://app.example.com").statusCode()).isEqualTo(200);
         assertThat(post("/other-mcp", "https://evil.example.com").statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    void namedServerWithDotAcceptsConfiguredOrigin() {
+        assertThat(post("/versioned-mcp", "https://app.example.com").statusCode()).isEqualTo(200);
     }
 
     private static Response post(String path, String origin) {
