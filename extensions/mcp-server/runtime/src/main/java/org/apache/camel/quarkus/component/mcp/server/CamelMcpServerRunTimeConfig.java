@@ -61,7 +61,7 @@ public interface CamelMcpServerRunTimeConfig {
     /**
      * Comma-separated list of origins allowed to call the MCP endpoint, such as `https://app.example.com` or
      * `http://localhost:*` (any port). Scheme and host are compared ignoring case, and a default port (`:80` for
-     * http, `:443` for https) may be left out. A request without an `Origin` header is always served; a request whose
+     * http, `:443` for https) may be left out. A request without an `Origin` header skips this check; a request whose
      * `Origin` is not allowed is rejected with HTTP 403. An entry that is not of the form `scheme://host[:port]`,
      * such as `*`, fails the startup. When not set, only loopback origins (localhost, 127.0.0.1 and ::1 on any port)
      * are allowed.

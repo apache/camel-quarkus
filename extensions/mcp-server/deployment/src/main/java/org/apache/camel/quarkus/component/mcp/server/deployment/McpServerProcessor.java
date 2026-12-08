@@ -72,9 +72,10 @@ class McpServerProcessor {
                 mcpPaths.add(httpRootPath.relativePath(server.http().rootPath()));
             }
         }
+        // Validate the Origin before the Quarkus CORS handler can complete a preflight request.
         filters.produce(new FilterBuildItem(
                 recorder.createOriginFilter(mcpPaths),
-                SecurityHandlerPriorities.CORS));
+                SecurityHandlerPriorities.CORS + 1));
     }
 
     @BuildStep(onlyIf = McpServerEnabled.class)

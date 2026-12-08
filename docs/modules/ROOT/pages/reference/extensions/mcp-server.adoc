@@ -139,13 +139,18 @@ quarkus.http.auth.permission.mcp.policy=authenticated
 Identity propagation is not authorization. Check caller roles or scopes in
 each tool route before accessing tenant data or privileged operations.
 
+Applications without Quarkus security run anonymously.
+
 [id="extensions-mcp-server-usage-origin-allow-list"]
 === Origin allow-list
 
-The MCP endpoint checks the `Origin` header of every request, whatever the
-address the HTTP server binds to. Requests without an `Origin` header, as sent
-by MCP clients that are not browsers, are always served. By default, only
-loopback origins are allowed:
+The extension checks the `Origin` header on requests to all MCP HTTP servers in
+the application, including their SSE endpoints, regardless of the HTTP bind
+address. Requests without an `Origin` header are not subject to this check.
+By default, only loopback origins are allowed, as with the Origin allow-list in
+Camel Main and Camel Spring Boot.
+
+To allow other origins, configure the full list:
 
 [source,properties]
 ----
@@ -162,12 +167,15 @@ request reaches the MCP server.
 [NOTE]
 ====
 The Camel allow-list is always enforced. The quarkus-mcp-server
-DNS-rebinding check defaults to disabled for these servers. Explicitly
-setting `quarkus.mcp.server.http.dns-rebinding-check.enabled=true` adds
-its loopback-only Origin check when the server binds to localhost.
-====
+DNS-rebinding check defaults to disabled for all MCP HTTP servers in the
+application. When the HTTP server binds to a loopback address, explicitly
+setting `quarkus.mcp.server.http.dns-rebinding-check.enabled=true` (or the
+corresponding setting for a named server) adds the upstream check.
 
-Applications without Quarkus security run anonymously.
+The Origin allow-list does not add CORS response headers. To let browsers read
+cross-origin responses, also set `quarkus.http.cors.enabled=true` and include
+the same browser origins in `quarkus.http.cors.origins`.
+====
 
 [id="extensions-mcp-server-usage-resources"]
 === Resources
@@ -449,7 +457,7 @@ a| [[quarkus-camel-mcp-server-allowed-origins]]`link:#quarkus-camel-mcp-server-a
 
 Comma-separated list of origins allowed to call the MCP endpoint, such as `https://app.example.com` or
 `http://localhost:*` (any port). Scheme and host are compared ignoring case, and a default port (`:80` for
-http, `:443` for https) may be left out. A request without an `Origin` header is always served; a request whose
+http, `:443` for https) may be left out. A request without an `Origin` header skips this check; a request whose
 `Origin` is not allowed is rejected with HTTP 403. An entry that is not of the form `scheme://host[:port]`,
 such as `*`, fails the startup. When not set, only loopback origins (localhost, 127.0.0.1 and ::1 on any port)
 are allowed.

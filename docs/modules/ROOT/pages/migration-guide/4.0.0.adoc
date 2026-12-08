@@ -271,3 +271,23 @@ Code that configures these data formats must use the Jackson 3 API, which is the
 The data formats use the defaults of Jackson 3. Refer to the Jackson 3 section of the xref:manual::camel-4x-upgrade-guide-4_24.adoc[Camel 4.24 upgrade guide] for the differences to Jackson 2.
 
 `camel-quarkus-aws2-ddb` and `camel-quarkus-google-sheets` no longer depend on `camel-quarkus-jackson`. Add `camel-quarkus-jackson` to your application if it uses the `jackson` data format.
+
+== MCP Server extension restricts browser origins by default
+
+The MCP Origin allow-list now applies regardless of the HTTP bind address,
+including when the server binds to `0.0.0.0`. Only loopback origins are
+allowed by default. Requests that supply an unlisted `Origin` receive HTTP
+403; requests without an `Origin` header are unaffected by this check.
+
+If your application needs to accept a browser origin other than loopback,
+list the origins it should accept:
+
+[source,properties]
+----
+quarkus.camel.mcp-server.allowed-origins=https://app.example.com
+----
+
+Setting `quarkus.mcp.server.http.dns-rebinding-check.enabled=false` does not
+disable the Camel Origin allow-list. Browser clients making cross-origin
+requests also need matching Quarkus CORS configuration. See the
+xref:reference/extensions/mcp-server.adoc#extensions-mcp-server-usage-origin-allow-list[MCP Server documentation].

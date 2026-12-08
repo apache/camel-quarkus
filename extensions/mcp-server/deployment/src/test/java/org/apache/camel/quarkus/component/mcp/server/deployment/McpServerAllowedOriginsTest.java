@@ -55,6 +55,11 @@ class McpServerAllowedOriginsTest {
     }
 
     @Test
+    void requestOriginIsNormalized() {
+        assertThat(post("HTTPS://APP.EXAMPLE.COM:443").statusCode()).isEqualTo(200);
+    }
+
+    @Test
     void configuredWildcardPortIsAccepted() {
         assertThat(post("http://localhost:4321").statusCode()).isEqualTo(200);
     }
@@ -67,6 +72,16 @@ class McpServerAllowedOriginsTest {
     @Test
     void requestWithoutOriginIsAccepted() {
         assertThat(post(null).statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void disallowedOriginIsRejectedOnSseEndpoint() {
+        Response response = given().header("Origin", "https://other.example.com")
+                .accept("text/event-stream")
+                .get("/mcp/sse");
+
+        assertThat(response.statusCode()).isEqualTo(403);
+        assertThat(response.statusLine()).endsWith(" 403 Invalid origin");
     }
 
     @Test

@@ -36,6 +36,7 @@ class McpServerAllowedOriginsLoopbackBindTest {
 
     @RegisterExtension
     static final QuarkusExtensionTest CONFIG = new QuarkusExtensionTest()
+            .overrideConfigKey("quarkus.http.root-path", "/gateway")
             .overrideConfigKey("quarkus.camel.mcp-server.allowed-origins", "https://app.example.com")
             .overrideConfigKey("quarkus.mcp.server.other.http.root-path", "/other-mcp")
             .overrideConfigKey("quarkus.mcp.server.\"api.v1\".http.root-path", "/versioned-mcp");
@@ -57,16 +58,18 @@ class McpServerAllowedOriginsLoopbackBindTest {
     }
 
     @Test
-    void namedServerWithDotAcceptsConfiguredOrigin() {
+    void namedServerWithDotUsesTheSameAllowList() {
         assertThat(post("/versioned-mcp", "https://app.example.com").statusCode()).isEqualTo(200);
+        assertThat(post("/versioned-mcp", "https://other.example.com").statusCode()).isEqualTo(403);
     }
 
     private static Response post(String path, String origin) {
         return given()
+                .basePath("")
                 .contentType("application/json")
                 .header("Accept", "application/json, text/event-stream")
                 .header("Origin", origin)
                 .body(INITIALIZE_REQUEST)
-                .post(path);
+                .post("/gateway" + path);
     }
 }
