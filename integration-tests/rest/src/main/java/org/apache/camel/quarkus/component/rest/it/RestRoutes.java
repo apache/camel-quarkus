@@ -36,6 +36,8 @@ public class RestRoutes extends RouteBuilder {
         restConfiguration()
                 .enableCORS(true)
                 .corsAllowCredentials(true)
+                // Credentials are only allowed for a configured origin, not for the default *
+                .corsHeaderProperty("Access-Control-Allow-Origin", "https://camel.apache.org")
                 .corsHeaderProperty("Access-Control-Allow-Methods", "GET, POST")
                 .endpointProperty("fileNameExtWhitelist", "txt");
 
