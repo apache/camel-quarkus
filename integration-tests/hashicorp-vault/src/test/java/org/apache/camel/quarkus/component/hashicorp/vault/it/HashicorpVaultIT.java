@@ -17,8 +17,10 @@
 package org.apache.camel.quarkus.component.hashicorp.vault.it;
 
 import io.quarkus.test.junit.QuarkusIntegrationTest;
+import org.junit.jupiter.api.Disabled;
 
 @QuarkusIntegrationTest
+@Disabled("Native build fails since CAMEL-27918, a proper fix in Camel is in progress: https://github.com/apache/camel-quarkus/issues/9652")
 class HashicorpVaultIT extends HashicorpVaultTest {
 
 }

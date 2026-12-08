@@ -120,6 +120,8 @@
                 <skipTests>true</skipTests>
             </properties>
         </profile>
+        <!-- Native build fails without google-cloud-iamcredentials since CAMEL-27918; a proper fix in Camel is in progress. Re-enable: https://github.com/apache/camel-quarkus/issues/9652 -->
+        <!--
         <profile>
             <id>native</id>
             <activation>
@@ -147,5 +149,6 @@
                 </plugins>
             </build>
         </profile>
+        -->
     </profiles>
 </project>
