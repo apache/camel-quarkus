@@ -32,6 +32,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import io.quarkus.bootstrap.classloading.QuarkusClassLoader;
 import io.quarkus.bootstrap.model.ApplicationModel;
@@ -45,6 +46,7 @@ import io.quarkus.deployment.pkg.steps.NativeOrNativeSourcesBuild;
 import io.quarkus.maven.dependency.ResolvedDependency;
 import io.quarkus.paths.PathFilter;
 import io.quarkus.paths.PathVisitor;
+import org.apache.camel.component.kamelet.utils.format.schema.DelegatingSchemaResolver;
 import org.apache.camel.quarkus.component.kamelet.KameletConfiguration;
 import org.apache.camel.util.FileUtil;
 import org.apache.camel.util.ObjectHelper;
@@ -59,10 +61,15 @@ class KameletProcessor {
     private static final String FILE_PREFIX = "file";
     private static final String KAMELET_FILE_EXTENSION = ".kamelet.yaml";
     private static final String FEATURE = "camel-kamelet";
-    private static final String DELEGATING_SCHEMA_RESOLVER = "org.apache.camel.component.kamelet.utils.format.schema.DelegatingSchemaResolver";
-    private static final String JSON_SCHEMA_RESOLVER = "org.apache.camel.component.jackson.transform.JsonSchemaResolver";
-    private static final String AVRO_SCHEMA_RESOLVER = "org.apache.camel.component.jackson.avro.transform.AvroSchemaResolver";
-    private static final String PROTOBUF_SCHEMA_RESOLVER = "org.apache.camel.component.jackson.protobuf.transform.ProtobufSchemaResolver";
+    private static final String DELEGATING_SCHEMA_RESOLVER = DelegatingSchemaResolver.class.getName();
+    private static final String[] SCHEMA_RESOLVERS = {
+            "org.apache.camel.component.jackson3.transform.JsonSchemaResolver",
+            "org.apache.camel.component.jackson3.avro.transform.AvroSchemaResolver",
+            "org.apache.camel.component.jackson3.protobuf.transform.ProtobufSchemaResolver",
+            "org.apache.camel.component.jackson.transform.JsonSchemaResolver",
+            "org.apache.camel.component.jackson.avro.transform.AvroSchemaResolver",
+            "org.apache.camel.component.jackson.protobuf.transform.ProtobufSchemaResolver"
+    };
 
     @BuildStep
     FeatureBuildItem feature() {
@@ -149,13 +156,15 @@ class KameletProcessor {
         // Automatically register kamelet beans for reflection
         if (!kameletResources.isEmpty()) {
             Set<String> kameletBeanClasses = resolveKameletBeanClasses(kameletResources);
-            // DelegatingSchemaResolver hard-references the schema resolvers of the optional camel-jackson,
-            // camel-jackson-avro and camel-jackson-protobuf dependencies; if any of them is missing,
-            // registering it for reflection would make the native-image analysis fail parsing it
-            if (!QuarkusClassLoader.isClassPresentAtRuntime(JSON_SCHEMA_RESOLVER)
-                    || !QuarkusClassLoader.isClassPresentAtRuntime(AVRO_SCHEMA_RESOLVER)
-                    || !QuarkusClassLoader.isClassPresentAtRuntime(PROTOBUF_SCHEMA_RESOLVER)) {
-                kameletBeanClasses.remove(DELEGATING_SCHEMA_RESOLVER);
+            // In native mode DelegatingSchemaResolver loads the schema resolvers by class name (see
+            // SchemaResolverSubstitutions), so the ones present must be reflectively instantiable
+            if (kameletBeanClasses.contains(DELEGATING_SCHEMA_RESOLVER)) {
+                String[] schemaResolvers = Stream.of(SCHEMA_RESOLVERS)
+                        .filter(QuarkusClassLoader::isClassPresentAtRuntime)
+                        .toArray(String[]::new);
+                if (schemaResolvers.length > 0) {
+                    reflectiveClass.produce(ReflectiveClassBuildItem.builder(schemaResolvers).methods().build());
+                }
             }
             if (!kameletBeanClasses.isEmpty()) {
                 reflectiveClass.produce(ReflectiveClassBuildItem.builder(kameletBeanClasses.toArray(new String[0]))

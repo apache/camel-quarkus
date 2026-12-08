@@ -28,6 +28,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import org.apache.camel.CamelContext;
 import org.apache.camel.ConsumerTemplate;
+import org.apache.camel.Exchange;
 import org.apache.camel.FluentProducerTemplate;
 
 @Path("/kamelet")
@@ -135,5 +136,19 @@ public class KameletResource {
     @Produces(MediaType.TEXT_PLAIN)
     public String kameletCatalog() {
         return consumerTemplate.receiveBody("seda:timer-source", 10000, String.class);
+    }
+
+    @Path("/resolve-schema")
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public String resolveSchema() {
+        Exchange exchange = fluentProducerTemplate
+                .to("kamelet:resolve-pojo-schema-action?mimeType=application/json&schema=RAW({\"type\":\"object\"})")
+                .withBody("{}")
+                .send();
+        if (exchange.getException() != null) {
+            return "ERROR: " + exchange.getException();
+        }
+        return exchange.getProperty("X-Content-Schema-Type", String.class);
     }
 }
