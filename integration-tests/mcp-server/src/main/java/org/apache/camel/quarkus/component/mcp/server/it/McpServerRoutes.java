@@ -357,9 +357,10 @@ public class McpServerRoutes extends RouteBuilder {
                 .autoStartup(false)
                 .setBody(constant("camel"));
 
+        // between prompt-timeout and resource-timeout, so that mixing up the two options fails a test
         from("ai-prompt:slow_prompt?tags=conformance&description=Exceeds prompt timeout")
                 .routeId("slow-prompt-route")
-                .delay(8000)
+                .delay(5000)
                 .setBody(constant("slow prompt"));
 
         from("ai-prompt:oauth_identity?tags=conformance&description=Caller identity propagation test prompt")

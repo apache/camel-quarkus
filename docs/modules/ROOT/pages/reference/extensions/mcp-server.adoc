@@ -113,7 +113,8 @@ xref:user-guide/native-mode.adoc#embedding-resource-in-native-executable[embedde
 
 For authenticated HTTP requests, the MCP bridge propagates the validated
 Quarkus caller principal, roles and (when available) JWT subject, scopes and
-claims to Camel tool exchanges. The synthetic `raw_token` claim is omitted.
+claims to Camel tool, resource and prompt exchanges. The synthetic `raw_token`
+claim is omitted.
 
 The corresponding Camel exchange properties are:
 
@@ -122,7 +123,6 @@ The corresponding Camel exchange properties are:
 * `CamelAiToolSecurityPrincipalRoles` — caller role names.
 * `CamelMcpOAuthSubject`, `CamelMcpOAuthScopes` and `CamelMcpOAuthClaims` —
   optional validated JWT data.
-
 
 Configure authentication with Quarkus OIDC and an HTTP permission for the MCP
 endpoint:
@@ -137,7 +137,7 @@ quarkus.http.auth.permission.mcp.policy=authenticated
 ----
 
 Identity propagation is not authorization. Check caller roles or scopes in
-each tool route before accessing tenant data or privileged operations.
+each route before accessing tenant data or privileged operations.
 
 The built-in Origin/DNS-rebinding check is not a configurable
 Origin allow-list. For deployments exposed on non-loopback interfaces, enforce
@@ -164,12 +164,13 @@ for resources the application defines itself.
 === Resource templates
 
 Set `uriTemplate` on an `ai-resource` route to expose an MCP resource
-template. Registered templates follow the Camel route lifecycle. Overlapping templates and malformed variables are refused. Literal URI text
-containing regex metacharacters is also rejected. In particular, `.` is
-refused, so dotted host names and version segments such as
-`crm://api.example.com/customers/\{id}` and `docs://manual/v4.24/\{page}`
-are not supported. Variable names outside `[A-Za-z0-9_]` are refused. Exact
-static resources take precedence over templates.
+template. Registered templates follow the Camel route lifecycle. Overlapping
+templates and malformed variables are refused. Literal URI text containing
+regex metacharacters is also rejected. In particular, `.` is refused, so dotted
+host names and version segments such as `crm://api.example.com/customers/\{id}`
+and `docs://manual/v4.24/\{page}` are not supported. Variable names outside
+`[A-Za-z0-9_]` are refused. Exact static resources take precedence over
+templates.
 
 [id="extensions-mcp-server-usage-prompts"]
 === Prompts
@@ -409,13 +410,6 @@ a| [[quarkus-camel-mcp-server-resource-timeout]]`link:#quarkus-camel-mcp-server-
 
 Per-read resource execution timeout in milliseconds. A read exceeding the timeout returns an error to the MCP
 client; the underlying route keeps running until it completes on its own.
-| `long`
-| `20000`
-
-a| [[quarkus-camel-mcp-server-prompt-timeout]]`link:#quarkus-camel-mcp-server-prompt-timeout[quarkus.camel.mcp-server.prompt-timeout]`
-
-Per-prompt execution timeout in milliseconds. A prompt exceeding the timeout returns
-an error to the MCP client; the underlying route keeps running until it completes.
 | `long`
 | `20000`
 |===

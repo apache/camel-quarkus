@@ -46,16 +46,11 @@ public class McpServerKeycloakTestResource implements QuarkusTestResourceLifecyc
                 ConfigProvider.getConfig().getValue("keycloak.container.image", String.class));
 
         keycloak = new KeycloakContainer()
-                .withEnv("KC_BOOTSTRAP_ADMIN_USERNAME", "admin")
-                .withEnv("KC_BOOTSTRAP_ADMIN_PASSWORD", "admin")
                 .withStartupTimeout(Duration.ofMinutes(5))
                 .withLogConsumer(new Slf4jLogConsumer(LOG))
                 .withCopyFileToContainer(
                         MountableFile.forClasspathResource("/mcp-realm.json"),
                         "/opt/keycloak/data/import/mcp-realm.json")
-                .withCopyFileToContainer(
-                        MountableFile.forClasspathResource("/mcp-untrusted-realm.json"),
-                        "/opt/keycloak/data/import/mcp-untrusted-realm.json")
                 .withCommand("start", "--import-realm", "--verbose");
         keycloak.start();
 
@@ -68,7 +63,6 @@ public class McpServerKeycloakTestResource implements QuarkusTestResourceLifecyc
                 Map.entry("quarkus.oidc.auth-server-url", issuer),
                 Map.entry("quarkus.oidc.client-id", "mcp-test-client"),
                 Map.entry("quarkus.oidc.token.audience", "mcp-test-client"),
-                Map.entry("quarkus.oidc.token.lifespan-grace", "0"),
                 Map.entry("quarkus.oidc.credentials.secret", "mcp-test-secret"),
                 Map.entry("quarkus.oidc.application-type", "service"),
                 Map.entry("quarkus.oidc.token.principal-claim", "preferred_username"),
