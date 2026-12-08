@@ -7332,12 +7332,12 @@
       <dependency>
         <groupId>com.google.api</groupId>
         <artifactId>api-common</artifactId>
-        <version>2.74.0</version>
+        <version>2.75.0</version>
       </dependency>
       <dependency>
         <groupId>com.google.api</groupId>
         <artifactId>gax-grpc</artifactId>
-        <version>2.91.0</version>
+        <version>2.92.0</version>
         <exclusions>
           <exclusion>
             <groupId>com.google.android</groupId>
@@ -7376,22 +7376,22 @@
       <dependency>
         <groupId>com.google.api</groupId>
         <artifactId>gax-httpjson</artifactId>
-        <version>2.91.0</version>
+        <version>2.92.0</version>
       </dependency>
       <dependency>
         <groupId>com.google.api-client</groupId>
         <artifactId>google-api-client</artifactId>
-        <version>2.9.2</version>
+        <version>2.9.3</version>
       </dependency>
       <dependency>
         <groupId>com.google.auth</groupId>
         <artifactId>google-auth-library-credentials</artifactId>
-        <version>1.58.0</version>
+        <version>1.59.0</version>
       </dependency>
       <dependency>
         <groupId>com.google.auth</groupId>
         <artifactId>google-auth-library-oauth2-http</artifactId>
-        <version>1.58.0</version>
+        <version>1.59.0</version>
         <exclusions>
           <exclusion>
             <groupId>com.google.auto.value</groupId>
@@ -7406,7 +7406,7 @@
       <dependency>
         <groupId>com.google.cloud</groupId>
         <artifactId>google-cloud-bigquery</artifactId>
-        <version>2.77.0</version>
+        <version>2.78.0</version>
         <exclusions>
           <exclusion>
             <groupId>com.google.android</groupId>
@@ -7445,7 +7445,7 @@
       <dependency>
         <groupId>com.google.cloud</groupId>
         <artifactId>google-cloud-pubsub</artifactId>
-        <version>1.161.0</version>
+        <version>1.162.0</version>
         <exclusions>
           <exclusion>
             <groupId>com.google.android</groupId>
@@ -7484,7 +7484,7 @@
       <dependency>
         <groupId>com.google.cloud</groupId>
         <artifactId>google-cloud-storage</artifactId>
-        <version>2.79.0</version>
+        <version>2.80.0</version>
         <exclusions>
           <exclusion>
             <groupId>com.google.android</groupId>
