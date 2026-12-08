@@ -18,6 +18,18 @@ When Quarkus LangChain4j Easy RAG was present, augmentors configured with `quark
 
 Marking a configured augmentor `default=true` now fails the build when Easy RAG provides the default `RetrievalAugmentor`. Remove the `default` marking.
 
+== LangChain4j Ingest extension changes
+
+=== `@Ingest` methods are invoked without reflection
+
+`@Ingest` methods are now called through an ArC invoker generated at build time. As a result, some declarations that used to work, or that failed at startup, now fail the build:
+
+* The declaring class must resolve to exactly one `@Default` CDI bean. A class with no `@Default` bean, for example because it only carries a custom qualifier, or with several, used to fail at startup. Remove the custom qualifiers from the class, or declare the method on the bean that resolves alone.
+* That bean must be a class bean. A declaring type whose only `@Default` bean comes from a producer method used to work, the method running on the produced instance. Turn the declaring type into a class bean.
+* The method must not be a default method of an interface. Declare it on the bean class, or on an abstract superclass of it.
+
+When an `@Ingest` method throws, the cause of the `Failed to invoke @Ingest method` error is now the exception the method threw, instead of an `InvocationTargetException`. An `@Ingest` method returning `null` now fails at startup with an error naming the method and the pipeline, instead of a `NullPointerException` later when the route is built.
+
 == JTA extension changes
 
 === Transactions marked for rollback count as current transactions

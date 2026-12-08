@@ -16,22 +16,20 @@
  */
 package org.apache.camel.quarkus.component.langchain4j.ingest;
 
-import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import jakarta.enterprise.context.Dependent;
-import jakarta.enterprise.inject.Instance;
-import jakarta.enterprise.inject.spi.CDI;
+import jakarta.enterprise.invoke.Invoker;
 
 /**
- * The {@link Ingest @Ingest} methods discovered at build time: (pipeline name, declaring bean
- * class, method name).
+ * The {@link Ingest @Ingest} methods discovered at build time, each with the ArC invoker generated for it.
  */
 public class IngestBuilderPipelines {
 
-    public record Entry(String name, String className, String methodName) {
+    private static final Object[] NO_ARGUMENTS = new Object[0];
+
+    public record Entry(String name, String className, String methodName, Invoker<Object, Object> invoker) {
     }
 
     private final List<Entry> entries;
@@ -51,32 +49,38 @@ public class IngestBuilderPipelines {
      * exactly once.
      *
      * <p>
-     * Reflective invocation follows the {@code @Consume} pattern with its costs accepted: the
-     * method is validated at build time, registered for reflection, and run once at startup.
+     * The method is called through the ArC invoker generated at build time, with an instance
+     * lookup: the invoker resolves the declaring bean and destroys a {@code @Dependent} instance
+     * after the call. A failure during the call, marked by the exception transformer, is reported as
+     * a failed invocation. A failure to create a {@code @Dependent} or {@code @Singleton} declaring
+     * bean happens at the lookup, before the call, and propagates as is; a normal-scoped bean is
+     * looked up as its client proxy and created during the call, so a failure to create it is
+     * reported as a failed invocation.
      */
     IngestPipeline definition(Entry entry) {
         return definitions.computeIfAbsent(entry.name(), key -> invoke(entry));
     }
 
     private static IngestPipeline invoke(Entry entry) {
+        IngestPipeline pipeline;
         try {
-            Class<?> declaringClass = Thread.currentThread().getContextClassLoader()
-                    .loadClass(entry.className());
-            Instance.Handle<?> bean = CDI.current().select(declaringClass).getHandle();
-            try {
-                Method method = declaringClass.getDeclaredMethod(entry.methodName());
-                method.setAccessible(true);
-                return (IngestPipeline) method.invoke(bean.get());
-            } finally {
-                // a @Dependent declaring bean exists only for this call and would otherwise
-                // never be destroyed; any other scope manages its own instance
-                if (Dependent.class.equals(bean.getBean().getScope())) {
-                    bean.destroy();
-                }
-            }
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Failed to invoke @Ingest method " + entry.className() + "#"
-                    + entry.methodName() + " for pipeline '" + entry.name() + "'", e);
+            pipeline = (IngestPipeline) entry.invoker().invoke(null, NO_ARGUMENTS);
+        } catch (IngestMethodFailure e) {
+            throw failedInvocation(entry, e.getCause());
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw failedInvocation(entry, e);
         }
+        if (pipeline == null) {
+            throw new IllegalStateException("@Ingest method " + entry.className() + "#" + entry.methodName()
+                    + " returned null for pipeline '" + entry.name() + "'");
+        }
+        return pipeline;
+    }
+
+    private static IllegalStateException failedInvocation(Entry entry, Throwable cause) {
+        return new IllegalStateException("Failed to invoke @Ingest method " + entry.className() + "#"
+                + entry.methodName() + " for pipeline '" + entry.name() + "'", cause);
     }
 }
