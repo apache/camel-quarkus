@@ -59,7 +59,7 @@ class RestTest {
                 .header("Access-Control-Allow-Credentials", equalTo("true"))
                 .header("Access-Control-Allow-Headers", matchesPattern(".*Access-Control.*"))
                 .header("Access-Control-Allow-Methods", equalTo("GET, POST"))
-                .header("Access-Control-Allow-Origin", equalTo("*"))
+                .header("Access-Control-Allow-Origin", equalTo("https://camel.apache.org"))
                 .header("Access-Control-Max-Age", equalTo("3600"));
 
         if (method.equals("HEAD")) {
@@ -248,7 +248,7 @@ class RestTest {
                 .header("Access-Control-Allow-Credentials", equalTo("true"))
                 .header("Access-Control-Allow-Headers", matchesPattern(".*Access-Control.*"))
                 .header("Access-Control-Allow-Methods", equalTo("GET, POST"))
-                .header("Access-Control-Allow-Origin", equalTo("*"))
+                .header("Access-Control-Allow-Origin", equalTo("https://camel.apache.org"))
                 .header("Access-Control-Max-Age", equalTo("3600"))
                 .statusCode(204);
     }
