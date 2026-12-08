@@ -25,6 +25,7 @@ import io.quarkus.deployment.annotations.ExecutionTime;
 import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import org.apache.camel.quarkus.component.mcp.server.CamelMcpServerConfig;
+import org.apache.camel.quarkus.component.mcp.server.CamelMcpServerOriginFilter;
 import org.apache.camel.quarkus.component.mcp.server.CamelMcpServerRecorder;
 import org.apache.camel.quarkus.component.mcp.server.QuarkusMcpServerEngineFactory;
 import org.apache.camel.quarkus.core.deployment.spi.RuntimeCamelContextCustomizerBuildItem;
@@ -41,6 +42,11 @@ class McpServerProcessor {
     @BuildStep(onlyIf = McpServerEnabled.class)
     AdditionalBeanBuildItem mcpServerEngineFactory() {
         return AdditionalBeanBuildItem.unremovableOf(QuarkusMcpServerEngineFactory.class);
+    }
+
+    @BuildStep(onlyIf = McpServerEnabled.class)
+    AdditionalBeanBuildItem mcpServerOriginFilter() {
+        return AdditionalBeanBuildItem.unremovableOf(CamelMcpServerOriginFilter.class);
     }
 
     @BuildStep(onlyIf = McpServerEnabled.class)

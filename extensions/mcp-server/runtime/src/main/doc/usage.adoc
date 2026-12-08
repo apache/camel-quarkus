@@ -75,9 +75,50 @@ quarkus.http.auth.permission.mcp.policy=authenticated
 Identity propagation is not authorization. Check caller roles or scopes in
 each tool route before accessing tenant data or privileged operations.
 
-The built-in Origin/DNS-rebinding check is not a configurable
-Origin allow-list. For deployments exposed on non-loopback interfaces, enforce
-an explicit Origin policy at the ingress or reverse proxy.
+=== Origin allow-list
+
+Camel Quarkus validates the `Origin` header on the MCP HTTP endpoints before
+the Quarkiverse MCP transport reads the request body or processes a request.
+The check is independent of the address configured by `quarkus.http.host` and
+covers each configured MCP server's streamable HTTP endpoint, SSE endpoint and
+SSE message endpoint.
+
+When `quarkus.camel.mcp-server.allowed-origins` is not set, only loopback
+origins are allowed (`localhost`, `127.0.0.1` and `::1`, over HTTP or HTTPS,
+on any port). Requests without an `Origin` header are always served, so
+non-browser MCP clients are unaffected. A request carrying an Origin that is
+not allowed is rejected with HTTP 403.
+
+Set a comma-separated list to replace the loopback defaults:
+
+[source,properties]
+----
+quarkus.camel.mcp-server.allowed-origins = https://app.example.com,http://localhost:3000
+----
+
+Each entry must be an origin in the form `scheme://host[:port]`. Scheme and
+host are compared case-insensitively, and the default port (`:80` for HTTP or
+`:443` for HTTPS) may be omitted. A port of `:*` allows any valid port, for
+example `http://localhost:*`. A wildcard for all origins (`*`), entries with
+paths, and entries without a scheme are rejected during application startup.
+A configured list replaces rather than extends the loopback defaults; include
+any loopback origins that should remain accessible.
+
+Quarkiverse MCP Server also has a separate localhost-only DNS-rebinding Origin
+check. When a custom list must allow non-loopback origins while
+`quarkus.http.host` is a loopback address, disable that separate check so it
+does not reject an origin already accepted by the Camel Quarkus allow-list:
+
+[source,properties]
+----
+quarkus.mcp.server.http.dns-rebinding-check.enabled = false
+----
+
+For a named MCP server, use its corresponding property, for example
+`quarkus.mcp.server."other".http.dns-rebinding-check.enabled = false`.
+The Camel Quarkus Origin filter remains active and enforces the configured
+allow-list (or the loopback defaults when no list is configured).
+
 Applications without Quarkus security run anonymously.
 
 === Resources

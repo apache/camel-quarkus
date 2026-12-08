@@ -35,6 +35,8 @@ import io.quarkiverse.mcp.server.test.McpAssured.McpStreamableTestClient;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.DisabledOnIntegrationTest;
 import io.quarkus.test.junit.QuarkusTest;
+import io.quarkus.test.junit.QuarkusTestProfile;
+import io.quarkus.test.junit.TestProfile;
 import io.restassured.RestAssured;
 import org.eclipse.microprofile.config.ConfigProvider;
 import org.junit.jupiter.api.Test;
@@ -44,6 +46,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** Exercises a real Keycloak/OIDC identity through MCP and into a Camel tool route. */
 @QuarkusTest
 @QuarkusTestResource(value = McpServerKeycloakTestResource.class, restrictToAnnotatedClass = true)
+@TestProfile(McpServerOAuthTest.AllowedOriginsProfile.class)
 class McpServerOAuthTest {
 
     private static final String INITIALIZE_REQUEST = "{\"jsonrpc\":\"2.0\",\"id\":1,"
@@ -195,10 +198,24 @@ class McpServerOAuthTest {
         assertThat(metadata).contains("authorization_servers").contains(issuer);
     }
 
-    // This exercises quarkus-mcp-server's loopback DNS-rebinding check, not a general Origin allow-list.
+    // This exercises the Camel Quarkus Origin allow-list before the Quarkiverse MCP endpoint handler.
     @Test
     void untrustedOriginIsRejectedEvenWithValidBearerToken() {
         postInitialize(accessToken(), 403, true);
+    }
+
+    @Test
+    void configuredExternalOriginIsAcceptedWithValidBearerToken() {
+        String token = accessToken();
+        var response = RestAssured.given()
+                .header("Accept", "application/json, text/event-stream")
+                .contentType("application/json")
+                .header("Authorization", "Bearer " + token)
+                .header("Origin", "https://trusted.example.com")
+                .body(INITIALIZE_REQUEST)
+                .post("/mcp");
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.asString()).doesNotContain(token);
     }
 
     @Test
@@ -239,6 +256,16 @@ class McpServerOAuthTest {
                     .thenAssertResults();
         } finally {
             client.disconnect();
+        }
+    }
+
+    public static class AllowedOriginsProfile implements QuarkusTestProfile {
+        @Override
+        public Map<String, String> getConfigOverrides() {
+            return Map.of(
+                    "quarkus.http.host", "0.0.0.0",
+                    "quarkus.camel.mcp-server.allowed-origins", "https://trusted.example.com",
+                    "quarkus.mcp.server.http.dns-rebinding-check.enabled", "false");
         }
     }
 
@@ -375,9 +402,7 @@ class McpServerOAuthTest {
             assertThat(response.asString()).doesNotContain(token);
         }
         if (untrustedOrigin) {
-            // With CORS disabled for this module, this message proves the MCP server's
-            // loopback DNS-rebinding check (rather than Quarkus CORS) rejected the request.
-            assertThat(response.getStatusLine()).endsWith(" 403 Invalid origin");
+            assertThat(response.asString()).isEqualTo("Origin not allowed");
         }
     }
 

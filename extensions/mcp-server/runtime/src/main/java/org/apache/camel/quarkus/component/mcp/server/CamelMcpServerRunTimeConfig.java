@@ -16,6 +16,8 @@
  */
 package org.apache.camel.quarkus.component.mcp.server;
 
+import java.util.Optional;
+
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
 import io.smallrye.config.ConfigMapping;
@@ -54,4 +56,16 @@ public interface CamelMcpServerRunTimeConfig {
      */
     @WithDefault("20000")
     long promptTimeout();
+
+    /**
+     * Comma-separated origins allowed to call the MCP HTTP endpoints. Each entry is
+     * an origin in the form {@code scheme://host[:port]}; a port of {@code *} matches
+     * any valid port. When not set, only loopback origins are allowed. Requests
+     * without an {@code Origin} header are always served; an unlisted origin is
+     * rejected with HTTP 403. The configured list replaces the loopback defaults.
+     * Invalid entries fail application startup.
+     *
+     * @asciidoclet
+     */
+    Optional<String> allowedOrigins();
 }
