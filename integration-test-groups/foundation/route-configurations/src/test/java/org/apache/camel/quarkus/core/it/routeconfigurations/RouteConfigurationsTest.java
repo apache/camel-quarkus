@@ -112,6 +112,30 @@ public class RouteConfigurationsTest {
     }
 
     /**
+     * Verifies that exception classes referenced ONLY in an XML DSL route template are auto-detected and registered for
+     * reflection in native builds.
+     */
+    @Test
+    public void xmlOnlyTemplateOnExceptionShouldBeAutoDetectedForReflection() {
+        RestAssured.given()
+                .get("/core/route-configurations/xmlOnlyTemplateOnException")
+                .then()
+                .body(is("onException caught XmlOnlyTemplateException from XML route template"));
+    }
+
+    /**
+     * Verifies that exception classes referenced ONLY in the outputs of an XML DSL route configuration interceptFrom
+     * are auto-detected and registered for reflection in native builds.
+     */
+    @Test
+    public void xmlOnlyInterceptFromShouldBeAutoDetectedForReflection() {
+        RestAssured.given()
+                .get("/core/route-configurations/xmlOnlyInterceptFrom")
+                .then()
+                .body(is("onException caught: test throwException from XML interceptFrom"));
+    }
+
+    /**
      * Verifies that exception classes referenced ONLY in YAML DSL onException definitions (not in any
      * Java DSL or XML DSL route) are auto-detected and registered for reflection in native builds.
      */

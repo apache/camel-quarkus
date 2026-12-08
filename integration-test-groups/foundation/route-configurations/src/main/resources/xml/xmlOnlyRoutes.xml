@@ -29,4 +29,9 @@
         <throwException exceptionType="org.apache.camel.quarkus.core.it.routeconfigurations.XmlOnlyException" message="test throwException from XML route"/>
     </route>
 
+    <route id="xmlOnlyInterceptFromRoute" routeConfigurationId="xmlOnlyInterceptConfiguration">
+        <from uri="direct:xmlOnlyInterceptFrom"/>
+        <setBody><constant>interceptFrom was not triggered</constant></setBody>
+    </route>
+
 </routes>
