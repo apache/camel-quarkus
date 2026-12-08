@@ -25,6 +25,11 @@ import org.mapstruct.Mapper;
 public interface CatMapper {
     // Test hand-written mapping logic
     default Cat dogToCat(Dog dog) {
-        return new Cat(dog.getDogId(), dog.getName(), dog.getAge(), "meow");
+        return new Cat(dog.getDogId(), dog.getName(), dog.getAge(), vocalization(dog));
+    }
+
+    // Test that helper methods are not registered as type converters
+    private static String vocalization(Dog dog) {
+        return "meow";
     }
 }

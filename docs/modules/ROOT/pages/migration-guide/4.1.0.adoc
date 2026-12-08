@@ -1,0 +1,11 @@
+= Camel Quarkus 4.1.0 Migration Guide
+
+The following guide outlines how to adapt your code to changes that were made in Camel Quarkus 4.1.0.
+
+== MapStruct extension changes
+
+=== mapper-package-name includes subpackages
+
+`camel.component.mapstruct.mapper-package-name` previously matched only the exact packages that were configured. Mappers in subpackages of the configured packages are now also discovered, as with the standard Apache Camel MapStruct component.
+
+To exclude the mappers of a subpackage, configure the specific packages that should be scanned instead of their parent package.

@@ -91,6 +91,7 @@ By default, {project-name} will automatically discover the package paths of your
 pass them to the Camel MapStruct component.
 
 If you want finer control over the specific packages that are scanned, then you can set a configuration property in `application.properties`.
+Subpackages of the configured packages are also scanned.
 
 [source,properties]
 ----
