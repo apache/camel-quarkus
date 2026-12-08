@@ -21,7 +21,10 @@ import org.apache.camel.builder.RouteBuilder;
 public class Langchain4jEmbeddingsRoutes extends RouteBuilder {
     @Override
     public void configure() throws Exception {
-        from("direct:start")
-                .to("langchain4j-embeddings:create-from-text");
+        from("direct:all-minilm-l6-v2")
+                .to("langchain4j-embeddings:create-from-text?embeddingModel=#allMiniLmL6V2EmbeddingModel");
+
+        from("direct:bge-small-en-v15-q")
+                .to("langchain4j-embeddings:create-from-text?embeddingModel=#bgeSmallEnV15QuantizedEmbeddingModel");
     }
 }
