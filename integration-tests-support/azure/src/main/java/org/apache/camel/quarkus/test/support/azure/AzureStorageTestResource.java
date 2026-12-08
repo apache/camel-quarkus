@@ -105,6 +105,9 @@ public class AzureStorageTestResource implements QuarkusTestResourceLifecycleMan
                         .withNetworkAliases("azurite")
                         .withNetwork(network)
                         .withExposedPorts(AzuriteService.getAzuritePorts())
+                        // Azurite 3.38.0 rejects the queue API version 2026-10-06 used by azure-storage-queue 12.30+
+                        .withCommand("azurite", "-l", "/data", "--blobHost", "0.0.0.0", "--queueHost", "0.0.0.0",
+                                "--tableHost", "0.0.0.0", "--skipApiVersionCheck")
                         .withLogConsumer(new Slf4jLogConsumer(LOGGER))
                         .waitingFor(Wait.forListeningPort());
                 container.start();
