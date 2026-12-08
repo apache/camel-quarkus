@@ -412,6 +412,13 @@ Per-read resource execution timeout in milliseconds. A read exceeding the timeou
 client; the underlying route keeps running until it completes on its own.
 | `long`
 | `20000`
+
+a| [[quarkus-camel-mcp-server-prompt-timeout]]`link:#quarkus-camel-mcp-server-prompt-timeout[quarkus.camel.mcp-server.prompt-timeout]`
+
+Per-prompt execution timeout in milliseconds. A prompt exceeding the timeout returns
+an error to the MCP client; the underlying route keeps running until it completes.
+| `long`
+| `20000`
 |===
 
 [.configuration-legend]
