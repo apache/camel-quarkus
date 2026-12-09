@@ -1,5 +1,6 @@
 [[contributor-guide]]
 = Contributor guide
+:description: How to build Camel Quarkus from source: the prerequisites, a fast build, and builds with the integration tests in JVM and native mode.
 :page-aliases: contributor-guide.adoc
 
 [[prerequisites]]
