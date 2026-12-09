@@ -78,6 +78,9 @@ from("direct:start")
 `greeting.message` will be evaluated once at build time and its value will be permanently stored in the native image.
 It is not possible to override the value of the property at runtime. Attempting to do so will result in an exception being thrown.
 
+In native mode, a `RouteBuilder` with Groovy expressions must not use CDI injected values, such as `@Inject` or `@ConfigProperty` fields, in its `configure()` method.
+Use property placeholders instead.
+
 [id="extensions-groovy-limitations-invokedynamic-support-in-native-mode"]
 ==== InvokeDynamic support in native mode
 
