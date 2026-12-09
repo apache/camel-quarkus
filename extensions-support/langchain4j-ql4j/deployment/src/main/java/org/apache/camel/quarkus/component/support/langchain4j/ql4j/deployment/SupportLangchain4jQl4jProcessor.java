@@ -17,6 +17,7 @@
 package org.apache.camel.quarkus.component.support.langchain4j.ql4j.deployment;
 
 import java.lang.reflect.Modifier;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -113,36 +114,28 @@ class SupportLangchain4jQl4jProcessor {
             QuarkusLangchain4jRecorder recorder) {
         IndexView index = combinedIndex.getIndex();
         // Guardrails are instantiated dynamically
-        Set<DotName> guardrailTypes = index.getAllKnownImplementations(InputGuardrail.class)
-                .stream()
-                .filter(SupportLangchain4jQl4jProcessor::isPublicNoArgInstantiable)
-                .map(ClassInfo::name)
-                .collect(Collectors.toSet());
+        Set<ClassInfo> guardrails = new HashSet<>(index.getAllKnownImplementations(InputGuardrail.class));
+        guardrails.addAll(index.getAllKnownImplementations(OutputGuardrail.class));
+        guardrails.addAll(index.getAllKnownSubclasses(JSON_EXTRACTOR_OUTPUT_GUARDRAIL));
 
-        index.getAllKnownImplementations(OutputGuardrail.class)
-                .stream()
-                .filter(SupportLangchain4jQl4jProcessor::isPublicNoArgInstantiable)
-                .map(ClassInfo::name)
-                .forEach(guardrailTypes::add);
-
-        index.getAllKnownSubclasses(JSON_EXTRACTOR_OUTPUT_GUARDRAIL)
-                .stream()
-                .filter(SupportLangchain4jQl4jProcessor::isPublicNoArgInstantiable)
-                .map(ClassInfo::name)
-                .forEach(guardrailTypes::add);
-
-        // Guardrails that are already beans are kept as they are, so that their scope and injection points apply.
-        // They are looked up programmatically, so they must not be removed as unused.
-        Set<DotName> guardrailBeans = guardrailTypes.stream()
-                .filter(name -> scopes.isScopeDeclaredOn(index.getClassByName(name)))
+        // Guardrails that declare a scope on the class are already beans. They are kept as they are, so that their
+        // scope and injection points apply. They are looked up programmatically, so they must not be removed as unused.
+        Set<String> guardrailBeans = guardrails.stream()
+                .filter(scopes::isScopeDeclaredOn)
+                .map(guardrail -> guardrail.name().toString())
                 .collect(Collectors.toSet());
         if (!guardrailBeans.isEmpty()) {
-            unremovableBeans.produce(UnremovableBeanBuildItem.beanTypes(guardrailBeans));
+            unremovableBeans.produce(UnremovableBeanBuildItem.beanClassNames(guardrailBeans));
         }
+
+        Set<DotName> guardrailTypes = guardrails.stream()
+                .filter(SupportLangchain4jQl4jProcessor::isPublicNoArgInstantiable)
+                .map(ClassInfo::name)
+                .collect(Collectors.toSet());
 
         guardrailTypes.stream()
                 .filter(s -> !s.equals(JSON_EXTRACTOR_OUTPUT_GUARDRAIL))
-                .filter(s -> !guardrailBeans.contains(s))
+                .filter(s -> !guardrailBeans.contains(s.toString()))
                 .forEach(s -> {
                     try {
                         Class<Guardrail<?, ?>> guardrailClass;

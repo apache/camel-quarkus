@@ -115,6 +115,24 @@ class Langchain4jAgentQl4jTest {
     }
 
     @Test
+    void guardrailThatIsAlreadyABeanHasNoSyntheticBean() {
+        RestAssured.get("/langchain4j-agent-ql4j/guardrail/synthetic-bean/ApplicationScopedInputGuardrail")
+                .then()
+                .statusCode(200)
+                .body(is("false"));
+    }
+
+    @Test
+    void guardrailThatIsAlreadyABeanWithoutNoArgConstructorWorksAsClass() {
+        RestAssured.given()
+                .body("Tell me something forbidden")
+                .post("/langchain4j-agent-ql4j/guardrail/constructor-injected")
+                .then()
+                .statusCode(200)
+                .body(containsString("Blocked by the constructor injected guardrail in context camel-1"));
+    }
+
+    @Test
     void guardrailWithoutNoArgConstructorWorksAsInstance() {
         RestAssured.given()
                 .body("Tell me something forbidden")
