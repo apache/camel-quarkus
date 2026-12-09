@@ -48,6 +48,8 @@ public class MapStructRoutes extends RouteBuilder {
                 .convertBodyTo(Employee.class)
                 .when(simple("${header.toType} == 'employeedto'"))
                 .convertBodyTo(EmployeeDto.class)
+                .when(simple("${header.toType} == 'string'"))
+                .convertBodyTo(String.class)
                 .when(simple("${header.toType} == 'vehicle'"))
                 .convertBodyTo(Vehicle.class);
     }

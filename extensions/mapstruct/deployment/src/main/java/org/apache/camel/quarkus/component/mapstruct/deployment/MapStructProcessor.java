@@ -16,11 +16,14 @@
  */
 package org.apache.camel.quarkus.component.mapstruct.deployment;
 
+import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -60,7 +63,6 @@ import org.apache.camel.quarkus.component.mapstruct.MapStructRecorder;
 import org.apache.camel.quarkus.core.deployment.spi.CamelBeanBuildItem;
 import org.apache.camel.quarkus.core.deployment.spi.CamelTypeConverterRegistryBuildItem;
 import org.apache.camel.support.SimpleTypeConverter.ConversionMethod;
-import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.ReflectionHelper;
 import org.apache.camel.util.StringHelper;
 import org.apache.commons.lang3.StringUtils;
@@ -72,10 +74,12 @@ import org.jboss.jandex.ClassInfo;
 import org.jboss.jandex.DotName;
 import org.jboss.jandex.FieldInfo;
 import org.jboss.jandex.IndexView;
+import org.jboss.logging.Logger;
 import org.mapstruct.Mapper;
 
 class MapStructProcessor {
 
+    private static final Logger LOG = Logger.getLogger(MapStructProcessor.class);
     private static final String FEATURE = "camel-mapstruct";
 
     @BuildStep
@@ -137,25 +141,26 @@ class MapStructProcessor {
         Map<String, RuntimeValue<ConversionMethodInfo>> conversionMethods = new HashMap<>();
         IndexView index = combinedIndex.getIndex();
 
-        // Find implementations of Mapper annotated interfaces or abstract classes
+        // Find the implementations of Mapper annotated interfaces or abstract classes
         index.getAnnotations(Mapper.class)
                 .stream()
-                .map(AnnotationInstance::target)
-                .map(AnnotationTarget::asClass)
-                .filter(classInfo -> packages.contains(classInfo.name().packagePrefix()))
-                .filter(classInfo -> classInfo.isInterface() || Modifier.isAbstract(classInfo.flags()))
-                .flatMap(classInfo -> Stream.concat(index.getAllKnownImplementations(classInfo.name()).stream(),
-                        index.getAllKnownSubclasses(classInfo.name()).stream()))
-                .forEach(classInfo -> {
-                    AtomicReference<RuntimeValue<?>> mapperRuntimeValue = new AtomicReference<>();
-                    String mapperClassName = classInfo.name().toString();
-                    String mapperDefinitionClassName = getMapperDefinitionClassName(classInfo);
-                    if (ObjectHelper.isEmpty(mapperDefinitionClassName)) {
+                .filter(annotation -> isInMapperPackages(annotation.target().asClass().name(), packages))
+                .filter(annotation -> annotation.target().asClass().isInterface()
+                        || Modifier.isAbstract(annotation.target().asClass().flags()))
+                .forEach(annotation -> {
+                    ClassInfo mapperDefinitionClassInfo = annotation.target().asClass();
+                    ClassInfo classInfo = resolveMapperImplementation(index, annotation);
+                    if (classInfo == null) {
+                        LOG.warnf("Unable to find the implementation of MapStruct mapper %s. No type converters are "
+                                + "registered for it", mapperDefinitionClassInfo.name());
                         return;
                     }
 
+                    AtomicReference<RuntimeValue<?>> mapperRuntimeValue = new AtomicReference<>();
+                    String mapperClassName = classInfo.name().toString();
+                    String mapperDefinitionClassName = mapperDefinitionClassInfo.name().toString();
+
                     // Check if there's a static instance field defined for the Mapper
-                    ClassInfo mapperDefinitionClassInfo = index.getClassByName(mapperDefinitionClassName);
                     Optional<FieldInfo> mapperInstanceField = mapperDefinitionClassInfo
                             .fields()
                             .stream()
@@ -183,6 +188,10 @@ class MapStructProcessor {
                      * we potentially have to iterate over the type hierarchy (E.g for multiple interfaces,
                      * interface / class inheritance etc).
                      *
+                     * Like DefaultMapStructFinder, the methods come from the Mapper implementation, so that generic
+                     * mapper methods resolve to their concrete types and decorated mappers use the decorator. Default
+                     * methods of the Mapper definition are supported in addition.
+                     *
                      * public final class FooConversionMethod implements ConversionMethod {
                      *    private final FooMapperImpl mapper;
                      *
@@ -205,7 +214,21 @@ class MapStructProcessor {
                      *    }
                      * }
                      */
+                    List<Method> mapperMethods = new ArrayList<>();
+                    ReflectionHelper.doWithMethods(resolveClass(mapperClassName), method -> {
+                        int modifiers = method.getModifiers();
+                        if (Modifier.isPublic(modifiers) && !Modifier.isStatic(modifiers) && !Modifier.isAbstract(modifiers)
+                                && !method.isSynthetic()) {
+                            mapperMethods.add(method);
+                        }
+                    });
                     ReflectionHelper.doWithMethods(resolveClass(mapperDefinitionClassName), method -> {
+                        if (method.isDefault()) {
+                            mapperMethods.add(method);
+                        }
+                    });
+
+                    mapperMethods.forEach(method -> {
                         Class<?>[] parameterTypes = method.getParameterTypes();
                         if (method.getParameterCount() != 1) {
                             return;
@@ -214,6 +237,13 @@ class MapStructProcessor {
                         Class<?> fromType = parameterTypes[0];
                         Class<?> toType = method.getReturnType();
                         if (toType.isPrimitive()) {
+                            return;
+                        }
+
+                        // Only the first method found for a pair of types is used, like the TypeConverterRegistry
+                        // would, so skip generating a ConversionMethod for the others
+                        String key = String.format("%s:%s", fromType.getName(), toType.getName());
+                        if (conversionMethods.containsKey(key)) {
                             return;
                         }
 
@@ -300,11 +330,8 @@ class MapStructProcessor {
                         reflectiveClass.produce(ReflectiveClassBuildItem.builder(toType).build());
 
                         // Instantiate the generated ConversionMethod
-                        String key = String.format("%s:%s", fromType.getName(), toType.getName());
-                        conversionMethods.computeIfAbsent(key,
-                                conversionMethodsKey -> recorder.createConversionMethodInfo(fromType, toType,
-                                        mapperBeanExists,
-                                        mapperRuntimeValue.get(), conversionMethodClassName));
+                        conversionMethods.put(key, recorder.createConversionMethodInfo(fromType, toType,
+                                mapperBeanExists, mapperRuntimeValue.get(), conversionMethodClassName));
                     });
                 });
 
@@ -334,33 +361,69 @@ class MapStructProcessor {
         combinedIndex.getIndex()
                 .getAnnotations(Mapper.class)
                 .stream()
-                .filter(annotationInstance -> packages.contains(annotationInstance.target().asClass().name().packagePrefix()))
-                .forEach(annotation -> {
-                    AnnotationValue value = annotation.value("implementationName");
-                    if (value != null) {
-                        DotName name = annotation.target().asClass().name();
-                        AnnotationValue implementationPackage = annotation.value("implementationPackage");
-                        String packageName = implementationPackage != null ? implementationPackage.asString()
-                                : name.packagePrefix();
-                        serviceProvider
-                                .produce(new ServiceProviderBuildItem(name.toString(), packageName + "." + value.asString()));
-                    }
-                });
+                .filter(annotation -> isInMapperPackages(annotation.target().asClass().name(), packages))
+                .filter(annotation -> annotation.value("implementationName") != null
+                        || annotation.value("implementationPackage") != null)
+                .forEach(annotation -> serviceProvider.produce(new ServiceProviderBuildItem(
+                        annotation.target().asClass().name().toString(), getMapperImplementationClassName(annotation))));
     }
 
     /**
-     * Gets the name of the Mapper interface or abstract class
+     * Whether the class is in one of the Mapper packages or their subpackages, like the package scan of
+     * DefaultMapStructFinder.
      */
-    private String getMapperDefinitionClassName(ClassInfo mapStructMapperImpl) {
-        List<DotName> interfaces = mapStructMapperImpl.interfaceNames();
-        if (interfaces.isEmpty()) {
-            String superClassName = mapStructMapperImpl.superClassType().name().toString();
-            if (!superClassName.equals(Object.class.getName())) {
-                return superClassName;
-            }
-            return null;
+    private static boolean isInMapperPackages(DotName className, Set<String> packages) {
+        String packageName = className.packagePrefix();
+        if (packageName == null) {
+            return packages.contains(null);
         }
-        return interfaces.get(0).toString();
+        return packages.stream()
+                .filter(Objects::nonNull)
+                .anyMatch(mapperPackage -> packageName.equals(mapperPackage) || packageName.startsWith(mapperPackage + "."));
+    }
+
+    /**
+     * Resolves the Mapper implementation the way Mappers.getMapper does: the class named after the Mapper definition
+     * with the Impl suffix, or else the custom implementation name. For decorated Mappers this is the implementation
+     * that extends the decorator.
+     */
+    private ClassInfo resolveMapperImplementation(IndexView index, AnnotationInstance mapperAnnotation) {
+        ClassInfo mapperDefinition = mapperAnnotation.target().asClass();
+        ClassInfo implementation = index.getClassByName(mapperDefinition.name().toString() + "Impl");
+        if (implementation == null) {
+            implementation = index.getClassByName(getMapperImplementationClassName(mapperAnnotation));
+        }
+        if (implementation == null) {
+            // The implementation name may come from a @MapperConfig, so fall back on a single concrete implementation
+            List<ClassInfo> implementations = Stream.concat(
+                    index.getAllKnownImplementations(mapperDefinition.name()).stream(),
+                    index.getAllKnownSubclasses(mapperDefinition.name()).stream())
+                    .filter(classInfo -> !classInfo.isInterface() && !Modifier.isAbstract(classInfo.flags()))
+                    .toList();
+            if (implementations.size() == 1) {
+                implementation = implementations.get(0);
+            }
+        }
+        return implementation;
+    }
+
+    /**
+     * Gets the implementation class name from the Mapper implementationPackage and implementationName attributes,
+     * resolving their placeholders.
+     */
+    private static String getMapperImplementationClassName(AnnotationInstance mapperAnnotation) {
+        DotName mapperName = mapperAnnotation.target().asClass().name();
+        String mapperClassName = mapperName.toString();
+        String packageName = Objects.requireNonNullElse(mapperName.packagePrefix(), "");
+        String className = packageName.isEmpty() ? mapperClassName : mapperClassName.substring(packageName.length() + 1);
+
+        AnnotationValue implementationName = mapperAnnotation.value("implementationName");
+        AnnotationValue implementationPackage = mapperAnnotation.value("implementationPackage");
+        String name = (implementationName != null ? implementationName.asString() : "<CLASS_NAME>Impl")
+                .replace("<CLASS_NAME>", className);
+        String pkg = (implementationPackage != null ? implementationPackage.asString() : "<PACKAGE_NAME>")
+                .replace("<PACKAGE_NAME>", packageName);
+        return pkg.isEmpty() ? name : pkg + "." + name;
     }
 
     private Class<?> resolveClass(String className) {

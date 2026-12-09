@@ -19,6 +19,7 @@ package org.apache.camel.quarkus.component.mapstruct.it;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import org.apache.camel.quarkus.component.mapstruct.CamelQuarkusMapStructMapperFinder;
+import org.apache.camel.quarkus.component.mapstruct.it.mapper.bike.BikeMapper;
 import org.apache.camel.quarkus.component.mapstruct.it.mapper.car.CarMapper;
 import org.apache.camel.quarkus.component.mapstruct.it.mapper.cat.CatMapper;
 import org.apache.camel.quarkus.component.mapstruct.it.mapper.dog.DogMapper;
@@ -215,12 +216,49 @@ public class MapStructTest {
                 .body(is(CamelQuarkusMapStructMapperFinder.class.getName()));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "component", "converter" })
+    void mapCarToBikeWithGenericMapper(String value) {
+        Car car = new Car("Ducati", "Panigale", 2024, true);
+
+        String response = RestAssured.given()
+                .queryParam("fromTypeName", Car.class.getName())
+                .queryParam("toTypeName", Bike.class.getName())
+                .body(car.toString())
+                .post("/mapstruct/" + value)
+                .then()
+                .statusCode(200)
+                .extract()
+                .body()
+                .asString();
+
+        Bike bike = Bike.fromString(response);
+
+        assertEquals(car.getYear(), bike.getYear());
+        assertEquals(car.isElectric(), bike.isElectric());
+    }
+
+    @Test
+    void mapDogToStringIgnoresMapperHelperMethods() {
+        Dog dog = new Dog("1", "Snoopy", 8, "bark");
+
+        RestAssured.given()
+                .queryParam("fromTypeName", Dog.class.getName())
+                .queryParam("toTypeName", String.class.getName())
+                .body(dog.toString())
+                .post("/mapstruct/converter")
+                .then()
+                .statusCode(200)
+                .body(is(dog.toString()));
+    }
+
     @Test
     void mapStructComponentPackages() {
         RestAssured.get("/mapstruct/component/packages")
                 .then()
                 .statusCode(200)
                 .body(
+                        containsString(BikeMapper.class.getPackageName()),
                         containsString(CarMapper.class.getPackageName()),
                         containsString(CatMapper.class.getPackageName()),
                         containsString(DogMapper.class.getPackageName()),

@@ -19,10 +19,13 @@ package org.apache.camel.quarkus.component.mapstruct.it.mapper.car;
 import org.apache.camel.quarkus.component.mapstruct.it.model.Bike;
 import org.apache.camel.quarkus.component.mapstruct.it.model.Car;
 import org.apache.camel.quarkus.component.mapstruct.it.model.Vehicle;
+import org.mapstruct.DecoratedWith;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+// Test decorated Mappers
 @Mapper
+@DecoratedWith(CarMapperDecorator.class)
 public interface CarMapper {
     @Mapping(source = "company", target = "brand")
     @Mapping(source = "name", target = "model")
