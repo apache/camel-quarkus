@@ -105,6 +105,16 @@ class Langchain4jAgentQl4jTest {
     }
 
     @Test
+    void guardrailThatIsAlreadyABeanWorksAsClass() {
+        RestAssured.given()
+                .body("Tell me something forbidden")
+                .post("/langchain4j-agent-ql4j/guardrail/application-scoped")
+                .then()
+                .statusCode(200)
+                .body(containsString("Blocked by the application scoped guardrail in context camel-1"));
+    }
+
+    @Test
     void guardrailWithoutNoArgConstructorWorksAsInstance() {
         RestAssured.given()
                 .body("Tell me something forbidden")

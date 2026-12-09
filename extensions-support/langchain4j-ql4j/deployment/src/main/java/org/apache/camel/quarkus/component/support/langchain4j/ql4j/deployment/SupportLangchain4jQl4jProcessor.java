@@ -34,6 +34,7 @@ import io.quarkiverse.langchain4j.deployment.items.InProcessEmbeddingBuildItem;
 import io.quarkiverse.langchain4j.deployment.items.SelectedChatModelProviderBuildItem;
 import io.quarkiverse.langchain4j.deployment.items.SelectedEmbeddingModelCandidateBuildItem;
 import io.quarkiverse.langchain4j.runtime.NamedConfigUtil;
+import io.quarkus.arc.deployment.CustomScopeAnnotationsBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.deployment.UnremovableBeanBuildItem;
 import io.quarkus.deployment.annotations.BuildProducer;
@@ -106,7 +107,9 @@ class SupportLangchain4jQl4jProcessor {
     @Record(ExecutionTime.STATIC_INIT)
     void registerLangChain4jAiServiceTypesForReflection(
             CombinedIndexBuildItem combinedIndex,
+            CustomScopeAnnotationsBuildItem scopes,
             BuildProducer<SyntheticBeanBuildItem> syntheticBeans,
+            BuildProducer<UnremovableBeanBuildItem> unremovableBeans,
             QuarkusLangchain4jRecorder recorder) {
         IndexView index = combinedIndex.getIndex();
         // Guardrails are instantiated dynamically
@@ -128,8 +131,18 @@ class SupportLangchain4jQl4jProcessor {
                 .map(ClassInfo::name)
                 .forEach(guardrailTypes::add);
 
+        // Guardrails that are already beans are kept as they are, so that their scope and injection points apply.
+        // They are looked up programmatically, so they must not be removed as unused.
+        Set<DotName> guardrailBeans = guardrailTypes.stream()
+                .filter(name -> scopes.isScopeDeclaredOn(index.getClassByName(name)))
+                .collect(Collectors.toSet());
+        if (!guardrailBeans.isEmpty()) {
+            unremovableBeans.produce(UnremovableBeanBuildItem.beanTypes(guardrailBeans));
+        }
+
         guardrailTypes.stream()
                 .filter(s -> !s.equals(JSON_EXTRACTOR_OUTPUT_GUARDRAIL))
+                .filter(s -> !guardrailBeans.contains(s))
                 .forEach(s -> {
                     try {
                         Class<Guardrail<?, ?>> guardrailClass;

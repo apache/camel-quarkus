@@ -66,6 +66,22 @@ public class Langchain4jAgentQl4jResource {
         return !beanManager.getBeans("GuardrailSynthetic" + guardrailSimpleName).isEmpty();
     }
 
+    @Path("/guardrail/application-scoped")
+    @POST
+    @Consumes(MediaType.TEXT_PLAIN)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String guardrailApplicationScoped(String userMessage) {
+        GuardedAssistant assistant = AiServices.builder(GuardedAssistant.class)
+                .chatModel(chatModel)
+                .inputGuardrailClasses(ApplicationScopedInputGuardrail.class)
+                .build();
+        try {
+            return assistant.chat(userMessage);
+        } catch (InputGuardrailException e) {
+            return e.getMessage();
+        }
+    }
+
     @Path("/guardrail/instance")
     @POST
     @Consumes(MediaType.TEXT_PLAIN)
