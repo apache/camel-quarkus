@@ -27,12 +27,7 @@ import static org.hamcrest.Matchers.is;
 class KameletTest {
 
     /**
-     * A file-backed source kamelet. Note the module also embeds the catalog's
-     * {@code resolve-pojo-schema-action} kamelet (see {@code quarkus.camel.kamelet.identifiers}):
-     * its {@code #class:} template bean is the kamelet component's
-     * {@code DelegatingSchemaResolver}, whose reflective registration made native builds fail
-     * without camel-jackson on the classpath — the native image building at all is the
-     * regression assertion of #9153.
+     * A file-backed source kamelet.
      */
     @Test
     public void testFileSourceKamelet() {
@@ -47,6 +42,18 @@ class KameletTest {
                 .then()
                 .statusCode(200)
                 .body(is("Hello From File Source Kamelet"));
+    }
+
+    /**
+     * The catalog's {@code resolve-pojo-schema-action} kamelet, with camel-jackson3 present but not
+     * camel-jackson3-avro or camel-jackson3-protobuf.
+     */
+    @Test
+    public void testResolvePojoSchemaAction() {
+        RestAssured.get("/kamelet/resolve-schema")
+                .then()
+                .statusCode(200)
+                .body(is("json"));
     }
 
     @Test
