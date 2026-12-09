@@ -24,8 +24,8 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.persistence.EntityManagerFactory;
 import org.apache.camel.builder.RouteBuilder;
-import org.apache.camel.component.jpa.TransactionStrategy;
 import org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository;
+import org.apache.camel.processor.keyvalue.jpa.JpaKeyValueRepository;
 import org.apache.camel.quarkus.component.jpa.it.model.Fruit;
 
 @UnlessBuildProfile(anyOf = { "single-resource-no-default", "multi-resource-no-default" })
@@ -35,9 +35,6 @@ public class JpaRoute extends RouteBuilder {
     @Inject
     @Named("test")
     EntityManagerFactory entityManagerFactory;
-
-    @Inject
-    TransactionStrategy transactionStrategy;
 
     @Override
     public void configure() throws Exception {
@@ -79,12 +76,14 @@ public class JpaRoute extends RouteBuilder {
         from("direct:idempotent")
                 .idempotentConsumer(
                         header("messageId"),
-                        new JpaMessageIdRepository(entityManagerFactory, transactionStrategy, "idempotentProcessor"))
+                        new JpaMessageIdRepository(entityManagerFactory, "idempotentProcessor"))
                 .log("Consumes messageId: ${header.messageId}")
                 .to("mock:idempotent");
 
         from("direct:idempotentLog")
                 .enrich("jpa:MessageProcessed?consumeDelete=false&query=select f from MessageProcessed f");
+
+        getContext().addService(new JpaKeyValueRepository(entityManagerFactory));
 
     }
 }

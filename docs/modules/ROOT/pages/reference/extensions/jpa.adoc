@@ -59,20 +59,19 @@ When a single persistence unit is used, the Camel Quarkus JPA extension will aut
 
 [id="extensions-jpa-configuration-configuring-jpamessageidrepository"]
 === Configuring JpaMessageIdRepository
-It needs to use `EntityManagerFactory` and `TransactionStrategy` from the CDI container to configure the `JpaMessageIdRepository`:
+Use the `EntityManagerFactory` from the CDI container to configure the `JpaMessageIdRepository`:
 [source, java]
 ----
 @Inject
 EntityManagerFactory entityManagerFactory;
 
-@Inject
-TransactionStrategy transactionStrategy;
-
 from("direct:idempotent")
     .idempotentConsumer(
         header("messageId"),
-        new JpaMessageIdRepository(entityManagerFactory, transactionStrategy, "idempotentProcessor"));
+        new JpaMessageIdRepository(entityManagerFactory, "idempotentProcessor"));
 ----
+
+When no `TransactionStrategy` is passed, the `TransactionStrategy` based on the Quarkus TX API is used.
 
 [NOTE]
 ====
