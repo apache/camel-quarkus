@@ -21,13 +21,48 @@ export JIRA_OAUTH_VERIFICATION_CODE=your-code
 ----
 
 If you want to test the issue transition producer, you may need to override the default a workflow transition id for your Jira instance.
+When unset, the tests look up a transition resembling 'done' on the issue and fall back to the Jira docker server default.
 
 [source,shell]
 ----
 export JIRA_TRANSITION_ID=10
 ----
 
+The issue link test links two issues with the `Relates` link type. If your Jira instance names it differently, override it with:
+
+[source,shell]
+----
+export JIRA_ISSUES_LINK_TYPE=Related
+----
+
+The available names are listed by `GET /rest/api/latest/issueLinkType`.
+
+The account has to be permitted to create, update, link and delete issues in the project under test. A missing
+permission surfaces as a 403 from the producer, E.g. `You do not have permission to delete issues in this project`.
+
+Changes can take a while to become visible through the Jira REST API, in particular on Jira Cloud. The time the tests
+wait for a change to appear can be adjusted with:
+
+[source,shell]
+----
+export JIRA_AWAIT_TIMEOUT_SECONDS=120
+----
+
+The consumers find new issues, updates and comments by polling Jira with JQL, which only returns them once Jira has
+indexed them. If the tests fail with a 204 instead of the expected issue or comment, give the consumers more time:
+
+[source,shell]
+----
+export JIRA_RECEIVE_TIMEOUT_MS=60000
+----
+
 A simple way of setting up a Jira server is to use the https://hub.docker.com/r/atlassian/jira-software[Jira Docker image].
+
+=== Jira Cloud
+
+The tests can run against Jira Cloud, with the exception of `watchers`, which is skipped automatically. The Jira REST
+java client removes issue watchers via a `username` query parameter, which Jira Cloud rejected when it moved to
+`accountId` based user identification.
 
 If the WireMock stub recordings need updating, then remove the existing files from `src/test/resources/mappings` and run tests with either:
 
