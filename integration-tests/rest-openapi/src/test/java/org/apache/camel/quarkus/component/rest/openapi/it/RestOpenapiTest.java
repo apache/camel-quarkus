@@ -32,7 +32,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @QuarkusTest
@@ -123,6 +125,15 @@ class RestOpenapiTest {
                 .then()
                 .statusCode(200)
                 .body("id", is(123), "name", is("Test"), "status", is("available"));
+    }
+
+    @Test
+    void withXmlModelUsesXmlAnnotations() {
+        // The root element name comes from the generated @JacksonXmlRootElement, the default would be Pet
+        RestAssured.get("/rest-openapi/pet/xml")
+                .then()
+                .statusCode(200)
+                .body(startsWith("<pet>"), containsString("<name>Test</name>"));
     }
 
     @Test

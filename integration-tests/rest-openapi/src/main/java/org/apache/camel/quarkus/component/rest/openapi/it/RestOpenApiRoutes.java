@@ -16,6 +16,8 @@
  */
 package org.apache.camel.quarkus.component.rest.openapi.it;
 
+import java.util.List;
+
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.quarkus.component.rest.openapi.it.model.Pet;
 import org.apache.camel.quarkus.component.rest.openapi.it.model.Pet.StatusEnum;
@@ -60,6 +62,16 @@ public class RestOpenApiRoutes extends RouteBuilder {
                     Pet pet = e.getMessage().getBody(Pet.class);
                     pet.setStatus(StatusEnum.PENDING);
                 });
+
+        from("direct:petToXml")
+                .process(e -> {
+                    Pet pet = new Pet();
+                    pet.setId(1L);
+                    pet.setName("Test");
+                    pet.setPhotoUrls(List.of("https://example.com/pet.png"));
+                    e.getMessage().setBody(pet);
+                })
+                .marshal().jacksonXml();
 
         from("direct:findCamels")
                 .process(e -> {

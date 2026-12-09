@@ -40,6 +40,13 @@ public class RestOpenapiResource {
     @Inject
     ProducerTemplate producerTemplate;
 
+    @Path("/pet/xml")
+    @GET
+    @Produces(MediaType.APPLICATION_XML)
+    public String petToXml() {
+        return producerTemplate.requestBody("direct:petToXml", null, String.class);
+    }
+
     @Path("/fruits/list/json")
     @Produces(MediaType.APPLICATION_JSON)
     @GET
