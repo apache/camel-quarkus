@@ -230,6 +230,7 @@ group-11:
   - xsd-json
   - xslt-saxon
 group-12:
+  - ai-guardrail
   - ai-resource
   - ai-tool
   - aws2-grouped

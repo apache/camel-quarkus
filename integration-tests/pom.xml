@@ -49,6 +49,7 @@
         <module>a2a</module>
         <module>activemq</module>
         <module>activemq6</module>
+        <module>ai-guardrail</module>
         <module>ai-resource</module>
         <module>ai-tool</module>
         <module>ai-tool-langchain4j</module>
