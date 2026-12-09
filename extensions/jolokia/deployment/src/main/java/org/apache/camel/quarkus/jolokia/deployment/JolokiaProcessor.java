@@ -64,7 +64,9 @@ import org.jboss.jandex.DotName;
 import org.jboss.jandex.IndexView;
 import org.jolokia.core.api.LogHandler;
 import org.jolokia.server.core.service.api.Restrictor;
+import org.jolokia.server.core.service.impl.JulLogHandler;
 import org.jolokia.server.core.service.impl.QuietLogHandler;
+import org.jolokia.server.core.service.impl.StdoutLogHandler;
 import org.jolokia.server.core.service.serializer.Serializer;
 import org.jolokia.service.history.History;
 import org.jolokia.service.history.HistoryMBean;
@@ -197,7 +199,10 @@ public class JolokiaProcessor {
                 .filter(className -> !className.startsWith("org.jolokia"))
                 .collect(Collectors.toSet());
 
+        // The built-in log handlers that logHandlerClass can select
         jolokiaLogHandlerClasses.add(QuietLogHandler.class.getName());
+        jolokiaLogHandlerClasses.add(JulLogHandler.class.getName());
+        jolokiaLogHandlerClasses.add(StdoutLogHandler.class.getName());
         reflectiveClass.produce(ReflectiveClassBuildItem.builder(jolokiaLogHandlerClasses.toArray(new String[0])).build());
 
         // Include Jolokia static configuration defaults
