@@ -157,31 +157,31 @@ class OpenaiProcessor {
                 "com.openai.core.JsonMissing$Serializer")
                 .build());
 
-        // Make quarkus-kotlin optional since not everything it provides is required
+        Stream.of(JsonField.class.getName(), JsonValue.class.getName())
+                .map(DotName::createSimple)
+                .forEach(className -> {
+                    // Suppress quarkus-jackson adding its own reflective config for JsonDeserialize so we can add our own
+                    ignoredJsonDeserializeClass.produce(new IgnoreJsonDeserializeClassBuildItem(className));
+                    reflectiveHierarchy.produce(ReflectiveHierarchyBuildItem
+                            .builder(Type.create(className, Type.Kind.CLASS)).ignoreNested(false)
+                            .build());
+                });
+
+        Set<String> openAIModelClassNames = combinedIndex.getIndex()
+                .getKnownClasses()
+                .stream()
+                .map(ClassInfo::name)
+                .map(DotName::toString)
+                .filter(className -> className.startsWith(OPENAI_MODELS_PACKAGE))
+                .collect(Collectors.toSet());
+
+        reflectiveClass.produce(ReflectiveClassBuildItem.builder(openAIModelClassNames.toArray(new String[0]))
+                .fields()
+                .methods()
+                .build());
+
+        // Kotlin reflection support, when quarkus-kotlin is not present to provide it
         if (capabilities.isMissing(Capability.KOTLIN)) {
-            Stream.of(JsonField.class.getName(), JsonValue.class.getName())
-                    .map(DotName::createSimple)
-                    .forEach(className -> {
-                        // Suppress quarkus-jackson adding its own reflective config for JsonDeserialize so we can add our own
-                        ignoredJsonDeserializeClass.produce(new IgnoreJsonDeserializeClassBuildItem(className));
-                        reflectiveHierarchy.produce(ReflectiveHierarchyBuildItem
-                                .builder(Type.create(className, Type.Kind.CLASS)).ignoreNested(false)
-                                .build());
-                    });
-
-            Set<String> openAIModelClassNames = combinedIndex.getIndex()
-                    .getKnownClasses()
-                    .stream()
-                    .map(ClassInfo::name)
-                    .map(DotName::toString)
-                    .filter(className -> className.startsWith(OPENAI_MODELS_PACKAGE))
-                    .collect(Collectors.toSet());
-
-            reflectiveClass.produce(ReflectiveClassBuildItem.builder(openAIModelClassNames.toArray(new String[0]))
-                    .fields()
-                    .methods()
-                    .build());
-
             nativeResourcePatterns.produce(NativeImageResourcePatternsBuildItem.builder()
                     .includeGlobs("META-INF/**/*.kotlin_module",
                             "META-INF/services/kotlin.reflect.*",
