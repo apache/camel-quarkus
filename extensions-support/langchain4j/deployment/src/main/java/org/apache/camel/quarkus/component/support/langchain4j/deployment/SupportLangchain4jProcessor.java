@@ -167,10 +167,7 @@ class SupportLangchain4jProcessor {
                 .map(ClassInfo::superClassType)
                 .map(Type::asParameterizedType)
                 .flatMap(type -> type.arguments().stream())
-                .findFirst()
-                .ifPresent(typeParameter -> {
-                    aiServiceTypes.add(typeParameter.name().toString());
-                });
+                .forEach(typeArgument -> aiServiceTypes.add(typeArgument.name().toString()));
 
         // AI service interfaces must be registered as native image proxies
         aiServiceInterfaces
