@@ -1,4 +1,5 @@
 = Extension metadata
+:description: The quarkus-extension.yaml file of a Camel Quarkus extension, which the Quarkus project generator reads, and how cq-maven-plugin generates it.
 :page-aliases: extension-metadata.adoc
 
 == `quarkus-extension.yaml`
