@@ -71,6 +71,14 @@ public class JiraResource {
     @ConfigProperty(name = "jira.issues.project-key")
     String projectKey;
 
+    // Not every Jira instance has the link type named 'Relates'
+    @ConfigProperty(name = "jira.issues.link-type", defaultValue = "Relates")
+    String linkType;
+
+    // The consumers poll Jira with JQL, so a change has to be indexed first. That takes a while on Jira Cloud.
+    @ConfigProperty(name = "jira.consumer.receive-timeout", defaultValue = "10000")
+    long receiveTimeout;
+
     @Path("/issue")
     @POST
     @Consumes(MediaType.TEXT_PLAIN)
@@ -114,7 +122,7 @@ public class JiraResource {
             uriSuffix = "jiraUpdates";
         }
 
-        Issue issue = consumerTemplate.receiveBody("seda:" + uriSuffix, 10000L, Issue.class);
+        Issue issue = consumerTemplate.receiveBody("seda:" + uriSuffix, receiveTimeout, Issue.class);
         if (issue == null) {
             return Response.noContent().build();
         }
@@ -150,7 +158,7 @@ public class JiraResource {
     @GET
     @Produces(MediaType.TEXT_PLAIN)
     public Response getIssueComment() {
-        Comment comment = consumerTemplate.receiveBody("seda:jiraComments", 10000L, Comment.class);
+        Comment comment = consumerTemplate.receiveBody("seda:jiraComments", receiveTimeout, Comment.class);
         if (comment == null) {
             return Response.noContent().build();
         }
@@ -190,7 +198,7 @@ public class JiraResource {
         Map<String, Object> headers = new HashMap<>();
         headers.put(PARENT_ISSUE_KEY, parentKey);
         headers.put(CHILD_ISSUE_KEY, childKey);
-        headers.put(LINK_TYPE, "Relates");
+        headers.put(LINK_TYPE, linkType);
 
         producerTemplate.requestBodyAndHeaders("jira:addIssueLink", null, headers);
 

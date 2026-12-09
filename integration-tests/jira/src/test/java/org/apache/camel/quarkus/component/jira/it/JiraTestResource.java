@@ -26,6 +26,9 @@ public class JiraTestResource extends WireMockTestResourceLifecycleManager {
     private static final String JIRA_ENV_USERNAME = "JIRA_USERNAME";
     private static final String JIRA_ENV_PASSWORD = "JIRA_PASSWORD";
     private static final String JIRA_ENV_ISSUES_PROJECT_KEY = "JIRA_ISSUES_PROJECT_KEY";
+    private static final String JIRA_ENV_ISSUES_LINK_TYPE = "JIRA_ISSUES_LINK_TYPE";
+    private static final String JIRA_ENV_RECEIVE_TIMEOUT = "JIRA_RECEIVE_TIMEOUT_MS";
+    private static final String JIRA_ENV_AWAIT_TIMEOUT = "JIRA_AWAIT_TIMEOUT_SECONDS";
     private static final String JIRA_ENV_OAUTH_ACCESS_TOKEN = "JIRA_OAUTH_ACCESS_TOKEN";
     private static final String JIRA_ENV_OAUTH_CONSUMER_KEY = "JIRA_OAUTH_CONSUMER_KEY";
     private static final String JIRA_ENV_OAUTH_PRIVATE_KEY = "JIRA_OAUTH_PRIVATE_KEY";
@@ -40,6 +43,9 @@ public class JiraTestResource extends WireMockTestResourceLifecycleManager {
         }
 
         options.put("jira.issues.project-key", envOrDefault(JIRA_ENV_ISSUES_PROJECT_KEY, "TEST"));
+        options.put("jira.issues.link-type", envOrDefault(JIRA_ENV_ISSUES_LINK_TYPE, "Relates"));
+        options.put("jira.consumer.receive-timeout", envOrDefault(JIRA_ENV_RECEIVE_TIMEOUT, "10000"));
+        options.put("jira.await-timeout-seconds", envOrDefault(JIRA_ENV_AWAIT_TIMEOUT, "60"));
         options.put("camel.component.jira.jira-url", jiraUrl);
 
         if (isOauth()) {
