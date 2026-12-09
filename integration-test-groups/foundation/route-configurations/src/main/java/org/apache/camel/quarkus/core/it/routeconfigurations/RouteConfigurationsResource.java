@@ -77,6 +77,20 @@ public class RouteConfigurationsResource {
         return producerTemplate.requestBody("direct:xmlOnlyOnException", null, String.class);
     }
 
+    @Path("/route-configurations/xmlOnlyTemplateOnException")
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public String xmlOnlyTemplateOnException() {
+        return producerTemplate.requestBody("direct:xmlOnlyTemplateOnException", null, String.class);
+    }
+
+    @Path("/route-configurations/xmlOnlyInterceptFrom")
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public String xmlOnlyInterceptFrom() {
+        return producerTemplate.requestBody("direct:xmlOnlyInterceptFrom", null, String.class);
+    }
+
     @Path("/route-configurations/yamlOnlyOnException")
     @GET
     @Produces(MediaType.TEXT_PLAIN)
