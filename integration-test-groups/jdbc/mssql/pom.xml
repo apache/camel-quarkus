@@ -27,7 +27,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-tests-jdbc-mssql</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-jdbc-mssql</artifactId>
     <name>Camel Quarkus :: Integration Tests :: JDBC MSSQL</name>
     <description>Integration tests for JDBC - MSSQL Database</description>
 

@@ -27,7 +27,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-tests-dataformats-json-jsonb</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-dataformats-json-jsonb</artifactId>
     <name>Camel Quarkus :: Integration Tests :: Json Dataformat Jsonb</name>
     <description>Integration tests for Jsonb Json Dataformat</description>
 

@@ -26,7 +26,7 @@
         <relativePath>../../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-test-xslt-classpath</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-xslt-classpath</artifactId>
     <name>Camel Quarkus :: Integration Tests :: Xslt Classpath</name>
     <description>Integration tests for Camel Quarkus Xslt with classpath schema</description>
 

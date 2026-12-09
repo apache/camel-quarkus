@@ -25,7 +25,7 @@
         <version>4.1.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>camel-quarkus-integration-tests-http</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-http</artifactId>
     <name>Camel Quarkus :: HTTP Integration Tests</name>
     <packaging>pom</packaging>
 

@@ -27,7 +27,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-tests-debezium-postgresql</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-debezium-postgresql</artifactId>
     <name>Camel Quarkus :: Integration Tests :: Debezium Postgresql</name>
     <description>Integration tests for Debezium - Postgresql Database</description>
 

@@ -26,7 +26,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-test-cxf-soap-client</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-cxf-soap-client</artifactId>
     <name>Camel Quarkus :: Integration Tests :: Cxf Soap Client</name>
     <description>Integration tests for Camel Quarkus CXF extension client part</description>
 

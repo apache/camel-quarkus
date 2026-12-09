@@ -26,7 +26,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-test-cxf-soap-ws-security-server</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-cxf-soap-ws-security-server</artifactId>
     <name>Camel Quarkus :: Integration Tests :: CXF SOAP WS-Security server</name>
     <description>Integration tests for Camel Quarkus CXF extension acting as SOAP server having WS-Security enabled</description>
 

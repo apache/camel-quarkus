@@ -27,7 +27,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-test-aws2-athena</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-aws2-athena</artifactId>
     <name>Camel Quarkus :: Integration Tests :: AWS 2 Athena</name>
     <description>Integration tests for Camel Quarkus AWS 2 Athena extension</description>
 

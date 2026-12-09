@@ -27,7 +27,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-tests-jdbc-mariadb</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-jdbc-mariadb</artifactId>
     <name>Camel Quarkus :: Integration Tests :: JDBC MariaDB</name>
     <description>Integration tests for JDBC - MariaDB Database</description>
 

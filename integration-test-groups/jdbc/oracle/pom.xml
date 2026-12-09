@@ -27,7 +27,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-tests-jdbc-oracle</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-jdbc-oracle</artifactId>
     <name>Camel Quarkus :: Integration Tests :: JDBC Oracle</name>
     <description>Integration tests for JDBC - Oracle Database</description>
 

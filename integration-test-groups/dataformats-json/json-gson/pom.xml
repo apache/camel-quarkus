@@ -27,7 +27,7 @@
         <relativePath>../../../poms/build-parent-it/pom.xml</relativePath>
     </parent>
 
-    <artifactId>camel-quarkus-integration-tests-dataformats-json-gson</artifactId>
+    <artifactId>camel-quarkus-integration-test-groups-dataformats-json-gson</artifactId>
     <name>Camel Quarkus :: Integration Tests :: Json Dataformat Gson</name>
     <description>Integration tests for Gson Json Dataformat</description>
 
