@@ -94,7 +94,9 @@ public interface RestOpenApiBuildTimeConfig {
         Map<String, String> additionalProperties();
 
         /**
-         * A comma separated list of OpenAPI spec locations.
+         * A comma separated list of OpenAPI spec locations. Locations without a scheme, or with the `classpath:` scheme,
+         * are resolved from the classpath. Other locations are URLs, such as `file:///path/to/openapi.json` or
+         * `https://example.com/openapi.json`. The build fails if a location cannot be found.
          *
          * @asciidoclet
          */

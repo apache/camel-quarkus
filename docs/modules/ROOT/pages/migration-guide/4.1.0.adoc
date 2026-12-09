@@ -25,3 +25,9 @@ Marking a configured augmentor `default=true` now fails the build when Easy RAG 
 `camel.health.registryEnabled=false` previously disabled all Camel health checks. It now only disables the discovery of custom health checks from the Camel registry, as with standard Apache Camel. The context, routes and consumers health checks remain enabled.
 
 To disable all Camel health checks, set `camel.health.enabled=false`.
+
+== REST OpenAPI extension changes
+
+=== Unresolvable codegen locations fail the build
+
+An entry of `quarkus.camel.openapi.codegen.locations` that could not be found was previously logged as a warning, and no models were generated for it. The build now fails instead.

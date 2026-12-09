@@ -27,6 +27,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import org.apache.camel.quarkus.component.rest.openapi.it.model.Camel;
+import org.apache.camel.quarkus.component.rest.openapi.it.model.Vegetable;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -152,5 +153,11 @@ class RestOpenapiTest {
         Class<Camel> camelClass = Camel.class;
         assertEquals(BigDecimal.class, camelClass.getDeclaredField("rating").getType());
         assertEquals(OffsetDateTime.class, camelClass.getDeclaredField("birthDate").getType());
+    }
+
+    @Test
+    void modelsGeneratedForEachCodegenLocation() throws Exception {
+        // vegetables.json is the second entry of quarkus.camel.openapi.codegen.locations
+        assertEquals(String.class, Vegetable.class.getDeclaredField("name").getType());
     }
 }
