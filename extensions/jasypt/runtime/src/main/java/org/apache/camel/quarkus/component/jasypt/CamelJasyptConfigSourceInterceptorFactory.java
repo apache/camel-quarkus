@@ -16,6 +16,7 @@
  */
 package org.apache.camel.quarkus.component.jasypt;
 
+import java.util.List;
 import java.util.OptionalInt;
 
 import io.quarkus.runtime.configuration.ConfigUtils;
@@ -60,14 +61,27 @@ public class CamelJasyptConfigSourceInterceptorFactory implements ConfigSourceIn
     }
 
     protected boolean isConfigPropertyResolvable(String name) {
+        return isActiveProfileProperty(name);
+    }
+
+    /**
+     * Whether a config property name applies to the active profiles: it has no profile prefix, or one of the profiles
+     * in its {@code %profile.} or {@code %profile1,profile2.} prefix is active.
+     */
+    static boolean isActiveProfileProperty(String name) {
         // Check if the config property name is prefixed with a profile
         if (name.startsWith("%")) {
             int firstDotPos = name.indexOf('.');
             if (firstDotPos > 1) {
-                // Determine whether the config profile prefix matches an active profile
-                return ConfigUtils.getProfiles().contains(name.substring(1, firstDotPos));
+                // Determine whether one of the config profiles in the prefix matches an active profile
+                List<String> activeProfiles = ConfigUtils.getProfiles();
+                for (String profile : name.substring(1, firstDotPos).split(",")) {
+                    if (activeProfiles.contains(profile.trim())) {
+                        return true;
+                    }
+                }
             }
-            // The config is invalid and cannot be resolved
+            // The profile is not active, or the config is invalid and cannot be resolved
             return false;
         }
         // No profile prefix so assume resolvable
