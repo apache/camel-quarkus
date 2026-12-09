@@ -17,6 +17,7 @@
 package org.apache.camel.quarkus.component.support.langchain4j.ql4j.deployment;
 
 import java.lang.reflect.Modifier;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -34,6 +35,7 @@ import io.quarkiverse.langchain4j.deployment.items.InProcessEmbeddingBuildItem;
 import io.quarkiverse.langchain4j.deployment.items.SelectedChatModelProviderBuildItem;
 import io.quarkiverse.langchain4j.deployment.items.SelectedEmbeddingModelCandidateBuildItem;
 import io.quarkiverse.langchain4j.runtime.NamedConfigUtil;
+import io.quarkus.arc.deployment.CustomScopeAnnotationsBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.deployment.UnremovableBeanBuildItem;
 import io.quarkus.deployment.annotations.BuildProducer;
@@ -106,30 +108,34 @@ class SupportLangchain4jQl4jProcessor {
     @Record(ExecutionTime.STATIC_INIT)
     void registerLangChain4jAiServiceTypesForReflection(
             CombinedIndexBuildItem combinedIndex,
+            CustomScopeAnnotationsBuildItem scopes,
             BuildProducer<SyntheticBeanBuildItem> syntheticBeans,
+            BuildProducer<UnremovableBeanBuildItem> unremovableBeans,
             QuarkusLangchain4jRecorder recorder) {
         IndexView index = combinedIndex.getIndex();
         // Guardrails are instantiated dynamically
-        Set<DotName> guardrailTypes = index.getAllKnownImplementations(InputGuardrail.class)
-                .stream()
+        Set<ClassInfo> guardrails = new HashSet<>(index.getAllKnownImplementations(InputGuardrail.class));
+        guardrails.addAll(index.getAllKnownImplementations(OutputGuardrail.class));
+        guardrails.addAll(index.getAllKnownSubclasses(JSON_EXTRACTOR_OUTPUT_GUARDRAIL));
+
+        // Guardrails that declare a scope on the class are already beans. They are kept as they are, so that their
+        // scope and injection points apply. They are looked up programmatically, so they must not be removed as unused.
+        Set<String> guardrailBeans = guardrails.stream()
+                .filter(scopes::isScopeDeclaredOn)
+                .map(guardrail -> guardrail.name().toString())
+                .collect(Collectors.toSet());
+        if (!guardrailBeans.isEmpty()) {
+            unremovableBeans.produce(UnremovableBeanBuildItem.beanClassNames(guardrailBeans));
+        }
+
+        Set<DotName> guardrailTypes = guardrails.stream()
                 .filter(SupportLangchain4jQl4jProcessor::isPublicNoArgInstantiable)
                 .map(ClassInfo::name)
                 .collect(Collectors.toSet());
 
-        index.getAllKnownImplementations(OutputGuardrail.class)
-                .stream()
-                .filter(SupportLangchain4jQl4jProcessor::isPublicNoArgInstantiable)
-                .map(ClassInfo::name)
-                .forEach(guardrailTypes::add);
-
-        index.getAllKnownSubclasses(JSON_EXTRACTOR_OUTPUT_GUARDRAIL)
-                .stream()
-                .filter(SupportLangchain4jQl4jProcessor::isPublicNoArgInstantiable)
-                .map(ClassInfo::name)
-                .forEach(guardrailTypes::add);
-
         guardrailTypes.stream()
                 .filter(s -> !s.equals(JSON_EXTRACTOR_OUTPUT_GUARDRAIL))
+                .filter(s -> !guardrailBeans.contains(s.toString()))
                 .forEach(s -> {
                     try {
                         Class<Guardrail<?, ?>> guardrailClass;
