@@ -1,0 +1,25 @@
+{
+  "id": "b563d9c5-4734-45df-886e-9ba6bcbde1e9",
+  "name": "api_chat",
+  "request": {
+    "url": "/api/chat",
+    "method": "POST",
+    "bodyPatterns": [
+      {
+        "equalToJson": "{\n  \"model\" : \"orca-mini\",\n  \"messages\" : [ {\n    \"role\" : \"user\",\n    \"content\" : \"Say hello.\"\n  } ],\n  \"options\" : {\n    \"temperature\" : 0.0,\n    \"top_k\" : 40,\n    \"top_p\" : 0.9,\n    \"stop\" : [ ]\n  },\n  \"stream\" : false,\n  \"tools\" : [ ]\n}",
+        "ignoreArrayOrder": true,
+        "ignoreExtraElements": true
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "body": "{\"model\":\"orca-mini\",\"message\":{\"role\":\"assistant\",\"content\":\" Hello! I am here to assist you in any way I can. What do you need help with today?\"},\"done\":true,\"done_reason\":\"stop\"}",
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  "uuid": "b563d9c5-4734-45df-886e-9ba6bcbde1e9",
+  "persistent": true,
+  "insertionIndex": 2
+}
