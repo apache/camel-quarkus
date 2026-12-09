@@ -30,4 +30,4 @@ To disable all Camel health checks, set `camel.health.enabled=false`.
 
 === Unresolvable codegen locations fail the build
 
-An entry of `quarkus.camel.openapi.codegen.locations` that could not be found was previously logged as a warning, and no models were generated for it. The build now fails instead.
+An entry of `quarkus.camel.openapi.codegen.locations` that could not be resolved was previously logged as a warning, and no models were generated for it. The build now fails instead. This includes entries that were never supported, such as classpath resources inside jar files and remote URLs like `https:`.

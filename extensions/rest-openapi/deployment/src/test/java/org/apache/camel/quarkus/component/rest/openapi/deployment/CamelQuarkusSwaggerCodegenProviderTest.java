@@ -23,12 +23,10 @@ import io.quarkus.bootstrap.prebuild.CodeGenException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -43,40 +41,27 @@ class CamelQuarkusSwaggerCodegenProviderTest {
     }
 
     @Test
-    void resolveClasspathLocationInJar() throws Exception {
-        String resolved = CamelQuarkusSwaggerCodegenProvider.resolveLocation("org/apache/camel/CamelContext.class");
-        assertTrue(resolved.startsWith("jar:file:"), resolved);
-    }
-
-    @Test
     void resolveFileLocation(@TempDir Path tempDir) throws Exception {
         Path spec = Files.writeString(tempDir.resolve("spec.yaml"), "openapi: 3.0.3");
-        assertEquals(spec.toAbsolutePath().toString(),
-                CamelQuarkusSwaggerCodegenProvider.resolveLocation(spec.toUri().toString()));
+        String expected = spec.toAbsolutePath().toString();
+        assertEquals(expected, CamelQuarkusSwaggerCodegenProvider.resolveLocation(spec.toUri().toString()));
+        assertEquals(expected, CamelQuarkusSwaggerCodegenProvider.resolveLocation("file:" + spec.toUri().getPath()));
     }
 
     @Test
-    void resolveRemoteLocation() throws Exception {
-        String location = "https://example.com/openapi.json";
-        assertEquals(location, CamelQuarkusSwaggerCodegenProvider.resolveLocation(location));
+    void classpathLocationInJarIsNotSupported() {
+        CodeGenException e = assertThrows(CodeGenException.class,
+                () -> CamelQuarkusSwaggerCodegenProvider.resolveLocation("org/apache/camel/CamelContext.class"));
+        assertTrue(e.getMessage().contains("not supported"), e.getMessage());
     }
 
     @ParameterizedTest
-    @CsvSource({
-            "https://example.com/openapi.json,https://example.com/openapi.json",
-            "https://user:secret@example.com/openapi.json?token=secret#part,https://example.com/openapi.json",
-            "jar:https://user:secret@example.com/specs.jar!/openapi.json,jar:https://example.com/specs.jar!/openapi.json",
-            "openapi/test-spec.json,openapi/test-spec.json" })
-    void redactLocation(String location, String expected) {
-        assertEquals(expected, CamelQuarkusSwaggerCodegenProvider.redact(location));
-    }
-
-    @Test
-    void invalidLocationMessageIsRedacted() {
+    @ValueSource(strings = { "https://user:secret@example.com/openapi.json?token=secret", "ftp://example.com/openapi.json" })
+    void remoteLocationIsNotSupported(String location) {
         CodeGenException e = assertThrows(CodeGenException.class,
-                () -> CamelQuarkusSwaggerCodegenProvider.resolveLocation("https://example.com/open api.json?token=secret"));
+                () -> CamelQuarkusSwaggerCodegenProvider.resolveLocation(location));
+        assertTrue(e.getMessage().contains("not supported"), e.getMessage());
         assertFalse(e.getMessage().contains("secret"), e.getMessage());
-        assertNull(e.getCause());
     }
 
     @ParameterizedTest
