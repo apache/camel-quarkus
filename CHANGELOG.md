@@ -18,6 +18,253 @@
 -->
 # Changelog
 
+## 4.0.0
+
+* Fixes #9233. Use container host instead of localhost in CyberarkVaultTestResource by @jiriOndrusek-agent in https://github.com/apache/camel-quarkus/pull/9234
+* Fix SFTP tests running using hardcoded localhost to be able to use remote docker by @gansheer in https://github.com/apache/camel-quarkus/pull/9236
+* Bump org.jolokia:jolokia-agent-jvm from 2.6.2 to 2.6.3 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9239
+* Skip MinIO testing unless minio.container.image property is provided by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9241
+* Upgrade Quarkus Qpid JMS to 2.14.0 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9240
+* Fixes #9243: Document auto discover ObjectMapper for REST DSL in Jackson extension by @SatyamPandey-07 in https://github.com/apache/camel-quarkus/pull/9244
+* Fixes #9237. Add test coverage for OpenAI route-based tools via ai-tool by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9238
+* Generated sources regen for SBOM by @github-actions[bot] in https://github.com/apache/camel-quarkus/pull/9245
+* Next is 4.0.0-SNAPSHOT by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9246
+* Bump com.gradle:develocity-maven-extension from 2.5.0 to 2.6.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9249
+* Bump quarkiverse-langchain4j.version from 1.13.3 to 1.14.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9248
+* Bump org.apache.maven.plugins:maven-deploy-plugin from 3.1.4 to 3.2.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9177
+* Fixes #9251. Use SQL Server 2022 image on FIPS by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9253
+* Upgrade Quarkus to 3.40.1 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9254
+* Add changelog for 3.40.0 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9258
+* Document Camel Quarkus build items #2900 by @AzazelSensei in https://github.com/apache/camel-quarkus/pull/9101
+* Surface Azure Service Bus send failures in AzureServiceBusTest (#9257) by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9259
+* Require JDK 21 as the minimum supported Java version by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9260
+* Bump cq-plugin.version from 4.28.0 to 4.28.1 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9265
+* Upgrade hyperfoil-maven-plugin to 0.29.3 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9267
+* Generated sources regen for SBOM by @github-actions[bot] in https://github.com/apache/camel-quarkus/pull/9272
+* Use Infinispan as the embedding store for langchain4j-embeddingstore-ql4j tests by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9274
+* Bump io.quarkiverse.artemis:quarkus-artemis-bom from 3.14.3 to 3.15.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9279
+* Bump quarkiverse-langchain4j.version from 1.14.0 to 1.14.1 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9276
+* Bump quarkiverse-cxf.version from 3.40.0 to 3.40.2 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9277
+* Bump io.quarkiverse.amazonservices:quarkus-amazon-services-bom from 3.22.1 to 3.23.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9275
+* Bump quarkiverse-mcp-server.version from 2.0.1 to 2.0.2 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9278
+* Remove dependency on xalan:xalan by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9268
+* Upgrade to Scalpel 0.4.3 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9283
+* Bump quarkiverse-fory.version from 1.6.0 to 1.7.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9284
+* Remove the avro-rpc extension by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9281
+* Use the ubuntu-22.04 based SQL Server 2025 test image by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9286
+* Remove the TCCL workaround from MockBackendUtils by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9288
+* Add missing support-httpclient5 dependencies to a2a extension by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9287
+* Upgrade Floci container image to 2.2.0 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9293
+* Upgrade Debezium to 3.7.0.Final by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9273
+* Migrate AWS2 Athena, EventBridge and Translate integration tests by @ramu11 in https://github.com/apache/camel-quarkus/pull/9291
+* Fixes #9297. Replace the shaded grpc & netty in milvus-sdk-java with the Quarkus provided dependencies by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9298
+* Bump sshd-sftp to full bom dependency by @gansheer in https://github.com/apache/camel-quarkus/pull/9295
+* Exclude jackson 3 dependencies from opensearch and elasticsearch by @aldettinger in https://github.com/apache/camel-quarkus/pull/9303
+* Generated sources regen for SBOM by @github-actions[bot] in https://github.com/apache/camel-quarkus/pull/9306
+* Remove deprecated camel-quarkus-junit5 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9304
+* Filter the examples matrix before starting the examples-tests job by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9301
+* Remove pr-validate workflow by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9307
+* Fix quarkus.camel.cli.enabled=false not disabling the CLI connector by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9312
+* Fixes #9313. Honor camel.main.jmxManagementNamePattern in the management extension by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9314
+* Document and test Avro trusted classes for the Salesforce Pub / Sub API by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9316
+* Fixes #9091. Register PDFBox's resource directory for native mode by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9324
+* Reduce OpenAI extension native reflection registrations by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9325
+* Prevent jpa tests from starting multiple container instances when quarkus.datasource.devservices.image-name is overridden by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9327
+* Fixes #9323. Embed FontBox CMaps in the pdf native image by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9326
+* Bump actions/upload-artifact from 7.0.1 to 7.0.2 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9329
+* Bump com.microsoft.graph:microsoft-graph from 6.70.0 to 6.71.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9330
+* Bump quarkiverse-cxf.version from 3.40.2 to 3.40.3 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9331
+* Bump quarkiverse-mcp-server.version from 2.0.2 to 2.0.3 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9332
+* Add annotation based testing with @CamelQuarkusTest by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9328
+* Use RSA 1.5 key wrap in WS-SecurityPolicy server tests on FIPS by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9334
+* Fix OpenAI integration tests against real and OpenAI compatible services by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9337
+* Upgrade Camel to 4.23.0 by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9315
+* Remove xref for the removed wasm language by @davsclaus in https://github.com/apache/camel-quarkus/pull/9345
+* Generated sources regen for SBOM by @github-actions[bot] in https://github.com/apache/camel-quarkus/pull/9346
+* Bump quarkiverse-minio.version from 3.9.1 to 3.9.2 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9344
+* Split the testing user guide into separate pages by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9338
+* Fixes #9299: Publish outputSchema and structuredContent for ai-tool routes over MCP by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9341
+* fixes #9087: Native PDF parsing support in camel-quarkus-tika by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9343
+* Make OpenaiChatTest.chatWithImage produce more consistent results across LLMs and models by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9349
+* Bump actions/setup-java from 6.0.1 to 6.1.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9350
+* Bump org.amqphub.quarkus:quarkus-qpid-jms-bom from 2.14.0 to 2.14.1 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9352
+* Bump cq-plugin.version from 4.28.1 to 4.28.3 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9353
+* Bump quarkiverse-langchain4j.version from 1.14.1 to 1.14.2 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9351
+* Fix dead Quartz and OpenShift links in extension docs by @NotAFlightRisk in https://github.com/apache/camel-quarkus/pull/9367
+* Quarkus Agent MCP support: built-in skills and Dev MCP tools by @zbendhiba in https://github.com/apache/camel-quarkus/pull/9336
+* Upgrade Quarkus to 4.0.0.Beta1 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9365
+* Register Agroal flush for reflection and test SQL / JDBC secret rotation pool eviction by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9369
+* Add route diagram dumping to @CamelQuarkusTest by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9371
+* Reorganise camel-quarkus-core deployment build steps by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9372
+* Use RSA 1.5 key wrap in the programmatic STS tests on FIPS by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9375
+* Test micrometer-observability tracing alongside quarkus-observation @Observed beans by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9378
+* Undeprecate quarkus.camel.cluster.file.enabled and quarkus.camel.cluster.kubernetes.enabled by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9379
+* Remove unused camel-quarkus-support-aws by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9380
+* Use WireMock for Dropbox integration tests by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9382
+* Fix SSL exception detection in splunk-hec test by @llowinge in https://github.com/apache/camel-quarkus/pull/9383
+* Remove mockbackend logs when test containers are used by @llowinge in https://github.com/apache/camel-quarkus/pull/9384
+* Bump com.gradle:develocity-maven-extension from 2.6.0 to 2.6.1 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9387
+* Fixes #9300. Add ai-resource extension and serve ai-resource routes as MCP resources by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9368
+* Add Camel Dev UI errors page by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9386
+* Generated sources regen for SBOM by @github-actions[bot] in https://github.com/apache/camel-quarkus/pull/9389
+* Fixes #9152. Compose the langchain4j-ingest pipelines from the catalog Kamelets by @jiriOndrusek-agent in https://github.com/apache/camel-quarkus/pull/9339
+* Test XSLT extension functions defined in the application by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9393
+* Bump org.jolokia:jolokia-agent-jvm from 2.6.3 to 2.6.4 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9395
+* Bump com.microsoft.graph:microsoft-graph from 6.71.0 to 6.72.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9396
+* Bump cq-plugin.version from 4.28.3 to 4.29.1 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9397
+* Bump okhttp.version from 4.12.0 to 4.12.1 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9398
+* Bump micrometer-tracing.version from 1.7.1 to 1.7.2 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9399
+* Update LTS workflow with active release streams by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9400
+* Fixes #9280. Add filter.* and modality=media to langchain4j-ingest by @jiriOndrusek-agent in https://github.com/apache/camel-quarkus/pull/9340
+* Upgrade com.rabbitmq:amqp-client to 5.37.0 to address CVEs by @ppalaga in https://github.com/apache/camel-quarkus/pull/9404
+* SDKMAN is not able to install java 21.0.12+1.1-tem  by @ppalaga in https://github.com/apache/camel-quarkus/pull/9405
+* Generated sources regen for SBOM by @github-actions[bot] in https://github.com/apache/camel-quarkus/pull/9416
+* Bump quarkiverse-groovy.version from 3.38.2 to 3.40.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9402
+* Bump quarkiverse-mcp-server.version from 2.0.3 to 2.0.4 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9408
+* mcp-server : Document the mcp-server extension as streamable HTTP onl… by @aldettinger in https://github.com/apache/camel-quarkus/pull/9409
+* Bump quarkiverse-mybatis.version from 2.4.2 to 2.4.3 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9415
+* Fixes #9410: Stabilize Langchain4jIngestFilterIT by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9411
+* Build upstream modules for incremental extensions-support tests by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9418
+* Upgrade to Quarkus 4.0.0.Beta2 and Quarkus CXF 4.0.0.Beta2 by @ppalaga in https://github.com/apache/camel-quarkus/pull/9413
+* Fixes #9390. Avoid eager loading of all Camel service classes at startup by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9391
+* Fixes #9261. Make Debezium extensions more resilient to version upgrades by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9401
+* Manage java-jwt 4.6.2 in camel-quarkus-bom by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9403
+* Bump quarkiverse-jackson-jq.version from 2.6.1 to 2.6.3 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9422
+* Bump cq-plugin.version from 4.29.1 to 4.29.2 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9423
+* Bump io.quarkiverse.artemis:quarkus-artemis-bom from 4.0.0.Beta1 to 4.0.0.Beta2 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9431
+* Fixes #9429. Run dev mode tests in a separate JVM per test class by @gansheer in https://github.com/apache/camel-quarkus/pull/9430
+* Fixes #9361. Remove Vert.x ClientMultipartFormUpload runtime-init workaround by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9435
+* Fixes #9319. Re-enable Salesforce tests by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9436
+* Remove camel-quarkus-support-retrofit by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9437
+* Remove camel-quarkus-support-webhook by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9438
+* Remove camel-quarkus-support-consul-client by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9439
+* fix: handle unnamed beans by @gansheer in https://github.com/apache/camel-quarkus/pull/9432
+* Fixes #9392: Register Tika chardetect models and enable native charsets by @gansheer in https://github.com/apache/camel-quarkus/pull/9441
+* Upgrade Quarkus to 4.0.0.Beta3 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9442
+* Manage com.github.jknack:handlebars  by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9452
+* Generated sources regen for SBOM by @github-actions[bot] in https://github.com/apache/camel-quarkus/pull/9460
+* Make the tests runnable on FIPS with Red Hat JDK 25 (JVM mode) by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9440
+* Fixes #9443. Generate cxf-soap-ws-trust test keystores without MAC for RHEL FIPS by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9444
+* Bump org.jolokia:jolokia-agent-jvm from 2.6.4 to 2.6.5 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9449
+* Bump com.unboundid:unboundid-ldapsdk from 7.0.5 to 7.0.6 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9451
+* ci: limit fetch-depth to jobs that do not need git history by @gansheer in https://github.com/apache/camel-quarkus/pull/9446
+* mcp-server: Improve the MCP tool integration test coverage by @aldettinger in https://github.com/apache/camel-quarkus/pull/9458
+* Bump actions/setup-java from 6.1.0 to 6.2.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9465
+* Bump peter-evans/create-pull-request from 8.1.1 to 8.1.2 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9466
+* Bump io.debezium:debezium-bom from 3.7.0.Final to 3.7.1.Final by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9467
+* Bump org.codehaus.mojo:build-helper-maven-plugin from 3.6.2 to 3.7.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9468
+* Set stable support status for a2a, ai-tool and mcp-server by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9469
+* Bump eu.maveniverse.maven.scalpel:extension from 0.4.3 to 0.5.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9450
+* Manage objenesis 3.6, add more Flink tests by @ppalaga in https://github.com/apache/camel-quarkus/pull/9473
+* Remove camel-quarkus-support-reactor-netty by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9474
+* Move AzureCoreSupportProcessor to the azure-core package by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9475
+* Bump quarkiverse-langchain4j.version from 2.0.0.Beta2 to 2.0.0.Beta3 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9477
+* Upgrade org.json to 20260814 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9481
+* Autowire the Quarkus Qute Engine into QuteComponent by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9483
+* Remove zstd-jni dependency from camel-quarkus-zipfile by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9479
+* Exclude top-level .github config files from Scalpel change detection by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9484
+* Stabilize flaky OpenAI structuredOutputWithSchemaResource method by @bhavani111 in https://github.com/apache/camel-quarkus/pull/9487
+* Make CamelMain argument and shutdown config runtime configurable by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9485
+* Merge platform-http-proxy-ssl into platform-http-proxy by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9486
+* Resolve CamelQuteResourceUri templates from the existing endpoint engine by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9489
+* Upgrade Quarkus to 4.0.0.CR1 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9490
+* Add tests for IncrementalBuildMojo and fix JVM-only test detection gaps by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9491
+* Remove xref for the removed ognl language by @davsclaus in https://github.com/apache/camel-quarkus/pull/9494
+* Bump org.codehaus.mojo:build-helper-maven-plugin from 3.7.0 to 3.8.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9495
+* Bump org.codehaus.mojo:keytool-maven-plugin from 2.0.2 to 2.1.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9496
+* Incremental build: only include source consumers of an aggregator when their sources changed by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9492
+* Bump org.codehaus.mojo:exec-maven-plugin from 3.6.4 to 3.7.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9497
+* Remove redundant directory change in release guide dist repo cleanup steps by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9500
+* Add changelog for 3.33.4 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9501
+* Fix two stale doc paths in AGENTS.md by @vishwakulkarni in https://github.com/apache/camel-quarkus/pull/9504
+* Generated sources regen for SBOM by @github-actions[bot] in https://github.com/apache/camel-quarkus/pull/9505
+* Bump peter-evans/create-pull-request from 8.1.2 to 8.1.3 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9503
+* Add changelog for 3.40.1 by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9507
+* Remove redundant native image registrations from extension build steps by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9502
+* Work around camel-jpa Jakarta Persistence 4 binary incompatibilities by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9508
+* Bump quarkiverse-langchain4j.version from 2.0.0.Beta3 to 2.0.0.Beta4 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9510
+* Bump io.quarkiverse.micrometer.registry:quarkus-micrometer-registry-jmx from 3.7.0 to 3.8.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9511
+* Bump io.quarkiverse.artemis:quarkus-artemis-bom from 4.0.0.Beta2 to 4.0.0.CR1 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9512
+* Bump quarkiverse-cxf.version from 4.0.0.Beta2 to 4.0.0.CR1 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9514
+* Fixes #9515. Improve tls-registry support for components that build their own key and trust managers by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9516
+* Move aws-bedrock tests to integration-test-groups/aws2 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9517
+* Bump actions/setup-java from 6.2.0 to 6.3.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9519
+* mcp-server: test and document MCP protocol version 2026-07-28 by @Croway in https://github.com/apache/camel-quarkus/pull/9523
+* Add release guide notes to update generated files after patch releases by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9526
+* Add component model and option lookup helpers to BuildTimeCamelCatalog by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9525
+* Upgrade Quarkus to 4.0.0 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9527
+* Upgrade quarkus-micrometer-registry-jmx to 4.0.0.CR1 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9531
+* Fix flaky TlsRegistryMutualTlsTest.callWithoutClientCertificateIsRejected by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9533
+* Temporarily remove Quarkus Keycloak admin client from keycloak extension due to #9528 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9536
+* Upgrade quarkus-jgit to 4.0.0 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9538
+* Move OptaPlanner extension to extensions-jvm and integration-tests-jvm by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9540
+* Remove redundant build time code from hazelcast extension by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9542
+* Documentation audit: remove stale content and fix incorrect statements by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9546
+* Upgrade quarkus-jsch to 4.0.0 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9539
+* Generated sources regen for SBOM by @github-actions[bot] in https://github.com/apache/camel-quarkus/pull/9549
+* ai-tool: add missing tests by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9541
+* ai-tool: fix usage documentation by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9543
+* Lock camel-website yarn dependencies in PR doc validation workflow by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9551
+* Fixes #9544. ai-tool: resolve @CamelAiTools tag from the AI service request by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9547
+* Bump com.microsoft.graph:microsoft-graph from 6.72.0 to 6.74.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9561
+* Bump com.datastax.oss.quarkus:cassandra-quarkus-bom from 1.4.1 to 1.5.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9560
+* rocketmq: Exclude unused OpenTelemetry SDK and exporters by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9563
+* Update telegram.adoc by @rhaetor in https://github.com/apache/camel-quarkus/pull/9564
+* Bump quarkiverse-langchain4j.version from 2.0.0.Beta4 to 2.0.0.CR1 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9567
+* Warn when @CamelAiTools is not on a @RegisterAiService interface by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9565
+* ai-tool: test the Camel agent exclusion and nested argSchema, document hints by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9566
+* Upgrade Quarkus to 4.0.1 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9571
+* cxf-soap: depend on camel-quarkus-support-jaxb by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9572
+* Filter incremental examples build on affected artifact IDs from the Scalpel report by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9573
+* aws2-kinesis: Manage com.squareup.wire:wire-runtime to remediate CVE-2026-45799 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9568
+* Upgrade Quarkus Fory to 2.0.0 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9574
+* Upgrade Quarkus CXF to 4.0.0 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9575
+* Upgrade Quarkus Pooled JMS to 3.0.0 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9576
+* Upgrade Quarkus MyBatis to 3.0.0 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9577
+* Upgrade Quarkus Groovy to 4.0.0 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9578
+* Test Oracle and DB2 JDBC drivers outside of grouped native builds by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9580
+* Bump io.swagger.codegen.v3:swagger-codegen-generators from 1.0.62 to 1.0.63 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9581
+* Bump quarkiverse-mcp-server.version from 2.0.4 to 2.1.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9582
+* Upgrade Quarkus Freemarker to 2.0.0 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9584
+* Make SimpleFunction beans unremovable and test Simple custom functions by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9586
+* Generated sources regen for SBOM by @github-actions[bot] in https://github.com/apache/camel-quarkus/pull/9589
+* Give each Camel Dev UI console stream its own options and lifecycle by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9588
+* Upgrade Quarkus Amazon Services to 4.0.0 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9590
+* Upgrade Quarkus LangChain4j to 2.0.0 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9591
+* Make Camel SPI beans looked up by type unremovable by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9592
+* Add Camel Dev UI trace and message history pages by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9595
+* Upgrade IBM MQ container image to 10.0.1.0-r2 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9596
+* Bump quarkiverse-minio.version from 3.9.2 to 3.9.3 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9598
+* Bump eu.maveniverse.maven.scalpel:extension from 0.5.0 to 0.5.1 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9597
+* spring-rabbitmq: initialize the Netty frame handler classes at run time by @jiriOndrusek-agent in https://github.com/apache/camel-quarkus/pull/9594
+* Make the ai-tool Ollama tests deterministic and allow an external Ollama by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9600
+* Exclude Conscrypt from the Google extensions by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9612
+* Make aws-crt optional for camel-quarkus-aws2-s3 by @Croway in https://github.com/apache/camel-quarkus/pull/9605
+* Replace account key with account name according to Camel documentation by @tveskrna in https://github.com/apache/camel-quarkus/pull/9607
+* Fix FHIR R5 native build and exclude plantuml-mit by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9609
+* Skip guardrail classes without a no-arg constructor in langchain4j-ql4j by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9614
+* Update cassandra autogeneratedBomEntryTransformation GAVs to org.apache.cassandra by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9616
+* Upgrade camel to 4.24.0 by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9593
+* Add a Camel Dev UI expression evaluator page by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9603
+* Bump org.codehaus.mojo:build-helper-maven-plugin from 3.8.0 to 3.9.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9618
+* Bump org.codehaus.mojo:exec-maven-plugin from 3.7.0 to 3.8.0 by @dependabot[bot] in https://github.com/apache/camel-quarkus/pull/9619
+* Fixes #9362. Re-enable mcp-server and openai tests by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9621
+* mcp-server: cover ai-resource routes clashing with @Resource resources by @aldettinger in https://github.com/apache/camel-quarkus/pull/9535
+* Use IngestIdFilter and handle FILTERED in langchain4j-ingest by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9428
+* xslt-saxon: document how to allow the file scheme after Camel 4.22 by @JiriOndrusek in https://github.com/apache/camel-quarkus/pull/9622
+* Clone quarkus from the main branch for push and scheduled workflow events by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9623
+* Fixes #8640. Add route diagram dumping to CamelQuarkusTestSupport by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9624
+* Fixes #9459. Add camel-quarkus-chaos JVM-only extension by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9625
+* Fixes #9550. Add camel-quarkus-xsd-json extension by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9626
+* Fixes #7936. Remove Saxon-HE workaround for FOP on JDK 25 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9627
+* Disable not needed network egress from IT tests by @llowinge in https://github.com/apache/camel-quarkus/pull/9628
+* Use a random password for the tls-registry in-memory key store by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9629
+* Upgrade Quarkus Groovy to 4.0.1 by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9631
+* Avoid zipping the already compressed Maven repo CI artifact by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9630
+* ci: Disable PDFBox font-cache-building tests on Windows CI runners by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9632
+
+**Full Changelog**: https://github.com/apache/camel-quarkus/compare/3.40.1...4.0.0
+
 ## 3.40.1
 
 * [3.40.x] Backports by @jamesnetherton in https://github.com/apache/camel-quarkus/pull/9247
