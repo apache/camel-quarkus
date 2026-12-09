@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -90,6 +91,22 @@ public class XsltTest {
 
         Assertions.assertEquals(
                 "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><classpath-xsl subject=\"Hey\"><cheese><mail><subject>Hey</subject><body>Hello world!</body></mail></cheese></classpath-xsl>",
+                actual);
+    }
+
+    @ParameterizedTest
+    @CsvSource(value = { "xslt,''", "xslt,classpath:", "xslt-saxon,''", "xslt-saxon,classpath:" })
+    public void xsltClasspathScheme(String component, String scheme) {
+        final String actual = RestAssured.given()
+                .queryParam("scheme", scheme)
+                .body(BODY)
+                .post("/xml/" + component + "/classpath-scheme")
+                .then()
+                .statusCode(200)
+                .extract().body().asString().trim().replaceAll(">\\s+<", "><");
+
+        Assertions.assertEquals(
+                "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><classpath-scheme-xsl subject=\"Hey\"><cheese><mail><subject>Hey</subject><body>Hello world!</body></mail></cheese></classpath-scheme-xsl>",
                 actual);
     }
 

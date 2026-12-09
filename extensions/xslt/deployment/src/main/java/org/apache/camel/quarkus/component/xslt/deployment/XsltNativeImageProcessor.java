@@ -28,10 +28,10 @@ import io.quarkus.deployment.builditem.nativeimage.NativeImageResourceBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
 import org.apache.camel.quarkus.component.xslt.CamelXsltConfig;
 import org.apache.camel.quarkus.component.xslt.CamelXsltTransformerFactory;
+import org.apache.camel.quarkus.component.xslt.RuntimeUriResolver;
 import org.apache.camel.support.ResourceHelper;
 
 class XsltNativeImageProcessor {
-    public static final String CLASSPATH_SCHEME = "classpath:";
 
     /** The packages of the JDK's XSLT implementation that translets compiled at build time depend on */
     private static final List<String> TRANSLET_DEPENDENCY_PACKAGES = List.of(
@@ -76,9 +76,9 @@ class XsltNativeImageProcessor {
         for (String source : sources) {
             String scheme = ResourceHelper.getScheme(source);
 
-            if (Objects.isNull(scheme) || Objects.equals(scheme, CLASSPATH_SCHEME)) {
-                if (Objects.equals(scheme, CLASSPATH_SCHEME)) {
-                    source = source.substring(CLASSPATH_SCHEME.length() + 1);
+            if (Objects.isNull(scheme) || Objects.equals(scheme, RuntimeUriResolver.CLASSPATH_SCHEME)) {
+                if (Objects.equals(scheme, RuntimeUriResolver.CLASSPATH_SCHEME)) {
+                    source = source.substring(RuntimeUriResolver.CLASSPATH_SCHEME.length());
                 }
                 paths.add(source);
             }

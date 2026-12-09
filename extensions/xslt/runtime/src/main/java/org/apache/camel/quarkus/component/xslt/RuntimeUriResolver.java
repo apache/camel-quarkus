@@ -31,6 +31,8 @@ import javax.xml.transform.stream.StreamSource;
  */
 public class RuntimeUriResolver implements URIResolver {
 
+    public static final String CLASSPATH_SCHEME = "classpath:";
+
     private static final StreamSource FAKE_SOURCE = new StreamSource(new InputStream() {
         @Override
         public int read() throws IOException {
@@ -61,7 +63,18 @@ public class RuntimeUriResolver implements URIResolver {
      *             {@code null} if the given XSLT resource was not compiled to a translet at build time.
      */
     public String getTransletClassName(String uri) {
-        return uriToTransletName.get(uri);
+        return uriToTransletName.get(normalize(uri));
+    }
+
+    /**
+     * Scheme-less URIs are classpath URIs, so the {@code classpath:} scheme is dropped to match a template whether or
+     * not the scheme was used in {@code quarkus.camel.xslt.sources} or in the endpoint URI.
+     */
+    static String normalize(String uri) {
+        if (uri != null && uri.startsWith(CLASSPATH_SCHEME)) {
+            return uri.substring(CLASSPATH_SCHEME.length());
+        }
+        return uri;
     }
 
     /**
@@ -71,7 +84,7 @@ public class RuntimeUriResolver implements URIResolver {
         private Map<String, String> uriMap = new LinkedHashMap<String, String>();
 
         public Builder entry(String templateUri, String transletClassName) {
-            uriMap.put(templateUri, transletClassName);
+            uriMap.put(normalize(templateUri), transletClassName);
             return this;
         }
 

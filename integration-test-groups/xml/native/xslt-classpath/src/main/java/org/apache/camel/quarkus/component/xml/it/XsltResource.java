@@ -68,6 +68,16 @@ public class XsltResource {
         return producerTemplate.requestBody(component + ":xslt/classpath-transform.xsl?output=" + output, body, String.class);
     }
 
+    @Path("/{component}/classpath-scheme")
+    @POST
+    @Produces(MediaType.TEXT_PLAIN)
+    public String classpathScheme(@PathParam("component") String component,
+            @QueryParam("scheme") @DefaultValue("") String scheme, String body) {
+        // The template is configured with the classpath: scheme in quarkus.camel.xslt.sources
+        return producerTemplate.requestBody(component + ":" + scheme + "xslt/classpath-scheme-transform.xsl", body,
+                String.class);
+    }
+
     @Path("/{component}/include")
     @POST
     @Produces(MediaType.TEXT_PLAIN)
