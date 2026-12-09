@@ -18,18 +18,20 @@ package org.apache.camel.quarkus.component.langchain4j.embeddings.it;
 
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.hamcrest.Matchers.is;
 
 @QuarkusTest
 class Langchain4jEmbeddingsTest {
 
-    @Test
-    void createTextEmbeddings() {
+    @ParameterizedTest
+    @ValueSource(strings = { "all-minilm-l6-v2", "bge-small-en-v15-q" })
+    void createTextEmbeddings(String model) {
         RestAssured.given()
                 .body("Hello World")
-                .post("/langchain4j-embeddings/create")
+                .post("/langchain4j-embeddings/create/" + model)
                 .then()
                 .statusCode(200)
                 .body(

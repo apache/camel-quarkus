@@ -304,9 +304,14 @@ class SupportLangchain4jProcessor {
             // Native image resources for embeddings tokenizer metadata
             String prefix = "langchain4j-embeddings-";
             if (artifactId.startsWith(prefix)) {
-                String embeddingLibType = artifactId.substring(prefix.length());
-                nativeImageResource.produce(new NativeImageResourceBuildItem(embeddingLibType + ".onnx"));
-                nativeImageResource.produce(new NativeImageResourceBuildItem(embeddingLibType + "-tokenizer.json"));
+                // The file names do not always match the artifactId (E.g. bge-small-en-v1.5.onnx in bge-small-en-v15)
+                dependency.getContentTree().walk(visit -> {
+                    String resourceName = visit.getResourceName();
+                    if (!resourceName.contains("/")
+                            && (resourceName.endsWith(".onnx") || resourceName.endsWith("-tokenizer.json"))) {
+                        nativeImageResource.produce(new NativeImageResourceBuildItem(resourceName));
+                    }
+                });
             }
         }
     }

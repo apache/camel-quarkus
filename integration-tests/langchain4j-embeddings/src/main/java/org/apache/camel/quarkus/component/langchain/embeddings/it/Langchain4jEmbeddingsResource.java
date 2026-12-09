@@ -19,12 +19,15 @@ package org.apache.camel.quarkus.component.langchain.embeddings.it;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.embedding.onnx.allminilml6v2.AllMiniLmL6V2EmbeddingModel;
+import dev.langchain4j.model.embedding.onnx.bgesmallenv15q.BgeSmallEnV15QuantizedEmbeddingModel;
 import io.quarkus.vertx.http.runtime.devmode.Json;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.inject.Named;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -41,17 +44,24 @@ public class Langchain4jEmbeddingsResource {
     ProducerTemplate producerTemplate;
 
     @jakarta.enterprise.inject.Produces
-    EmbeddingModel embeddingModel() {
+    @Named("allMiniLmL6V2EmbeddingModel")
+    EmbeddingModel allMiniLmL6V2EmbeddingModel() {
         return new AllMiniLmL6V2EmbeddingModel();
     }
 
-    @Path("/create")
+    @jakarta.enterprise.inject.Produces
+    @Named("bgeSmallEnV15QuantizedEmbeddingModel")
+    EmbeddingModel bgeSmallEnV15QuantizedEmbeddingModel() {
+        return new BgeSmallEnV15QuantizedEmbeddingModel();
+    }
+
+    @Path("/create/{model}")
     @POST
     @Consumes(MediaType.TEXT_PLAIN)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response createEmbedding(String text) throws Exception {
+    public Response createEmbedding(@PathParam("model") String model, String text) throws Exception {
         try {
-            Exchange result = producerTemplate.request("direct:start", e -> e.getMessage().setBody(text));
+            Exchange result = producerTemplate.request("direct:" + model, e -> e.getMessage().setBody(text));
             Message message = result.getMessage();
 
             Embedding embedding = message.getHeader(LangChain4jEmbeddingsHeaders.VECTOR, Embedding.class);
