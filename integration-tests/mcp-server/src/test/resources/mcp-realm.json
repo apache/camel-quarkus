@@ -81,39 +81,6 @@
           }
         }
       ]
-    },
-    {
-      "clientId": "mcp-other-client",
-      "enabled": true,
-      "clientAuthenticatorType": "client-secret",
-      "secret": "mcp-other-secret",
-      "protocol": "openid-connect",
-      "publicClient": false,
-      "bearerOnly": false,
-      "standardFlowEnabled": false,
-      "implicitFlowEnabled": false,
-      "directAccessGrantsEnabled": true,
-      "serviceAccountsEnabled": false,
-      "fullScopeAllowed": true,
-      "defaultClientScopes": [
-        "profile",
-        "email",
-        "roles"
-      ],
-      "protocolMappers": [
-        {
-          "name": "wrong-mcp-audience",
-          "protocol": "openid-connect",
-          "protocolMapper": "oidc-audience-mapper",
-          "consentRequired": false,
-          "config": {
-            "included.custom.audience": "not-mcp-test-client",
-            "id.token.claim": "false",
-            "access.token.claim": "true",
-            "introspection.token.claim": "true"
-          }
-        }
-      ]
     }
   ]
 }

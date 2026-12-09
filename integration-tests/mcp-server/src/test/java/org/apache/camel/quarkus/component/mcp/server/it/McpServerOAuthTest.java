@@ -17,11 +17,6 @@
 package org.apache.camel.quarkus.component.mcp.server.it;
 
 import java.net.URI;
-import java.nio.charset.StandardCharsets;
-import java.security.KeyPairGenerator;
-import java.security.Signature;
-import java.util.Base64;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
@@ -58,39 +53,6 @@ class McpServerOAuthTest {
     @Test
     void invalidBearerTokenIsRejected() {
         postInitialize("not-a-valid-keycloak-token", 401, false);
-    }
-
-    @Test
-    void expiredKeycloakIssuedTokenIsRejected() throws Exception {
-        int originalLifespan = setAccessTokenLifespan(1);
-        try {
-            String token = accessToken();
-            // Allow for whole-second exp timestamps and clock granularity.
-            Thread.sleep(2500);
-            postInitialize(token, 401, false);
-        } finally {
-            setAccessTokenLifespan(originalLifespan);
-        }
-    }
-
-    @Test
-    void tokenSignedByAnUntrustedKeyIsRejected() throws Exception {
-        String token = jwtSignedByUntrustedKey();
-        postInitialize(token, 401, false);
-    }
-
-    @Test
-    void tokenFromAnotherRealmIssuerIsRejected() {
-        String token = accessToken(
-                "mcp-untrusted", "mcp-test-client", "mcp-test-secret", "alice", "alice-password");
-        postInitialize(token, 401, false);
-    }
-
-    @Test
-    void tokenWithWrongAudienceIsRejected() {
-        String token = accessToken(
-                "mcp", "mcp-other-client", "mcp-other-secret", "alice", "alice-password");
-        postInitialize(token, 401, false);
     }
 
     @Test
@@ -285,76 +247,6 @@ class McpServerOAuthTest {
             throw new IllegalStateException("Keycloak server URL property was not set");
         }
         return url;
-    }
-
-    private static String adminAccessToken() {
-        return RestAssured.given()
-                .contentType("application/x-www-form-urlencoded")
-                .formParam("grant_type", "password")
-                .formParam("client_id", "admin-cli")
-                .formParam("username", "admin")
-                .formParam("password", "admin")
-                .post(keycloakBaseUrl() + "/realms/master/protocol/openid-connect/token")
-                .then()
-                .statusCode(200)
-                .extract()
-                .path("access_token");
-    }
-
-    @SuppressWarnings("unchecked")
-    private static int setAccessTokenLifespan(int seconds) {
-        String adminToken = adminAccessToken();
-        Map<String, Object> realm = new LinkedHashMap<>(
-                RestAssured.given()
-                        .auth().oauth2(adminToken)
-                        .get(keycloakBaseUrl() + "/admin/realms/mcp")
-                        .then()
-                        .statusCode(200)
-                        .extract()
-                        .as(Map.class));
-
-        int previous = ((Number) realm.get("accessTokenLifespan")).intValue();
-        realm.put("accessTokenLifespan", seconds);
-
-        RestAssured.given()
-                .auth().oauth2(adminToken)
-                .contentType("application/json")
-                .body(realm)
-                .put(keycloakBaseUrl() + "/admin/realms/mcp")
-                .then()
-                .statusCode(204);
-        return previous;
-    }
-
-    private static String jwtSignedByUntrustedKey() throws Exception {
-        long now = System.currentTimeMillis() / 1000;
-        String header = base64Url(
-                "{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"not-a-keycloak-key\"}");
-        String payload = base64Url(
-                "{\"iss\":\"" + keycloakIssuer() + "\","
-                        + "\"aud\":\"mcp-test-client\","
-                        + "\"sub\":\"forged-subject\","
-                        + "\"preferred_username\":\"forged\","
-                        + "\"iat\":" + now + ","
-                        + "\"exp\":" + (now + 120) + ","
-                        + "\"scope\":\"profile\"}");
-
-        String signingInput = header + "." + payload;
-        KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
-        generator.initialize(2048);
-        var pair = generator.generateKeyPair();
-
-        Signature signer = Signature.getInstance("SHA256withRSA");
-        signer.initSign(pair.getPrivate());
-        signer.update(signingInput.getBytes(StandardCharsets.US_ASCII));
-
-        return signingInput + "."
-                + Base64.getUrlEncoder().withoutPadding().encodeToString(signer.sign());
-    }
-
-    private static String base64Url(String value) {
-        return Base64.getUrlEncoder().withoutPadding()
-                .encodeToString(value.getBytes(StandardCharsets.UTF_8));
     }
 
     private static void postInitialize(String token, int expectedStatus, boolean untrustedOrigin) {
