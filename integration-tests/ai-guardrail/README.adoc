@@ -1,0 +1,53 @@
+== Camel Quarkus AI Guardrail Integration Tests
+
+=== Scenarios
+
+Guardrail routes are in `AiGuardrailRoutes`, tags in `GuardrailTags`. A route decides by setting the
+`CamelAiGuardrailOutcome` header: `success`, `rewrite` (the new body replaces the text) or `failure` (with
+`CamelAiGuardrailMessage`).
+
+[cols="1,2,2,3",options="header"]
+|===
+| Tag | Routes (type) | AI service | Tests
+
+| `support`
+| `reject-ssn-or-mask-password` (input), `redact-secret-or-reject` (output)
+| none: routes run directly via `/run-routes`
+| `AiGuardrailRoutesTest`: pass, mask password, reject SSN, no outcome is fatal, redact secret, reject answer
+
+| `support`
+| same
+| `SupportAiService` (echo model)
+| `AiGuardrailAiServiceTest`: same cases through the AI service; checks if the model was called
+
+| `support`
+| same
+| `InheritingMethodGuardedAiService`, extends `MethodGuardedAiService` (tag `no-routes`)
+| `AiGuardrailAiServiceTest#inheritedGuardedMethodRunsTheRoutesOfTheTagOfTheAiService`
+
+| `no-routes`
+| none
+| `NoRoutesAiService`; also `/run-routes` directly
+| `tagWithoutRoutesFailsClosed`, `tagWithoutRoutesIsFatal`: fatal, the model is not called
+
+| `ollama`
+| `reject-forbidden` (input), `mask-city` (output)
+| `OllamaAiService` (Ollama `orca-mini`)
+| `AiGuardrailOllamaTest`: forbidden question never reaches the model, `Paris` masked as `[city]`, plain question passes
+|===
+
+=== Ollama
+
+`AiGuardrailOllamaTest` calls a `@CamelGuardrails` AI service backed by an Ollama chat model (`orca-mini`).
+By default, WireMock plays back the recorded Ollama answers from `src/test/resources/mappings/ai-guardrail`.
+
+To run against a real Ollama with the `orca-mini` model pulled:
+
+[source,shell]
+----
+export LANGCHAIN4J_OLLAMA_BASE_URL=http://localhost:11434
+./mvnw clean verify -pl integration-tests/ai-guardrail
+----
+
+To update the recordings, remove the files from `src/test/resources/mappings/ai-guardrail`, then run the tests with
+`LANGCHAIN4J_OLLAMA_BASE_URL` and the system property `-Dwiremock.record=true` (or the environment variable `WIREMOCK_RECORD=true`).
