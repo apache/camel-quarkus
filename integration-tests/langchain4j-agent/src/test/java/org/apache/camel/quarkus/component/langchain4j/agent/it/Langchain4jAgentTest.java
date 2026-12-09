@@ -19,12 +19,15 @@ package org.apache.camel.quarkus.component.langchain4j.agent.it;
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
 import org.apache.camel.quarkus.component.langchain4j.agent.it.guardrail.ValidationFailureInputGuardrail;
 import org.apache.camel.quarkus.component.langchain4j.agent.it.guardrail.ValidationFailureOutputGuardrail;
 import org.eclipse.microprofile.config.ConfigProvider;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.apache.camel.quarkus.component.langchain4j.agent.it.Langchain4jAgentRoutes.USER_JOHN;
 import static org.hamcrest.Matchers.containsInAnyOrder;
@@ -169,6 +172,20 @@ class Langchain4jAgentTest {
                 .body(
                         "name", is(USER_JOHN),
                         "description", notNullValue());
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "address|{\"street\": \"Main Street\", \"city\": \"Camelville\"}|TestAddress[street=Main Street, city=Camelville]",
+            "company|{\"name\": \"Camel Corp\", \"country\": \"Egypt\"}|TestCompany[name=Camel Corp, country=Egypt]" })
+    void jsonExtractorOutputGuardrailWithOtherTypes(String type, String json, String expected) {
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .body(json)
+                .post("/langchain4j-agent/output/guardrail/json/extractor/" + type)
+                .then()
+                .statusCode(200)
+                .body(is(expected));
     }
 
     @Test

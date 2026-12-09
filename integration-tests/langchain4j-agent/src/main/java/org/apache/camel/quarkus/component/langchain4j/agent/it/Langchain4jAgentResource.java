@@ -19,11 +19,15 @@ package org.apache.camel.quarkus.component.langchain4j.agent.it;
 import java.util.HashMap;
 import java.util.Map;
 
+import dev.langchain4j.data.message.AiMessage;
+import dev.langchain4j.guardrail.OutputGuardrailResult;
+import dev.langchain4j.guardrails.JsonExtractorOutputGuardrail;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.HttpHeaders;
@@ -33,6 +37,8 @@ import org.apache.camel.ConsumerTemplate;
 import org.apache.camel.Exchange;
 import org.apache.camel.FluentProducerTemplate;
 import org.apache.camel.component.langchain4j.agent.api.AiAgentBody;
+import org.apache.camel.quarkus.component.langchain4j.agent.it.guardrail.TestAddressJsonExtractorOutputGuardrail;
+import org.apache.camel.quarkus.component.langchain4j.agent.it.guardrail.TestCompanyJsonExtractorOutputGuardrail;
 import org.apache.camel.quarkus.component.langchain4j.agent.it.guardrail.ValidationSuccessInputGuardrail;
 import org.apache.camel.quarkus.component.langchain4j.agent.it.guardrail.ValidationSuccessOutputGuardrail;
 import org.apache.camel.quarkus.component.langchain4j.agent.it.tool.AdditionTool;
@@ -175,6 +181,21 @@ public class Langchain4jAgentResource {
         }
 
         return Response.ok(result.getMessage().getBody()).build();
+    }
+
+    @Path("/output/guardrail/json/extractor/{type}")
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String jsonExtractorOutputGuardrailWithType(@PathParam("type") String type, String json) {
+        // JsonExtractorOutputGuardrail subclasses with target types that are not registered for reflection otherwise
+        JsonExtractorOutputGuardrail<?> guardrail = switch (type) {
+        case "address" -> new TestAddressJsonExtractorOutputGuardrail();
+        case "company" -> new TestCompanyJsonExtractorOutputGuardrail();
+        default -> throw new IllegalArgumentException("Unknown type " + type);
+        };
+        OutputGuardrailResult result = guardrail.validate(AiMessage.from(json));
+        return result.isSuccess() ? String.valueOf(result.successfulResult()) : result.toString();
     }
 
     @Path("/rag")
