@@ -78,6 +78,13 @@ public class DebeziumPostgresResource extends AbstractDebeziumResource {
     protected String getEndpointUrl(String hostname, String port, String username, String password,
             String databaseServerName, String offsetStorageFileName) {
         return super.getEndpointUrl(hostname, port, username, password, databaseServerName, offsetStorageFileName)
-                + "&databaseDbname=" + DB_NAME;
+                + "&databaseDbname=" + DB_NAME
+                + "&additionalProperties.transforms=unwrap"
+                + "&additionalProperties.transforms.unwrap.type=io.debezium.transforms.ExtractNewRecordState"
+                + "&additionalProperties.transforms.unwrap.add.fields=table"
+                + "&additionalProperties.transforms.unwrap.predicate=tombstone"
+                + "&additionalProperties.transforms.unwrap.negate=true"
+                + "&additionalProperties.predicates=tombstone"
+                + "&additionalProperties.predicates.tombstone.type=org.apache.kafka.connect.transforms.predicates.RecordIsTombstone";
     }
 }

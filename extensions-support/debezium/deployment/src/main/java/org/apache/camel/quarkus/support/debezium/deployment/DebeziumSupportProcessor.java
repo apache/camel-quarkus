@@ -25,9 +25,11 @@ import io.debezium.engine.DebeziumEngine;
 import io.debezium.pipeline.txmetadata.spi.TransactionMetadataFactory;
 import io.debezium.processors.PostProcessorRegistry;
 import io.debezium.processors.reselect.cache.ReselectColumnCache;
+import io.debezium.processors.spi.PostProcessor;
 import io.debezium.relational.TableMappingStorage;
 import io.debezium.relational.history.SchemaHistory;
 import io.debezium.snapshot.spi.SnapshotLock;
+import io.debezium.spi.converter.CustomConverter;
 import io.debezium.spi.topic.TopicNamingStrategy;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.deployment.annotations.BuildProducer;
@@ -48,6 +50,8 @@ import org.apache.kafka.connect.storage.FileOffsetBackingStore;
 import org.apache.kafka.connect.storage.HeaderConverter;
 import org.apache.kafka.connect.storage.KafkaOffsetBackingStore;
 import org.apache.kafka.connect.storage.MemoryOffsetBackingStore;
+import org.apache.kafka.connect.transforms.Transformation;
+import org.apache.kafka.connect.transforms.predicates.Predicate;
 import org.jboss.jandex.ClassInfo;
 import org.jboss.jandex.DotName;
 import org.jboss.jandex.IndexView;
@@ -60,13 +64,17 @@ public class DebeziumSupportProcessor {
 
     // Types whose implementations Debezium instantiates from class names held in connector configuration
     static final List<Class<?>> CONFIGURABLE_PLUGIN_TYPES = List.of(
+            CustomConverter.class,
+            PostProcessor.class,
+            Predicate.class,
             ReselectColumnCache.class,
             SchemaHistory.class,
             SourceInfoStructMaker.class,
             SourceTask.class,
             TableMappingStorage.class,
             TopicNamingStrategy.class,
-            TransactionMetadataFactory.class);
+            TransactionMetadataFactory.class,
+            Transformation.class);
 
     // Classes named by configuration defaults that are registered for reflection individually
     static final List<Class<?>> REFLECTIVE_CLASSES = List.of(
@@ -91,6 +99,7 @@ public class DebeziumSupportProcessor {
     @BuildStep
     void addDependencies(CurateOutcomeBuildItem curateOutcome, BuildProducer<IndexDependencyBuildItem> indexDependency) {
         indexDependency.produce(new IndexDependencyBuildItem("org.apache.kafka", "connect-json"));
+        indexDependency.produce(new IndexDependencyBuildItem("org.apache.kafka", "connect-transforms"));
         debeziumDependencies(curateOutcome).stream()
                 .filter(dependency -> !UNINDEXED_ARTIFACTS.contains(dependency.getArtifactId()))
                 .forEach(dependency -> indexDependency

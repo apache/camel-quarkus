@@ -57,6 +57,25 @@ class DebeziumPostgresTest extends AbstractDebeziumTest {
         connection = DriverManager.getConnection(jdbcUrl);
     }
 
+    @Override
+    @Test
+    @Order(1)
+    public void testInsert() throws SQLException {
+        isInitialized("Test 'testInsert' is skipped, because container is not running.");
+
+        String suffix = UUID.randomUUID().toString();
+        insertCompany(COMPANY_1 + "_" + suffix, CITY_1);
+
+        Awaitility.await().pollDelay(Duration.ofMillis(250)).atMost(Duration.ofMinutes(1)).untilAsserted(() -> {
+            receiveResponse()
+                    .then()
+                    .statusCode(200)
+                    .body(containsString(COMPANY_1 + "_" + suffix))
+                    // Added by the ExtractNewRecordState transform
+                    .body(containsString("__table="));
+        });
+    }
+
     @Test
     @Order(4)
     public void testAdditionalProperty() {
