@@ -40,7 +40,10 @@ class MicroProfileHealthTest {
                         "checks.find { it.name == 'camel-routes' }", notNullValue(),
                         "checks.find { it.name == 'camel-consumers' }", notNullValue(),
                         "checks.find { it.name == 'context' }", notNullValue(),
-                        "checks.find { it.name == 'context' }.data.'context.name'", notNullValue());
+                        "checks.find { it.name == 'context' }.data.'context.name'", notNullValue(),
+                        "checks.find { it.name == 'cdi' }.status", is("UP"),
+                        "checks.find { it.name == 'cdi' }.data.'context.name'", is("quarkus-camel-example"),
+                        "checks.find { it.name == 'camel-custom-health-repo' }.status", is("UP"));
     }
 
     @Test

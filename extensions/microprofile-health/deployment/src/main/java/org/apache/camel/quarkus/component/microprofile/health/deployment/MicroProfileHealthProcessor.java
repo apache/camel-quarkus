@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
+import io.quarkus.arc.deployment.UnremovableBeanBuildItem;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.annotations.ExecutionTime;
 import io.quarkus.deployment.annotations.Record;
@@ -40,6 +41,7 @@ import org.apache.camel.quarkus.core.deployment.spi.CamelBeanBuildItem;
 import org.apache.camel.quarkus.core.deployment.spi.CamelContextCustomizerBuildItem;
 import org.apache.camel.quarkus.core.deployment.spi.CamelServiceDestination;
 import org.apache.camel.quarkus.core.deployment.spi.CamelServicePatternBuildItem;
+import org.apache.camel.quarkus.core.deployment.spi.ContainerBeansBuildItem;
 import org.apache.camel.quarkus.core.deployment.util.CamelSupport;
 import org.apache.camel.util.ObjectHelper;
 import org.eclipse.microprofile.config.Config;
@@ -93,7 +95,14 @@ class MicroProfileHealthProcessor {
     }
 
     @BuildStep(onlyIf = HealthEnabled.class)
-    List<CamelBeanBuildItem> camelHealthDiscovery(CombinedIndexBuildItem combinedIndex) {
+    UnremovableBeanBuildItem unremovableHealthCheckBeans() {
+        // Health checks provided as CDI beans are only looked up by type from the Camel registry
+        return UnremovableBeanBuildItem.beanTypes(HealthCheck.class, HealthCheckRepository.class);
+    }
+
+    @BuildStep(onlyIf = HealthEnabled.class)
+    List<CamelBeanBuildItem> camelHealthDiscovery(CombinedIndexBuildItem combinedIndex,
+            ContainerBeansBuildItem containerBeans) {
         IndexView index = combinedIndex.getIndex();
         List<CamelBeanBuildItem> buildItems = new ArrayList<>();
         Collection<ClassInfo> healthChecks = index.getAllKnownImplementations(CAMEL_HEALTH_CHECK_DOTNAME);
@@ -103,6 +112,11 @@ class MicroProfileHealthProcessor {
         Config config = ConfigProvider.getConfig();
         Predicate<ClassInfo> healthCheckFilter = classInfo -> {
             String className = classInfo.name().toString();
+            if (containerBeans.getClasses().contains(classInfo.name())) {
+                // CDI beans are already resolvable from the Camel registry
+                return false;
+            }
+
             if (className.equals(HealthCheckRegistryRepository.class.getName())) {
                 // HealthCheckRegistryRepository is created internally by Camel
                 return false;
