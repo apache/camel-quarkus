@@ -22,10 +22,12 @@ import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.MESSA
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.OUTCOME;
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.OUTCOME_FAILURE;
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.OUTCOME_REPROMPT;
+import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.OUTCOME_RETRY;
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.OUTCOME_REWRITE;
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.OUTCOME_SUCCESS;
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.REPROMPT;
 import static org.apache.camel.quarkus.component.ai.guardrail.it.GuardrailTags.OLLAMA;
+import static org.apache.camel.quarkus.component.ai.guardrail.it.GuardrailTags.RETRY;
 import static org.apache.camel.quarkus.component.ai.guardrail.it.GuardrailTags.SUPPORT;
 
 /**
@@ -41,6 +43,20 @@ public class AiGuardrailRoutes extends RouteBuilder {
 
     /** Direct route of the {@code langchain4j-agent} guarded by the {@code support} routes. */
     public static final String SUPPORT_AGENT = "support-agent";
+
+    /** An answer containing it gets {@code reprompt} from the {@code retry} route. */
+    public static final String NEEDS_REPROMPT = "needs-reprompt";
+    /** An answer containing it gets {@code retry} from the {@code retry} route. */
+    public static final String NEEDS_RETRY = "needs-retry";
+    /** The reprompt text the {@code retry} route sends to the model as a user message. */
+    public static final String REPROMPT_TEXT = "Answer again, without the marker.";
+    /** The message of the {@code retry} outcome of the {@code retry} route. */
+    static final String RETRY_MESSAGE = "Answer needs a retry";
+
+    /** Direct route of the agent with the default max retries ({@code quarkus.langchain4j.guardrails.max-retries}). */
+    public static final String RETRY_AGENT = "retry-agent";
+    /** Direct route of the agent with {@code guardrailMaxRetries=2}: the answer is checked at most twice. */
+    public static final String RETRY_AGENT_MAX_2 = "retry-agent-max-2";
 
     @Override
     public void configure() {
@@ -101,5 +117,28 @@ public class AiGuardrailRoutes extends RouteBuilder {
         from("direct:" + SUPPORT_AGENT)
                 .to("langchain4j-agent:support?agentConfiguration=#" + SupportAgentConfiguration.NAME
                         + "&guardrailTags=" + SUPPORT);
+
+        // output for the agent routes below: an answer with a marker is sent back to the model (reprompt or retry)
+        from("ai-guardrail:retry-or-reprompt?type=output&tags=" + RETRY)
+                .choice()
+                .when(body().contains(NEEDS_REPROMPT))
+                .setHeader(OUTCOME, constant(OUTCOME_REPROMPT))
+                .setHeader(MESSAGE, constant("Answer needs a reprompt"))
+                .setHeader(REPROMPT, constant(REPROMPT_TEXT))
+                .when(body().contains(NEEDS_RETRY))
+                .setHeader(OUTCOME, constant(OUTCOME_RETRY))
+                .setHeader(MESSAGE, constant(RETRY_MESSAGE))
+                .otherwise()
+                .setHeader(OUTCOME, constant(OUTCOME_SUCCESS))
+                .end();
+
+        // langchain4j-agent with the Ollama model, guarded by the retry route
+        from("direct:" + RETRY_AGENT)
+                .to("langchain4j-agent:retry?agentConfiguration=#" + RetryAgentConfiguration.NAME
+                        + "&guardrailTags=" + RETRY);
+
+        from("direct:" + RETRY_AGENT_MAX_2)
+                .to("langchain4j-agent:retry-max-2?agentConfiguration=#" + RetryAgentConfiguration.NAME
+                        + "&guardrailTags=" + RETRY + "&guardrailMaxRetries=2");
     }
 }

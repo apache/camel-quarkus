@@ -1,0 +1,24 @@
+{
+  "id": "1139027e-af0d-4227-8461-a19bc6fbbf8a",
+  "name": "api_chat",
+  "request": {
+    "url": "/api/chat",
+    "method": "POST",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.messages[?(@.role == 'user' && @.content == 'Retry scenario: say something.')]"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "body": "{\"model\":\"orca-mini\",\"message\":{\"role\":\"assistant\",\"content\":\"Second answer, after the retry.\"},\"done\":true,\"done_reason\":\"stop\"}",
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  "uuid": "1139027e-af0d-4227-8461-a19bc6fbbf8a",
+  "persistent": true,
+  "scenarioName": "retry",
+  "requiredScenarioState": "second"
+}

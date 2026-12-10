@@ -1,0 +1,25 @@
+{
+  "id": "2e15139b-d7aa-401a-a817-125bea4b7b10",
+  "name": "api_chat",
+  "request": {
+    "url": "/api/chat",
+    "method": "POST",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.messages[?(@.role == 'user' && @.content == 'Reprompt scenario: say something.')]"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "body": "{\"model\":\"orca-mini\",\"message\":{\"role\":\"assistant\",\"content\":\"First answer, needs-reprompt.\"},\"done\":true,\"done_reason\":\"stop\"}",
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  "uuid": "2e15139b-d7aa-401a-a817-125bea4b7b10",
+  "persistent": true,
+  "scenarioName": "reprompt",
+  "requiredScenarioState": "Started",
+  "newScenarioState": "second"
+}

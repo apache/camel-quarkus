@@ -80,7 +80,7 @@ public class AiGuardrailResource {
         case AiGuardrailResult.Rewrite rewrite -> "rewrite:" + rewrite.text();
         case AiGuardrailResult.Failure failure -> "failure:" + failure.message();
         case AiGuardrailResult.Fatal fatal -> "fatal:" + fatal.message();
-        case AiGuardrailResult.Retry retry -> "retry:" + retry.reprompt();
+        case AiGuardrailResult.Retry retry -> "retry:" + (retry.reprompt() != null ? retry.reprompt() : retry.message());
         };
     }
 

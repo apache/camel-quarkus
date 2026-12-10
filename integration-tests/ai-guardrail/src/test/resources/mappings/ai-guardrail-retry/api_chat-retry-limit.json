@@ -1,0 +1,22 @@
+{
+  "id": "bf3fea13-265b-4767-87ac-0d612d76eb9a",
+  "name": "api_chat",
+  "request": {
+    "url": "/api/chat",
+    "method": "POST",
+    "bodyPatterns": [
+      {
+        "matchesJsonPath": "$.messages[?(@.role == 'user' && @.content == 'Retry limit scenario: say something.')]"
+      }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "body": "{\"model\":\"orca-mini\",\"message\":{\"role\":\"assistant\",\"content\":\"Every answer needs-retry.\"},\"done\":true,\"done_reason\":\"stop\"}",
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  "uuid": "bf3fea13-265b-4767-87ac-0d612d76eb9a",
+  "persistent": true
+}
