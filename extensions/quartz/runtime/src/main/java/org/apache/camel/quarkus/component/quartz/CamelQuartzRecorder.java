@@ -81,7 +81,8 @@ public class CamelQuartzRecorder {
             QuartzComponent component = context.getComponent("quartz", QuartzComponent.class);
             if (component instanceof QuarkusQuartzComponent) {
                 QuarkusQuartzComponent quarkusQuartzComponent = (QuarkusQuartzComponent) component;
-                if (quarkusQuartzComponent.isAutoWiringRequested()) {
+                // Like Camel autowiring, do not replace a scheduler that is already configured
+                if (quarkusQuartzComponent.isAutoWiringRequested() && quarkusQuartzComponent.getScheduler() == null) {
                     InjectableInstance<Scheduler> schedulers = Arc.container().select(Scheduler.class);
 
                     LinkedList<Scheduler> foundSchedulers = new LinkedList<>();

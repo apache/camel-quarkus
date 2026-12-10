@@ -20,15 +20,20 @@ import java.util.Properties;
 
 import io.quarkus.arc.profile.IfBuildProfile;
 import jakarta.enterprise.inject.Produces;
+import jakarta.inject.Named;
 import jakarta.inject.Singleton;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
 import org.quartz.impl.StdSchedulerFactory;
 
 /**
- * Produces a custom {@link Scheduler} bean active only under the
- * {@code quartz-custom-scheduler} build profile (used by
- * {@link org.apache.camel.quarkus.component.quartz.it.QuartzQuarkusCustomSchedulerAutowiredTest}).
+ * Produces custom {@link Scheduler} beans active only under the {@code quartz-custom-scheduler} build profile (used by
+ * {@link org.apache.camel.quarkus.component.quartz.it.QuartzQuarkusCustomSchedulerAutowiredTest}) and the
+ * {@code quartz-explicit-scheduler} build profile (used by
+ * {@link org.apache.camel.quarkus.component.quartz.it.QuartzExplicitSchedulerNotAutowiredTest}).
+ * <p>
+ * {@link #nonCdiScheduler()} is not a CDI producer. It is referenced via {@code #class:} property binding by
+ * {@link org.apache.camel.quarkus.component.quartz.it.QuartzExplicitNonCdiSchedulerNotAutowiredTest}.
  */
 public class CustomSchedulerProducer {
 
@@ -38,6 +43,24 @@ public class CustomSchedulerProducer {
     public Scheduler customScheduler() throws SchedulerException {
         Properties props = new Properties();
         props.setProperty("org.quartz.scheduler.instanceName", "customScheduler");
+        props.setProperty("org.quartz.threadPool.threadCount", "2");
+        return new StdSchedulerFactory(props).getScheduler();
+    }
+
+    @Produces
+    @Singleton
+    @Named("explicitScheduler")
+    @IfBuildProfile("quartz-explicit-scheduler")
+    public Scheduler explicitScheduler() throws SchedulerException {
+        Properties props = new Properties();
+        props.setProperty("org.quartz.scheduler.instanceName", "explicitScheduler");
+        props.setProperty("org.quartz.threadPool.threadCount", "2");
+        return new StdSchedulerFactory(props).getScheduler();
+    }
+
+    public static Scheduler nonCdiScheduler() throws SchedulerException {
+        Properties props = new Properties();
+        props.setProperty("org.quartz.scheduler.instanceName", "nonCdiScheduler");
         props.setProperty("org.quartz.threadPool.threadCount", "2");
         return new StdSchedulerFactory(props).getScheduler();
     }

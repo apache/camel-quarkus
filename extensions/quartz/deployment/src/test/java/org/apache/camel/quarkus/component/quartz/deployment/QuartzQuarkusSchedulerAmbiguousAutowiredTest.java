@@ -17,29 +17,43 @@
 package org.apache.camel.quarkus.component.quartz.deployment;
 
 import io.quarkus.test.QuarkusExtensionTest;
+import jakarta.enterprise.inject.AmbiguousResolutionException;
 import jakarta.enterprise.inject.Produces;
-import jakarta.inject.Inject;
-import org.apache.camel.CamelContext;
 import org.jboss.shrinkwrap.api.ShrinkWrap;
 import org.jboss.shrinkwrap.api.spec.JavaArchive;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
 import org.quartz.impl.StdSchedulerFactory;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public class QuartzQuarkusSchedulerAmbiguousAutowiredTest {
 
     @RegisterExtension
     static final QuarkusExtensionTest CONFIG = new QuarkusExtensionTest()
             .withConfigurationResource("application-configuration-quartz-scheduler.properties")
-            .setExpectedException(RuntimeException.class)
+            .assertException(t -> {
+                for (Throwable cause = t; cause != null; cause = cause.getCause()) {
+                    // Compare by name since instanceof fails, the exception class is loaded by the Quarkus application ClassLoader
+                    if (cause.getClass().getName().equals(AmbiguousResolutionException.class.getName())) {
+                        assertTrue(cause.getMessage().startsWith("Found 2 org.quartz.Scheduler beans"), cause.getMessage());
+                        return;
+                    }
+                }
+                fail("Expected AmbiguousResolutionException", t);
+            })
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class));
-
-    @Inject
-    CamelContext context;
 
     @Produces
     public Scheduler produceScheduler() throws SchedulerException {
         return new StdSchedulerFactory().getScheduler();
+    }
+
+    @Test
+    public void ambiguousSchedulersFailStartup() {
+        // Startup is expected to fail
     }
 }
