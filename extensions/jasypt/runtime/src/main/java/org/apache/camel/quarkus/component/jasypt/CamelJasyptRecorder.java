@@ -16,6 +16,7 @@
  */
 package org.apache.camel.quarkus.component.jasypt;
 
+import java.util.Map;
 import java.util.regex.Pattern;
 
 import io.quarkus.runtime.RuntimeValue;
@@ -85,6 +86,12 @@ public class CamelJasyptRecorder {
                 // prematurely setting up Jasypt if there are no ENC(..) property values.
                 // Otherwise, the Jasypt configuration will never get triggered.
                 if (isAnyEncryptedPropertyPresent()) {
+                    // The encryptor is otherwise only configured when SmallRye Config first decrypts a value,
+                    // but the parser needs it for every property it parses, encrypted or not
+                    CamelJasyptPropertiesParserHolder.configureEncryptor(ConfigProvider.getConfig()
+                            .unwrap(SmallRyeConfig.class)
+                            .getConfigMapping(CamelJasyptConfig.class));
+
                     PropertiesComponent component = (PropertiesComponent) camelContext.getPropertiesComponent();
                     JasyptPropertiesParser jasyptPropertiesParser = CamelJasyptPropertiesParserHolder
                             .getJasyptPropertiesParser();
@@ -98,8 +105,11 @@ public class CamelJasyptRecorder {
     private boolean isAnyEncryptedPropertyPresent() {
         SmallRyeConfig config = ConfigProvider.getConfig().unwrap(SmallRyeConfig.class);
         for (ConfigSource configSource : config.getConfigSources()) {
-            for (String value : configSource.getProperties().values()) {
-                if (ObjectHelper.isNotEmpty(value) && JASYPT_ENC.matcher(value).matches()) {
+            for (Map.Entry<String, String> property : configSource.getProperties().entrySet()) {
+                String value = property.getValue();
+                if (ObjectHelper.isNotEmpty(value)
+                        && JASYPT_ENC.matcher(value).matches()
+                        && CamelJasyptConfigSourceInterceptorFactory.isActiveProfileProperty(property.getKey())) {
                     return true;
                 }
             }
