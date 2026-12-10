@@ -99,7 +99,7 @@ public interface RestOpenApiBuildTimeConfig {
          * * Classpath resources, with or without the `classpath:` prefix, e.g. `openapi.json` or `classpath:openapi.json`.
          * The resource must be on the file system, such as in `src/main/resources`. Resources inside jar files are not
          * supported.
-         * * `file:` URLs, e.g. `file:///path/to/openapi.json`.
+         * * `file:` URLs, e.g. `+file:///path/to/openapi.json+`.
          *
          * Remote URLs such as `https:` are not supported. The build fails if a location cannot be found or is not
          * supported.
