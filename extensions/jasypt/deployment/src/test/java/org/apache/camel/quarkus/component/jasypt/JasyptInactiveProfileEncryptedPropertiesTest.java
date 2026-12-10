@@ -33,6 +33,7 @@ public class JasyptInactiveProfileEncryptedPropertiesTest {
             .overrideConfigKey("%prod.quarkus.camel.jasypt.password", "2s3cr3t")
             .overrideConfigKey("greeting", "Hello World")
             .overrideConfigKey("%prod.greeting", "ENC(GKJfy64eBDzxUuQCfArd6OjnAaW/oM9e)")
+            .overrideConfigKey("%prod,staging.greeting", "ENC(GKJfy64eBDzxUuQCfArd6OjnAaW/oM9e)")
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class).addClass(JasyptRoutes.class));
 
     @Inject

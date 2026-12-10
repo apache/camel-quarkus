@@ -32,7 +32,6 @@ import org.apache.camel.spi.CamelContextCustomizer;
 import org.apache.camel.util.ObjectHelper;
 import org.eclipse.microprofile.config.ConfigProvider;
 import org.eclipse.microprofile.config.spi.ConfigSource;
-import org.jasypt.encryption.pbe.StandardPBEStringEncryptor;
 
 @Recorder
 public class CamelJasyptRecorder {
@@ -89,12 +88,9 @@ public class CamelJasyptRecorder {
                 if (isAnyEncryptedPropertyPresent()) {
                     // The encryptor is otherwise only configured when SmallRye Config first decrypts a value,
                     // but the parser needs it for every property it parses, encrypted or not
-                    CamelJasyptConfig jasyptConfig = ConfigProvider.getConfig()
+                    CamelJasyptPropertiesParserHolder.configureEncryptor(ConfigProvider.getConfig()
                             .unwrap(SmallRyeConfig.class)
-                            .getConfigMapping(CamelJasyptConfig.class);
-                    StandardPBEStringEncryptor encryptor = new StandardPBEStringEncryptor();
-                    encryptor.setConfig(jasyptConfig.pbeConfig());
-                    CamelJasyptPropertiesParserHolder.setEncryptor(encryptor);
+                            .getConfigMapping(CamelJasyptConfig.class));
 
                     PropertiesComponent component = (PropertiesComponent) camelContext.getPropertiesComponent();
                     JasyptPropertiesParser jasyptPropertiesParser = CamelJasyptPropertiesParserHolder
@@ -120,5 +116,4 @@ public class CamelJasyptRecorder {
         }
         return false;
     }
-
 }

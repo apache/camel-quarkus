@@ -37,7 +37,13 @@ class CamelJasyptPropertiesParserHolder {
         return INSTANCE;
     }
 
-    static void setEncryptor(StandardPBEStringEncryptor encryptor) {
+    /**
+     * Configures the parser with a new encryptor built from the given config. Always replaces any existing encryptor,
+     * since the parser outlives dev mode reloads and the config (e.g. the password) may have changed.
+     */
+    static void configureEncryptor(CamelJasyptConfig config) {
+        StandardPBEStringEncryptor encryptor = new StandardPBEStringEncryptor();
+        encryptor.setConfig(config.pbeConfig());
         synchronized (CamelJasyptPropertiesParserHolder.class) {
             getJasyptPropertiesParser().setEncryptor(encryptor);
         }

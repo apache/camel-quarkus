@@ -22,7 +22,6 @@ import io.smallrye.config.SecretKeysHandlerFactory;
 import io.smallrye.config.SmallRyeConfig;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import org.apache.camel.component.jasypt.JasyptPropertiesParser;
-import org.jasypt.encryption.pbe.StandardPBEStringEncryptor;
 
 public class CamelJasyptSecretKeysHandlerFactory implements SecretKeysHandlerFactory {
     private final JasyptPropertiesParser parser = CamelJasyptPropertiesParserHolder.getJasyptPropertiesParser();
@@ -38,10 +37,7 @@ public class CamelJasyptSecretKeysHandlerFactory implements SecretKeysHandlerFac
                         .withMapping(CamelJasyptBuildTimeConfig.class)
                         .build();
 
-                CamelJasyptConfig jasyptConfig = config.getConfigMapping(CamelJasyptConfig.class);
-                StandardPBEStringEncryptor encryptor = new StandardPBEStringEncryptor();
-                encryptor.setConfig(jasyptConfig.pbeConfig());
-                CamelJasyptPropertiesParserHolder.setEncryptor(encryptor);
+                CamelJasyptPropertiesParserHolder.configureEncryptor(config.getConfigMapping(CamelJasyptConfig.class));
 
                 return new SecretKeysHandler() {
                     @Override
