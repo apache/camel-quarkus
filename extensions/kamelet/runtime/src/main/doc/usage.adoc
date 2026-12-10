@@ -16,3 +16,6 @@ Alternatively, you can add the `camel-kamelets` dependency to your application.
 === Custom Kamelets
 
 It's advised to name files containing your custom Kamelet definitions with the extension `.kamelet.yaml`.
+
+In native mode, `#class:` beans in Kamelets from a `file:` location set by `camel.component.kamelet.location` are registered for reflection when the application is built.
+For Kamelets that use `#class:` beans, use an absolute path, and make the Kamelets available at the same path both when the application is built and when it runs.

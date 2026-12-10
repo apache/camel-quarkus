@@ -21,16 +21,16 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.FileVisitResult;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.PathMatcher;
 import java.nio.file.Paths;
-import java.nio.file.SimpleFileVisitor;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -94,6 +94,8 @@ class KameletProcessor {
                 .map(identifier -> identifier.replace(KAMELET_FILE_EXTENSION, ""))
                 .map(identifier -> identifier + KAMELET_FILE_EXTENSION)
                 .collect(Collectors.toUnmodifiableSet());
+        // Fail early with the invalid identifier named, whichever location type uses it
+        identifiers.forEach(KameletProcessor::identifierMatcher);
 
         List<String> kameletResources = new ArrayList<>();
         Set<String> kameletClasspathPatterns = new HashSet<>();
@@ -104,33 +106,7 @@ class KameletProcessor {
                 identifiers.forEach(identifier -> kameletClasspathPatterns
                         .add(FileUtil.stripLeadingSeparator(location) + "/" + identifier));
             } else if (scheme.equals(FILE_PREFIX)) {
-                boolean isDefaultIdentifier = identifiers.size() == 1 && identifiers.contains("*." + KAMELET_FILE_EXTENSION);
-
-                Path kameletsDir = Paths.get(location);
-                if (Files.isDirectory(kameletsDir)) {
-                    try {
-                        Files.walkFileTree(kameletsDir, new SimpleFileVisitor<>() {
-                            @Override
-                            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
-                                if (Files.isReadable(file)) {
-                                    String fileName = file.getFileName().toString();
-                                    if ((isDefaultIdentifier && fileName.endsWith(KAMELET_FILE_EXTENSION))
-                                            || (identifiers.contains(fileName))) {
-                                        kameletResources.add(FILE_PREFIX + ":" + file.toAbsolutePath());
-                                    }
-                                }
-                                return FileVisitResult.CONTINUE;
-                            }
-
-                            @Override
-                            public FileVisitResult visitFileFailed(Path file, IOException e) {
-                                return FileVisitResult.CONTINUE;
-                            }
-                        });
-                    } catch (IOException e) {
-                        LOGGER.debugf(e, "Failed to walk kamelet directory %s", location);
-                    }
-                }
+                kameletResources.addAll(findFileKamelets(Paths.get(location), identifiers));
             }
         }
 
@@ -172,6 +148,54 @@ class KameletProcessor {
                         .methods()
                         .build());
             }
+        }
+    }
+
+    /**
+     * Finds the kamelets at a file system location whose file names match the identifier globs. The location is either a
+     * Kamelet file or a directory whose Kamelets are listed without descending into subdirectories.
+     */
+    static List<String> findFileKamelets(Path location, Set<String> identifiers) {
+        List<String> kameletResources = new ArrayList<>();
+        List<PathMatcher> identifierMatchers = identifiers.stream()
+                .map(KameletProcessor::identifierMatcher)
+                .toList();
+
+        if (Files.isRegularFile(location)) {
+            addFileKamelet(location, identifierMatchers, kameletResources);
+        } else if (Files.isDirectory(location)) {
+            // Camel loads <location>/<name>.kamelet.yaml, so subdirectories are not scanned
+            try (Stream<Path> files = Files.list(location)) {
+                files.filter(Files::isRegularFile)
+                        .forEach(file -> addFileKamelet(file, identifierMatchers, kameletResources));
+            } catch (IOException e) {
+                LOGGER.warnf(e, "Failed to list Kamelet location %s. #class: beans in its Kamelets will not be registered"
+                        + " for reflection", location);
+            }
+        } else {
+            LOGGER.warnf("Kamelet location %s (resolved to %s) does not exist at build time. #class: beans in its Kamelets"
+                    + " will not be registered for reflection", location, location.toAbsolutePath());
+        }
+        return kameletResources;
+    }
+
+    private static void addFileKamelet(Path file, List<PathMatcher> identifierMatchers, List<String> kameletResources) {
+        if (identifierMatchers.stream().noneMatch(matcher -> matcher.matches(file.getFileName()))) {
+            return;
+        }
+        if (Files.isReadable(file)) {
+            kameletResources.add(FILE_PREFIX + ":" + file.toAbsolutePath());
+        } else {
+            LOGGER.warnf("Kamelet %s is not readable. Its #class: beans will not be registered for reflection", file);
+        }
+    }
+
+    private static PathMatcher identifierMatcher(String identifier) {
+        try {
+            return FileSystems.getDefault().getPathMatcher("glob:" + identifier);
+        } catch (PatternSyntaxException e) {
+            throw new IllegalArgumentException("Invalid Kamelet identifier in quarkus.camel.kamelet.identifiers: "
+                    + identifier.replace(KAMELET_FILE_EXTENSION, ""), e);
         }
     }
 
