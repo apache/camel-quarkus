@@ -23,9 +23,12 @@ import io.restassured.response.ValidatableResponse;
 import org.junit.jupiter.api.Test;
 
 import static org.apache.camel.quarkus.component.ai.guardrail.it.AiGuardrailRoutes.ANSWER_REJECTED;
+import static org.apache.camel.quarkus.component.ai.guardrail.it.AiGuardrailRoutes.NEEDS_RETRY;
+import static org.apache.camel.quarkus.component.ai.guardrail.it.AiGuardrailRoutes.RETRY_MESSAGE;
 import static org.apache.camel.quarkus.component.ai.guardrail.it.AiGuardrailRoutes.SHORTER_ANSWER;
 import static org.apache.camel.quarkus.component.ai.guardrail.it.AiGuardrailRoutes.SSN_REJECTED;
 import static org.apache.camel.quarkus.component.ai.guardrail.it.GuardrailTags.NO_ROUTES;
+import static org.apache.camel.quarkus.component.ai.guardrail.it.GuardrailTags.RETRY;
 import static org.apache.camel.quarkus.component.ai.guardrail.it.GuardrailTags.SUPPORT;
 import static org.hamcrest.Matchers.is;
 
@@ -69,6 +72,11 @@ class AiGuardrailRoutesTest {
     @Test
     void outputTooLongIsReprompted() {
         runRoutes("output", SUPPORT, "a too long answer").body(is("retry:" + SHORTER_ANSWER));
+    }
+
+    @Test
+    void outputNeedingRetryGetsRetry() {
+        runRoutes("output", RETRY, "answer " + NEEDS_RETRY).body(is("retry:" + RETRY_MESSAGE));
     }
 
     @Test

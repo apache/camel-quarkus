@@ -4,7 +4,8 @@
 
 Guardrail routes are in `AiGuardrailRoutes`, tags in `GuardrailTags`. A route decides by setting the
 `CamelAiGuardrailOutcome` header: `success`, `rewrite` (the new body replaces the text) or `failure` (with
-`CamelAiGuardrailMessage`).
+`CamelAiGuardrailMessage`). An output route can also return `retry` or `reprompt` (with `CamelAiGuardrailReprompt`):
+the model is called again.
 
 [cols="1,2,2,3",options="header"]
 |===
@@ -39,6 +40,11 @@ Guardrail routes are in `AiGuardrailRoutes`, tags in `GuardrailTags`. A route de
 | `reject-forbidden` (input), `mask-city` (output)
 | `OllamaAiService` (Ollama `orca-mini`)
 | `AiGuardrailOllamaTest`: forbidden question never reaches the model, `Paris` masked as `[city]`, plain question passes
+
+| `retry`
+| `retry-or-reprompt` (output)
+| none: `langchain4j-agent` routes `retry-agent` and `retry-agent-max-2` (`guardrailMaxRetries=2`), Ollama model scripted by WireMock
+| `AiGuardrailRetryTest`: reprompt and retry call the model a 2nd time, the retry limit fails with `OutputGuardrailException`; `AiGuardrailRoutesTest`: `/run-routes` returns `retry` with the message
 |===
 
 === Ollama
@@ -53,6 +59,10 @@ To run against a real Ollama with the `orca-mini` model pulled:
 export LANGCHAIN4J_OLLAMA_BASE_URL=http://localhost:11434
 ./mvnw clean verify -pl integration-tests/ai-guardrail
 ----
+
+`AiGuardrailRetryTest` uses the hand-written stubs of `src/test/resources/mappings/ai-guardrail-retry`
+(WireMock scenarios give the first and the next answers), loaded into the same WireMock by `OllamaTestResource`.
+It is skipped when `LANGCHAIN4J_OLLAMA_BASE_URL` is set (real Ollama or record mode).
 
 To update the recordings, remove the files from `src/test/resources/mappings/ai-guardrail`, then run the tests with
 `LANGCHAIN4J_OLLAMA_BASE_URL` and the system property `-Dwiremock.record=true` (or the environment variable `WIREMOCK_RECORD=true`).

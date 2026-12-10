@@ -18,14 +18,26 @@ package org.apache.camel.quarkus.component.ai.guardrail.it;
 
 import java.util.Map;
 
+import com.github.tomakehurst.wiremock.common.ClasspathFileSource;
+import com.github.tomakehurst.wiremock.common.filemaker.FilenameMaker;
+import com.github.tomakehurst.wiremock.standalone.JsonFileMappingsSource;
 import org.apache.camel.quarkus.test.wiremock.WireMockTestResourceLifecycleManager;
 
+/**
+ * The one WireMock of the module. In playback it serves the recorded stubs of {@code mappings/ai-guardrail} and the
+ * hand-written stubs of {@code mappings/ai-guardrail-retry} (used by {@link AiGuardrailRetryTest}).
+ */
 public class OllamaTestResource extends WireMockTestResourceLifecycleManager {
-    private static final String OLLAMA_ENV_URL = "LANGCHAIN4J_OLLAMA_BASE_URL";
+    static final String OLLAMA_ENV_URL = "LANGCHAIN4J_OLLAMA_BASE_URL";
+    private static final String RETRY_STUBS_SUBDIRECTORY = "ai-guardrail-retry";
 
     @Override
     public Map<String, String> start() {
         Map<String, String> properties = super.start();
+        if (server != null && isMockingEnabled()) {
+            server.loadMappingsUsing(new JsonFileMappingsSource(
+                    new ClasspathFileSource("mappings/" + RETRY_STUBS_SUBDIRECTORY), new FilenameMaker()));
+        }
         String wiremockUrl = properties.get("wiremock.url");
         String url = wiremockUrl != null ? wiremockUrl : getRecordTargetBaseUrl();
         properties.put("langchain4j.ollama.base-url", url);

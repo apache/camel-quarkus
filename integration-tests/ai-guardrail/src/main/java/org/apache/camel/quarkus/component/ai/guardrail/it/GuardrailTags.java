@@ -33,6 +33,12 @@ public final class GuardrailTags {
     /** Tag of the routes of {@link OllamaAiService}: reject a forbidden question, mask a city in the answer. */
     public static final String OLLAMA = "ollama";
 
+    /**
+     * Tag of the output route that asks the model to answer again ({@code retry} or {@code reprompt}). Used by the
+     * {@code langchain4j-agent} routes in {@link AiGuardrailRoutes}.
+     */
+    public static final String RETRY = "retry";
+
     private GuardrailTags() {
     }
 }
