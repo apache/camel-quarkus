@@ -19,6 +19,7 @@ package org.apache.camel.quarkus.component.microprofile.it.health;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import jakarta.enterprise.context.ApplicationScoped;
 import org.apache.camel.health.HealthCheck;
 import org.apache.camel.health.HealthCheckRepository;
 import org.apache.camel.health.HealthCheckResultBuilder;
@@ -27,6 +28,7 @@ import org.apache.camel.impl.health.AbstractHealthCheck;
 /**
  * Fictitious HealthCheckRepository returning a hard coded check to verify auto discovery is working
  */
+@ApplicationScoped
 public class CustomHealthCheckRepository implements HealthCheckRepository {
 
     private final HealthCheck check = new AlwaysUpHealthCheck();
