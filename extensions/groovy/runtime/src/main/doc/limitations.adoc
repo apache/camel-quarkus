@@ -30,6 +30,8 @@ Use property placeholders instead.
 
 In native mode, Groovy expressions cannot contain `import` statements or method definitions. Use fully qualified class names instead.
 
+In native mode, scripts in `language:groovy:` endpoint URIs are not supported. Use the Groovy DSL expressions, such as `.groovy(...)`, instead.
+
 ==== InvokeDynamic support in native mode
 
 This extension disables Groovy https://docs.groovy-lang.org/next/html/documentation/invokedynamic-support.html[InvokeDynamic] support during script compilation.
