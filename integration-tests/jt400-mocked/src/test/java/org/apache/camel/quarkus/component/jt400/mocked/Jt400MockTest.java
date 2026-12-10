@@ -19,6 +19,8 @@ package org.apache.camel.quarkus.component.jt400.mocked;
 import java.util.HashMap;
 import java.util.Map;
 
+import javax.net.ssl.SSLHandshakeException;
+
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
@@ -151,5 +153,14 @@ public class Jt400MockTest {
                 .post("/jt400/mock/put/mockResponse")
                 .then()
                 .statusCode(200);
+    }
+
+    @Test
+    public void secureConnection() {
+        // The server closes the connection without a TLS reply, so a failed handshake proves the secure socket container loaded
+        RestAssured.get("/jt400/mock/secureConnection")
+                .then()
+                .statusCode(200)
+                .body(Matchers.is(SSLHandshakeException.class.getName()));
     }
 }

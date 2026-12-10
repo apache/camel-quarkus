@@ -73,7 +73,9 @@ class Jt400Processor {
         IndexView index = combinedIndex.getIndex();
 
         reflectiveClassesProducer.produce(ReflectiveClassBuildItem.builder(NLSImplNative.class).build());
-        reflectiveClassesProducer.produce(ReflectiveClassBuildItem.builder("com.ibm.as400.access.SocketContainerInet").build());
+        reflectiveClassesProducer.produce(ReflectiveClassBuildItem.builder(
+                "com.ibm.as400.access.SocketContainerInet",
+                "com.ibm.as400.access.SocketContainerJSSE").build());
 
         Pattern pattern = Pattern.compile("com.ibm.as400.access.*Remote");
         index.getKnownClasses().stream()
