@@ -39,6 +39,9 @@ public class AiGuardrailRoutes extends RouteBuilder {
     static final String FORBIDDEN_PROMPT_REJECTED = "Forbidden prompt";
     static final String SHORTER_ANSWER = "Answer in one sentence";
 
+    /** Direct route of the {@code langchain4j-agent} guarded by the {@code support} routes. */
+    public static final String SUPPORT_AGENT = "support-agent";
+
     @Override
     public void configure() {
         // input: an SSN is rejected, a password is masked, "no-outcome" sets no outcome, anything else passes
@@ -93,5 +96,10 @@ public class AiGuardrailRoutes extends RouteBuilder {
                 .otherwise()
                 .setHeader(OUTCOME, constant(OUTCOME_SUCCESS))
                 .end();
+
+        // langchain4j-agent with the echo model, guarded by the support routes
+        from("direct:" + SUPPORT_AGENT)
+                .to("langchain4j-agent:support?agentConfiguration=#" + SupportAgentConfiguration.NAME
+                        + "&guardrailTags=" + SUPPORT);
     }
 }

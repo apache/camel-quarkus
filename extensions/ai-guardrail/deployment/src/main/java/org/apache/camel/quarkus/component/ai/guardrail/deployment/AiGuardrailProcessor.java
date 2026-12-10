@@ -38,6 +38,7 @@ import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
 import io.quarkus.runtime.configuration.ConfigurationException;
+import org.apache.camel.component.ai.guardrail.AiGuardrailRegistry;
 import org.apache.camel.quarkus.component.ai.guardrail.AiGuardrailRecorder;
 import org.apache.camel.quarkus.component.ai.guardrail.CamelGuardrails;
 import org.apache.camel.quarkus.component.ai.guardrail.CamelInputGuardrail;
@@ -136,6 +137,15 @@ class AiGuardrailProcessor {
         return ReflectiveClassBuildItem.builder(CamelInputGuardrail.class, CamelOutputGuardrail.class)
                 .constructors(false)
                 .build();
+    }
+
+    /**
+     * The {@code guardrailTags} option of {@code langchain4j-agent} checks that camel-ai-guardrail is present by loading
+     * this class by name.
+     */
+    @BuildStep
+    ReflectiveClassBuildItem registerAiGuardrailRegistryForClassLookup() {
+        return ReflectiveClassBuildItem.builder(AiGuardrailRegistry.class).constructors(false).build();
     }
 
     @BuildStep(onlyIf = QuarkusLangchain4jPresent.class)

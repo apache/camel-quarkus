@@ -30,6 +30,11 @@ Guardrail routes are in `AiGuardrailRoutes`, tags in `GuardrailTags`. A route de
 | `NoRoutesAiService`; also `/run-routes` directly
 | `tagWithoutRoutesFailsClosed`, `tagWithoutRoutesIsFatal`: fatal, the model is not called
 
+| `support`
+| same
+| none: `langchain4j-agent` route `support-agent` (`guardrailTags`, echo model)
+| `AiGuardrailAgentTest`: the agent route starts (also in native) and runs the guardrail routes
+
 | `ollama`
 | `reject-forbidden` (input), `mask-city` (output)
 | `OllamaAiService` (Ollama `orca-mini`)
