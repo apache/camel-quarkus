@@ -180,15 +180,18 @@ public class Jt400MockResource {
     @Produces(MediaType.TEXT_PLAIN)
     public String secureConnection() throws Exception {
         try (ServerSocket server = new ServerSocket(0)) {
-            // Accept the sign-on connection and end it without a TLS reply, so the client handshake fails
+            // End every client connection without a TLS reply, so the client handshake fails.
+            // All connections are accepted, so none can wait in the backlog if the client retries or opens another
             Thread acceptor = new Thread(() -> {
-                try (Socket socket = server.accept()) {
-                    socket.setSoTimeout(10000);
-                    socket.shutdownOutput();
-                    // Drain the client hello until the client closes, so the close does not reset the connection
-                    socket.getInputStream().transferTo(OutputStream.nullOutputStream());
-                } catch (Exception e) {
-                    // The client sees the failure
+                while (!server.isClosed()) {
+                    try {
+                        Socket socket = server.accept();
+                        Thread handler = new Thread(() -> rejectTlsConnection(socket));
+                        handler.setDaemon(true);
+                        handler.start();
+                    } catch (Exception e) {
+                        // The server socket was closed
+                    }
                 }
             });
             acceptor.setDaemon(true);
@@ -203,6 +206,17 @@ public class Jt400MockResource {
             } catch (Exception e) {
                 return e.getClass().getName();
             }
+        }
+    }
+
+    private static void rejectTlsConnection(Socket socket) {
+        try (socket) {
+            socket.setSoTimeout(10000);
+            socket.shutdownOutput();
+            // Drain the client hello until the client closes, so the close does not reset the connection
+            socket.getInputStream().transferTo(OutputStream.nullOutputStream());
+        } catch (Exception e) {
+            // The client sees the failure
         }
     }
 
