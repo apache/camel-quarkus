@@ -24,6 +24,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.persistence.EntityManagerFactory;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.jpa.JpaComponent;
 import org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository;
 import org.apache.camel.processor.keyvalue.jpa.JpaKeyValueRepository;
 import org.apache.camel.quarkus.component.jpa.it.model.Fruit;
@@ -54,6 +55,14 @@ public class JpaRoute extends RouteBuilder {
                 .to(jpaEndpoint);
         from("direct:remove")
                 .to(jpaEndpoint + "?remove=true");
+
+        JpaComponent noAutowireComponent = new JpaComponent();
+        noAutowireComponent.setAutowiredEnabled(false);
+        noAutowireComponent.setEntityManagerFactory(entityManagerFactory);
+        getContext().addComponent("jpaNoAutowire", noAutowireComponent);
+
+        from("direct:storeNoAutowire")
+                .to("jpaNoAutowire:" + Fruit.class.getName());
 
         from("direct:transaction")
                 .transacted()

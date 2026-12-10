@@ -49,6 +49,9 @@ class JpaProcessor {
     private static final String FEATURE = "camel-jpa";
     private static final String ENTITY_MANAGER = "jakarta/persistence/EntityManager";
     private static final String ENTITY_MANAGER_FACTORY = "jakarta/persistence/EntityManagerFactory";
+    private static final String CREATE_DEFAULT_TRANSACTION_STRATEGY = "createDefaultTransactionStrategy";
+    private static final String CREATE_DEFAULT_TRANSACTION_STRATEGY_DESCRIPTOR = "(Lorg/apache/camel/CamelContext;L"
+            + ENTITY_MANAGER_FACTORY + ";)Lorg/apache/camel/component/jpa/TransactionStrategy;";
     private static final Map<String, String> ENTITY_MANAGER_QUERY_DESCRIPTORS = Map.of(
             "createQuery(Ljava/lang/String;)Ljakarta/persistence/Query;",
             "(Ljava/lang/String;)Ljakarta/persistence/StatementOrTypedQuery;",
@@ -229,11 +232,16 @@ class JpaProcessor {
                 .setClassToTransform(JpaHelper.class.getName())
                 .setCacheable(true)
                 .setVisitorFunction((className, classVisitor) -> new ClassVisitor(Gizmo.ASM_API_VERSION, classVisitor) {
+                    private boolean transformed;
+
                     @Override
                     public MethodVisitor visitMethod(int access, String name, String descriptor, String signature,
                             String[] exceptions) {
                         MethodVisitor visitor = super.visitMethod(access, name, descriptor, signature, exceptions);
-                        if (name.equals("createDefaultTransactionStrategy")) {
+                        if ((access & Opcodes.ACC_STATIC) != 0
+                                && name.equals(CREATE_DEFAULT_TRANSACTION_STRATEGY)
+                                && descriptor.equals(CREATE_DEFAULT_TRANSACTION_STRATEGY_DESCRIPTOR)) {
+                            transformed = true;
                             String strategy = QuarkusTransactionStrategy.class.getName().replace('.', '/');
                             visitor.visitCode();
                             visitor.visitTypeInsn(Opcodes.NEW, strategy);
@@ -246,6 +254,16 @@ class JpaProcessor {
                             return null;
                         }
                         return visitor;
+                    }
+
+                    @Override
+                    public void visitEnd() {
+                        if (!transformed) {
+                            throw new IllegalStateException("Failed to transform " + className + ": method static "
+                                    + CREATE_DEFAULT_TRANSACTION_STRATEGY + CREATE_DEFAULT_TRANSACTION_STRATEGY_DESCRIPTOR
+                                    + " not found. It may have been renamed or its signature changed in camel-jpa");
+                        }
+                        super.visitEnd();
                     }
                 })
                 .build();

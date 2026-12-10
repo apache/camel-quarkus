@@ -156,6 +156,30 @@ public class JpaTestBase {
                 .body("size()", is(3));
     }
 
+    @Test
+    public void testComponentWithAutowiringDisabled() {
+        final int id = RestAssured.given()
+                .contentType(ContentType.JSON)
+                .body(JsonbBuilder.create().toJson(new Fruit("Kiwi")))
+                .post("/jpa/direct/storeNoAutowire")
+                .then()
+                .statusCode(200)
+                .body("id", notNullValue())
+                .body("name", is("Kiwi"))
+                .extract().jsonPath().getInt("id");
+
+        try {
+            RestAssured.get("/jpa/fruit/named/Kiwi")
+                    .then()
+                    .statusCode(200)
+                    .body("name", contains("Kiwi"));
+        } finally {
+            RestAssured.delete("/jpa/fruit/" + id)
+                    .then()
+                    .statusCode(200);
+        }
+    }
+
     @DisabledOnIntegrationTest("https://github.com/apache/camel-quarkus/issues/9678")
     @Test
     public void testJpaKeyValueRepository() {
