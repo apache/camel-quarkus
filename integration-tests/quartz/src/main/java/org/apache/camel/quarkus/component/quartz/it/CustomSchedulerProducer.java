@@ -31,6 +31,9 @@ import org.quartz.impl.StdSchedulerFactory;
  * {@link org.apache.camel.quarkus.component.quartz.it.QuartzQuarkusCustomSchedulerAutowiredTest}) and the
  * {@code quartz-explicit-scheduler} build profile (used by
  * {@link org.apache.camel.quarkus.component.quartz.it.QuartzExplicitSchedulerNotAutowiredTest}).
+ * <p>
+ * {@link #nonCdiScheduler()} is not a CDI producer. It is referenced via {@code #class:} property binding by
+ * {@link org.apache.camel.quarkus.component.quartz.it.QuartzExplicitNonCdiSchedulerNotAutowiredTest}.
  */
 public class CustomSchedulerProducer {
 
@@ -51,6 +54,13 @@ public class CustomSchedulerProducer {
     public Scheduler explicitScheduler() throws SchedulerException {
         Properties props = new Properties();
         props.setProperty("org.quartz.scheduler.instanceName", "explicitScheduler");
+        props.setProperty("org.quartz.threadPool.threadCount", "2");
+        return new StdSchedulerFactory(props).getScheduler();
+    }
+
+    public static Scheduler nonCdiScheduler() throws SchedulerException {
+        Properties props = new Properties();
+        props.setProperty("org.quartz.scheduler.instanceName", "nonCdiScheduler");
         props.setProperty("org.quartz.threadPool.threadCount", "2");
         return new StdSchedulerFactory(props).getScheduler();
     }

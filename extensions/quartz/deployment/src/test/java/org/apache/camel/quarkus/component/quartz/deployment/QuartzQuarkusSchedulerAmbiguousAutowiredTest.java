@@ -19,8 +19,6 @@ package org.apache.camel.quarkus.component.quartz.deployment;
 import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.enterprise.inject.AmbiguousResolutionException;
 import jakarta.enterprise.inject.Produces;
-import jakarta.inject.Inject;
-import org.apache.camel.CamelContext;
 import org.jboss.shrinkwrap.api.ShrinkWrap;
 import org.jboss.shrinkwrap.api.spec.JavaArchive;
 import org.junit.jupiter.api.Test;
@@ -39,6 +37,7 @@ public class QuartzQuarkusSchedulerAmbiguousAutowiredTest {
             .withConfigurationResource("application-configuration-quartz-scheduler.properties")
             .assertException(t -> {
                 for (Throwable cause = t; cause != null; cause = cause.getCause()) {
+                    // Compare by name since instanceof fails, the exception class is loaded by the Quarkus application ClassLoader
                     if (cause.getClass().getName().equals(AmbiguousResolutionException.class.getName())) {
                         assertTrue(cause.getMessage().startsWith("Found 2 org.quartz.Scheduler beans"), cause.getMessage());
                         return;
@@ -47,9 +46,6 @@ public class QuartzQuarkusSchedulerAmbiguousAutowiredTest {
                 fail("Expected AmbiguousResolutionException", t);
             })
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class));
-
-    @Inject
-    CamelContext context;
 
     @Produces
     public Scheduler produceScheduler() throws SchedulerException {

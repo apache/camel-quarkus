@@ -48,6 +48,12 @@ endif::[]
 [id="extensions-quartz-usage"]
 == Usage
 ifeval::[{doc-show-advanced-features} == true]
+[id="extensions-quartz-usage-advanced-scheduler-autowiring"]
+=== Scheduler autowiring
+
+If the Camel Quartz component has no scheduler configured, and exactly one `org.quartz.Scheduler` bean is available (for example the scheduler provided by the Quarkus Quartz extension), then it is autowired into the component.
+A scheduler configured explicitly on the component (for example via `camel.component.quartz.scheduler`) is never replaced by an autowired one.
+
 [id="extensions-quartz-usage-advanced-clustering"]
 === Clustering
 
