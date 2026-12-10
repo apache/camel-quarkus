@@ -74,15 +74,6 @@ class MicroProfileHealthProcessor {
         }
     }
 
-    static final class HealthRegistryEnabled implements BooleanSupplier {
-        @Override
-        public boolean getAsBoolean() {
-            return ConfigProvider.getConfig()
-                    .getOptionalValue("camel.health.registryEnabled", boolean.class)
-                    .orElse(true);
-        }
-    }
-
     @BuildStep
     FeatureBuildItem feature() {
         return new FeatureBuildItem(FEATURE);
@@ -95,7 +86,7 @@ class MicroProfileHealthProcessor {
                 "META-INF/services/org/apache/camel/" + HealthCheckRegistry.FACTORY);
     }
 
-    @BuildStep(onlyIf = { HealthEnabled.class, HealthRegistryEnabled.class })
+    @BuildStep(onlyIf = HealthEnabled.class)
     @Record(ExecutionTime.STATIC_INIT)
     CamelContextCustomizerBuildItem customizeHealthCheckRegistry(CamelMicroProfileHealthRecorder recorder) {
         return new CamelContextCustomizerBuildItem(recorder.createHealthCheckRegistry());

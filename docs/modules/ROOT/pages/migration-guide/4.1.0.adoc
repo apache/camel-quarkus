@@ -17,3 +17,11 @@ To exclude the mappers of a subpackage, configure the specific packages that sho
 When Quarkus LangChain4j Easy RAG was present, augmentors configured with `quarkus.camel.langchain4j.rag.augmentors.<name>.*` were ignored. They are now produced and selectable by name, while Easy RAG continues to provide the default `RetrievalAugmentor`.
 
 Marking a configured augmentor `default=true` now fails the build when Easy RAG provides the default `RetrievalAugmentor`. Remove the `default` marking.
+
+== MicroProfile Health extension changes
+
+=== `camel.health.registryEnabled` only disables the registry health checks
+
+`camel.health.registryEnabled=false` previously disabled all Camel health checks. It now only disables the discovery of custom health checks from the Camel registry, as with standard Apache Camel. The context, routes and consumers health checks remain enabled.
+
+To disable all Camel health checks, set `camel.health.enabled=false`.
