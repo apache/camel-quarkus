@@ -28,4 +28,8 @@ It's the users responsibility to use `@RegisterForReflection` to register all mo
 This feature does not support REST services defined by implementations of `org.apache.camel.builder.LambdaRouteBuilder`.
 
 Usage of CDI injection within the RouteBuilder `configure()` method must also be avoided, since CDI is unavailable at build time.
+
+REST services defined by a RouteBuilder without a no-argument constructor are not included.
+
+The Camel REST paths are prefixed with `quarkus.http.root-path` and the REST context path. With the `servlet` component, they are prefixed with `quarkus.http.root-path`, `quarkus.servlet.context-path` and the single pattern in `quarkus.camel.servlet.url-patterns`. If `quarkus.camel.servlet.url-patterns` does not have exactly one pattern, the REST context path is used instead and should match the servlet URL pattern that serves the REST services. REST components that run their own HTTP server, such as `netty-http` or `jetty`, are not supported by this feature.
 ====
