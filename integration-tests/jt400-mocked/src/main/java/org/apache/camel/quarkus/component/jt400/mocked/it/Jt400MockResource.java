@@ -16,8 +16,12 @@
  */
 package org.apache.camel.quarkus.component.jt400.mocked.it;
 
+import java.io.OutputStream;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.util.Map;
 
+import com.ibm.as400.access.AS400;
 import com.ibm.as400.access.DataStream;
 import com.ibm.as400.access.MockAS400ImplRemote;
 import com.ibm.as400.access.MockedResponses;
@@ -27,6 +31,7 @@ import com.ibm.as400.access.ReplyDQRequestAttributesNormal;
 import com.ibm.as400.access.ReplyOk;
 import com.ibm.as400.access.ReplyRCCallProgram;
 import com.ibm.as400.access.ReplyRCExchangeAttributes;
+import com.ibm.as400.access.SecureAS400;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -168,6 +173,37 @@ public class Jt400MockResource {
         //the call would need to read from a resource bundle therefore it covers existence of resource bundle in the native
         comp.getConnectionPool().close();
         return Response.ok().build();
+    }
+
+    @Path("/secureConnection")
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public String secureConnection() throws Exception {
+        try (ServerSocket server = new ServerSocket(0)) {
+            // Accept the sign-on connection and end it without a TLS reply, so the client handshake fails
+            Thread acceptor = new Thread(() -> {
+                try (Socket socket = server.accept()) {
+                    socket.setSoTimeout(10000);
+                    socket.shutdownOutput();
+                    // Drain the client hello until the client closes, so the close does not reset the connection
+                    socket.getInputStream().transferTo(OutputStream.nullOutputStream());
+                } catch (Exception e) {
+                    // The client sees the failure
+                }
+            });
+            acceptor.setDaemon(true);
+            acceptor.start();
+            SecureAS400 as400 = new SecureAS400("localhost", "username", "password".toCharArray());
+            as400.setGuiAvailable(false);
+            as400.setServicePort(AS400.SIGNON, server.getLocalPort());
+            as400.setServicePort(AS400.DATAQUEUE, server.getLocalPort());
+            try {
+                as400.connectService(AS400.DATAQUEUE);
+                return "connected";
+            } catch (Exception e) {
+                return e.getClass().getName();
+            }
+        }
     }
 
 }

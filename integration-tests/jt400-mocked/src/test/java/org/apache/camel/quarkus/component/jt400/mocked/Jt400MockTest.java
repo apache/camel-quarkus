@@ -152,4 +152,13 @@ public class Jt400MockTest {
                 .then()
                 .statusCode(200);
     }
+
+    @Test
+    public void secureConnection() {
+        // The server closes the connection, so reaching the TLS handshake proves the secure socket container loaded
+        RestAssured.get("/jt400/mock/secureConnection")
+                .then()
+                .statusCode(200)
+                .body(Matchers.startsWith("javax.net.ssl."));
+    }
 }
