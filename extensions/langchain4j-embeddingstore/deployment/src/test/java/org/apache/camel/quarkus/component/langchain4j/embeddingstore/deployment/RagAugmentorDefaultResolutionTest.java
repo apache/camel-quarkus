@@ -21,6 +21,7 @@ import java.util.Map;
 
 import io.quarkus.runtime.configuration.ConfigurationException;
 import org.apache.camel.quarkus.component.langchain4j.embeddingstore.deployment.Langchain4jEmbeddingstoreRagProcessor.AugmentorDefinition;
+import org.apache.camel.quarkus.component.langchain4j.embeddingstore.deployment.Langchain4jEmbeddingstoreRagProcessor.DefaultAugmentorProvider;
 import org.junit.jupiter.api.Test;
 
 import static org.apache.camel.quarkus.component.langchain4j.embeddingstore.deployment.Langchain4jEmbeddingstoreRagProcessor.resolveDesignatedDefault;
@@ -38,20 +39,20 @@ class RagAugmentorDefaultResolutionTest {
 
     @Test
     void singleAugmentorIsImplicitlyDefault() {
-        assertEquals("products", resolveDesignatedDefault(augmentors("products", false), false));
+        assertEquals("products", resolveDesignatedDefault(augmentors("products", false), DefaultAugmentorProvider.NONE));
     }
 
     @Test
     void multipleAugmentorsWithOneMarkedResolveToIt() {
         Map<String, AugmentorDefinition> effective = augmentors("products", false, "support", true);
-        assertEquals("support", resolveDesignatedDefault(effective, false));
+        assertEquals("support", resolveDesignatedDefault(effective, DefaultAugmentorProvider.NONE));
     }
 
     @Test
     void multipleAugmentorsWithNoneMarkedFailTheBuild() {
         Map<String, AugmentorDefinition> effective = augmentors("products", false, "support", false);
         ConfigurationException e = assertThrows(ConfigurationException.class,
-                () -> resolveDesignatedDefault(effective, false));
+                () -> resolveDesignatedDefault(effective, DefaultAugmentorProvider.NONE));
         assertTrue(e.getMessage().contains("none is marked default"), e.getMessage());
         assertTrue(e.getMessage().contains(".default=true"), e.getMessage());
     }
@@ -60,20 +61,33 @@ class RagAugmentorDefaultResolutionTest {
     void multipleAugmentorsMarkedDefaultFailTheBuild() {
         Map<String, AugmentorDefinition> effective = augmentors("products", true, "support", true);
         ConfigurationException e = assertThrows(ConfigurationException.class,
-                () -> resolveDesignatedDefault(effective, false));
+                () -> resolveDesignatedDefault(effective, DefaultAugmentorProvider.NONE));
         assertTrue(e.getMessage().contains("Multiple retrieval augmentors are marked default"), e.getMessage());
     }
 
     @Test
     void userProvidedAugmentorSuppressesAnyDefault() {
-        assertNull(resolveDesignatedDefault(augmentors("products", false, "support", false), true));
+        assertNull(resolveDesignatedDefault(augmentors("products", false, "support", false),
+                DefaultAugmentorProvider.APPLICATION));
     }
 
     @Test
     void userProvidedAugmentorConflictsWithMarkedDefault() {
         ConfigurationException e = assertThrows(ConfigurationException.class,
-                () -> resolveDesignatedDefault(augmentors("products", true), true));
+                () -> resolveDesignatedDefault(augmentors("products", true), DefaultAugmentorProvider.APPLICATION));
         assertTrue(e.getMessage().contains("already provides a RetrievalAugmentor"), e.getMessage());
+    }
+
+    @Test
+    void easyRagSuppressesAnyDefault() {
+        assertNull(resolveDesignatedDefault(augmentors("products", false), DefaultAugmentorProvider.EASY_RAG));
+    }
+
+    @Test
+    void easyRagConflictsWithMarkedDefault() {
+        ConfigurationException e = assertThrows(ConfigurationException.class,
+                () -> resolveDesignatedDefault(augmentors("products", true), DefaultAugmentorProvider.EASY_RAG));
+        assertTrue(e.getMessage().contains("Easy RAG provides the default RetrievalAugmentor"), e.getMessage());
     }
 
     private static Map<String, AugmentorDefinition> augmentors(Object... nameAndDefaultPairs) {

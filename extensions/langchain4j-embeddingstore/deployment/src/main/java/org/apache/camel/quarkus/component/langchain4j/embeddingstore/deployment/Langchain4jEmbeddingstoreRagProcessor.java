@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import dev.langchain4j.model.embedding.EmbeddingModel;
@@ -68,6 +69,7 @@ class Langchain4jEmbeddingstoreRagProcessor {
             .createSimple("io.quarkiverse.langchain4j.EmbeddingStoreName");
     private static final DotName RAG_RETRIEVAL_FILTER_SUPPLIER_DOTNAME = DotName
             .createSimple(RagRetrievalFilterSupplier.class.getName());
+    private static final DotName SUPPLIER_DOTNAME = DotName.createSimple(Supplier.class.getName());
     private static final DotName DEPENDENT_DOTNAME = DotName.createSimple(Dependent.class.getName());
 
     private static final Logger LOG = Logger.getLogger(Langchain4jEmbeddingstoreRagProcessor.class);
@@ -114,11 +116,17 @@ class Langchain4jEmbeddingstoreRagProcessor {
             return;
         }
 
-        if (!census.producesAugmentor(ragBridgeConfig, new EasyRagPresent().getAsBoolean())) {
+        boolean easyRagPresent = new EasyRagPresent().getAsBoolean();
+        DefaultAugmentorProvider defaultProvider = DefaultAugmentorProvider.of(census, easyRagPresent);
+        if (!census.producesAugmentor(ragBridgeConfig, defaultProvider, easyRagPresent)) {
             LOG.warnf("RagRetrievalFilterSupplier bean %s will never be consulted: it filters only the "
                     + "RetrievalAugmentors produced by this extension, and none is produced here (Easy RAG or an "
                     + "application-provided RetrievalAugmentor takes over). Retrieval is NOT filtered.",
                     supplier.getBeanClass());
+        } else if (defaultProvider != DefaultAugmentorProvider.NONE) {
+            LOG.warnf("RagRetrievalFilterSupplier bean %s filters only the RetrievalAugmentors produced by this "
+                    + "extension, but %s. AI services that use the default RetrievalAugmentor are NOT filtered.",
+                    supplier.getBeanClass(), defaultProvider.description);
         }
     }
 
@@ -167,15 +175,22 @@ class Langchain4jEmbeddingstoreRagProcessor {
      * marked {@code default=true} also serves the unqualified lookup; with a single entry that marking
      * is optional, with several it is required.</li>
      * <li><b>Auto-detection</b> — when no config entries exist, at least one {@code @Default}
-     * EmbeddingStore and one {@code @Default} EmbeddingModel are present, and no RetrievalAugmentor
-     * exists yet, a default one is produced backed by those beans. A bean qualified by a name, such
-     * as {@code @EmbeddingStoreName}, cannot back the default augmentor and does not count. Beans
-     * other extensions register synthetically, the stores and models of Quarkus LangChain4j among
-     * them, are invisible to bean discovery and are counted through
+     * EmbeddingStore and one {@code @Default} EmbeddingModel are present, the application provides no
+     * RetrievalAugmentor and Easy RAG is absent, a default one is produced backed by those beans.
+     * A bean qualified by a name, such as {@code @EmbeddingStoreName}, cannot back the default
+     * augmentor and does not count. Beans other extensions register synthetically, the stores and
+     * models of Quarkus LangChain4j among them, are invisible to bean discovery and are counted through
      * {@link AnnouncedSyntheticBeanBuildItem}.</li>
      * </ul>
+     *
+     * <p>
+     * Easy RAG provides its own default RetrievalAugmentor, so it is treated like one the application
+     * provides: configured augmentors remain selectable by name, and none of them is the default.
+     * Auto-detection is skipped with Easy RAG even when a {@code Supplier<RetrievalAugmentor>} bean
+     * makes Easy RAG skip its own augmentor, so that AI services do not start retrieving from the
+     * store without any configuration asking for it.
      */
-    @BuildStep(onlyIfNot = EasyRagPresent.class)
+    @BuildStep
     @Record(ExecutionTime.RUNTIME_INIT)
     void registerDefaultRetrievalAugmentor(
             BeanDiscoveryFinishedBuildItem beanDiscovery,
@@ -186,6 +201,8 @@ class Langchain4jEmbeddingstoreRagProcessor {
             BuildProducer<DefaultRetrievalAugmentorBuildItem> defaultAugmentor) {
 
         BeanCensus census = BeanCensus.of(beanDiscovery, announcedSyntheticBeans);
+        boolean easyRagPresent = new EasyRagPresent().getAsBoolean();
+        DefaultAugmentorProvider defaultProvider = DefaultAugmentorProvider.of(census, easyRagPresent);
 
         // Effective augmentors: one per explicit config entry. Sorted, so that a message naming
         // them reads the same on every build - SmallRye's map is not declaration-ordered.
@@ -197,7 +214,7 @@ class Langchain4jEmbeddingstoreRagProcessor {
         }
 
         if (!effective.isEmpty()) {
-            String designatedDefault = resolveDesignatedDefault(effective, census.retrievalAugmentor());
+            String designatedDefault = resolveDesignatedDefault(effective, defaultProvider);
 
             for (Map.Entry<String, AugmentorDefinition> entry : effective.entrySet()) {
                 String name = entry.getKey();
@@ -229,7 +246,7 @@ class Langchain4jEmbeddingstoreRagProcessor {
             return;
         }
 
-        if (census.retrievalAugmentor()) {
+        if (defaultProvider != DefaultAugmentorProvider.NONE || easyRagPresent) {
             return;
         }
 
@@ -274,7 +291,7 @@ class Langchain4jEmbeddingstoreRagProcessor {
      * mean an ambiguous CDI lookup and RAG silently switched off for every AI service.
      */
     static String resolveDesignatedDefault(Map<String, AugmentorDefinition> effective,
-            boolean hasRetrievalAugmentor) {
+            DefaultAugmentorProvider defaultProvider) {
         List<String> marked = effective.entrySet().stream()
                 .filter(e -> e.getValue().markedDefault())
                 .map(Map.Entry::getKey)
@@ -286,12 +303,12 @@ class Langchain4jEmbeddingstoreRagProcessor {
                             + "quarkus.camel.langchain4j.rag.augmentors.<name>.default=true");
         }
 
-        if (hasRetrievalAugmentor) {
-            // a user-provided RetrievalAugmentor bean already serves the unqualified lookup
+        if (defaultProvider != DefaultAugmentorProvider.NONE) {
+            // a RetrievalAugmentor of the application or of Easy RAG already serves the unqualified lookup
             if (marked.size() == 1) {
                 throw new ConfigurationException(
-                        "Retrieval augmentor '" + marked.get(0) + "' is marked default, but the application "
-                                + "already provides a RetrievalAugmentor bean. Remove the default marking — "
+                        "Retrieval augmentor '" + marked.get(0) + "' is marked default, but "
+                                + defaultProvider.description + ". Remove the default marking — "
                                 + "produced augmentors remain selectable by name.");
             }
             return null;
@@ -312,6 +329,31 @@ class Langchain4jEmbeddingstoreRagProcessor {
                         + "quarkus.camel.langchain4j.rag.augmentors.<name>.default=true");
     }
 
+    /**
+     * What, other than this extension, serves the unqualified {@code RetrievalAugmentor} lookup.
+     */
+    enum DefaultAugmentorProvider {
+        NONE(null),
+        APPLICATION("the application already provides a RetrievalAugmentor bean"),
+        EASY_RAG("Easy RAG provides the default RetrievalAugmentor");
+
+        final String description;
+
+        DefaultAugmentorProvider(String description) {
+            this.description = description;
+        }
+
+        static DefaultAugmentorProvider of(BeanCensus census, boolean easyRagPresent) {
+            if (census.retrievalAugmentor()) {
+                return APPLICATION;
+            }
+            // Easy RAG does not produce its augmentor when the application has a RetrievalAugmentor or a
+            // Supplier<RetrievalAugmentor> bean. Quarkus LangChain4j does not resolve the unqualified
+            // RetrievalAugmentor through such a supplier bean, so nothing else serves that lookup then.
+            return easyRagPresent && !census.retrievalAugmentorSupplier() ? EASY_RAG : NONE;
+        }
+    }
+
     record AugmentorDefinition(String embeddingStoreName, String embeddingModelName, boolean markedDefault) {
     }
 
@@ -320,7 +362,7 @@ class Langchain4jEmbeddingstoreRagProcessor {
      * the RAG bridge decides on.
      */
     record BeanCensus(int embeddingStores, int embeddingModels, boolean retrievalAugmentor,
-            List<BeanInfo> filterSuppliers) {
+            boolean retrievalAugmentorSupplier, List<BeanInfo> filterSuppliers) {
 
         static BeanCensus of(BeanDiscoveryFinishedBuildItem beanDiscovery,
                 List<AnnouncedSyntheticBeanBuildItem> announcedSyntheticBeans) {
@@ -331,6 +373,7 @@ class Langchain4jEmbeddingstoreRagProcessor {
             int embeddingStores = 0;
             int embeddingModels = 0;
             boolean retrievalAugmentor = false;
+            boolean retrievalAugmentorSupplier = false;
             List<BeanInfo> filterSuppliers = new ArrayList<>();
 
             for (BeanInfo bean : beanDiscovery.beanStream().collect(Collectors.toList())) {
@@ -348,6 +391,10 @@ class Langchain4jEmbeddingstoreRagProcessor {
                         retrievalAugmentor = true;
                     } else if (typeName.equals(RAG_RETRIEVAL_FILTER_SUPPLIER_DOTNAME)) {
                         filterSuppliers.add(bean);
+                    } else if (typeName.equals(SUPPLIER_DOTNAME)
+                            && type.kind() == Type.Kind.PARAMETERIZED_TYPE
+                            && type.asParameterizedType().arguments().get(0).name().equals(retrievalAugmentorDN)) {
+                        retrievalAugmentorSupplier = true;
                     }
                 }
             }
@@ -365,18 +412,18 @@ class Langchain4jEmbeddingstoreRagProcessor {
                     embeddingModels++;
                 }
             }
-            return new BeanCensus(embeddingStores, embeddingModels, retrievalAugmentor, filterSuppliers);
+            return new BeanCensus(embeddingStores, embeddingModels, retrievalAugmentor, retrievalAugmentorSupplier,
+                    filterSuppliers);
         }
 
         /** Whether {@link #registerDefaultRetrievalAugmentor} will produce an augmentor to filter. */
-        boolean producesAugmentor(RagBridgeConfig ragBridgeConfig, boolean easyRagPresent) {
-            if (easyRagPresent) {
-                return false;
-            }
+        boolean producesAugmentor(RagBridgeConfig ragBridgeConfig, DefaultAugmentorProvider defaultProvider,
+                boolean easyRagPresent) {
             if (!ragBridgeConfig.augmentors().isEmpty()) {
                 return true;
             }
-            return !retrievalAugmentor && embeddingStores >= 1 && embeddingModels >= 1;
+            return defaultProvider == DefaultAugmentorProvider.NONE && !easyRagPresent
+                    && embeddingStores >= 1 && embeddingModels >= 1;
         }
     }
 }

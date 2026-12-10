@@ -9,3 +9,11 @@ The following guide outlines how to adapt your code to changes that were made in
 `camel.component.mapstruct.mapper-package-name` previously matched only the exact packages that were configured. Mappers in subpackages of the configured packages are now also discovered, as with the standard Apache Camel MapStruct component.
 
 To exclude the mappers of a subpackage, configure the specific packages that should be scanned instead of their parent package.
+
+== LangChain4j Embedding Store extension changes
+
+=== Configured retrieval augmentors are produced with Easy RAG
+
+When Quarkus LangChain4j Easy RAG was present, augmentors configured with `quarkus.camel.langchain4j.rag.augmentors.<name>.*` were ignored. They are now produced and selectable by name, while Easy RAG continues to provide the default `RetrievalAugmentor`.
+
+Marking a configured augmentor `default=true` now fails the build when Easy RAG provides the default `RetrievalAugmentor`. Remove the `default` marking.
