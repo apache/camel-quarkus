@@ -18,11 +18,15 @@
 package org.apache.camel.quarkus.component.rest.openapi.deployment;
 
 import java.io.IOException;
+import java.net.MalformedURLException;
 import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import io.quarkus.bootstrap.prebuild.CodeGenException;
@@ -44,6 +48,8 @@ import static io.swagger.codegen.v3.generators.features.NotNullAnnotationFeature
 
 public class CamelQuarkusSwaggerCodegenProvider implements CodeGenProvider {
     private static final Logger LOG = Logger.getLogger(CamelQuarkusSwaggerCodegenProvider.class);
+    private static final String CLASSPATH_SCHEME = "classpath:";
+    private static final Pattern URI_SCHEME = Pattern.compile("[a-zA-Z][a-zA-Z0-9+.-]+:");
 
     @Override
     public String providerId() {
@@ -92,22 +98,14 @@ public class CamelQuarkusSwaggerCodegenProvider implements CodeGenProvider {
                 }
             }
 
-            config.locations().ifPresent(locations -> {
-                for (String location : locations.split(",")) {
-                    try {
-                        URI uri;
-                        if (location.indexOf("://") == -1) {
-                            uri = Thread.currentThread().getContextClassLoader().getResource(location).toURI();
-                        } else {
-                            uri = new URI(location);
-                        }
-                        Path path = Path.of(uri);
-                        specFiles.add(path.toAbsolutePath().toString());
-                    } catch (Exception e) {
-                        LOG.warnf(e, "Can not find location %s", location);
+            if (config.locations().isPresent()) {
+                for (String location : config.locations().get().split(",")) {
+                    location = location.trim();
+                    if (!location.isEmpty()) {
+                        specFiles.add(resolveLocation(location));
                     }
                 }
-            });
+            }
 
             for (String specFile : specFiles) {
                 LOG.infof("Generating models for %s", specFile);
@@ -157,5 +155,60 @@ public class CamelQuarkusSwaggerCodegenProvider implements CodeGenProvider {
             throw new CodeGenException(
                     "Failed to generate java files from json file in " + context.inputDir().toAbsolutePath(), e);
         }
+    }
+
+    /**
+     * Resolves a quarkus.camel.openapi.codegen.locations entry to a file path.
+     * Entries with the file: scheme are file URLs. Other entries are classpath resources, with an optional classpath:
+     * prefix. An entry with any other scheme is rejected, unless it names an existing classpath resource such as
+     * veg:v1.json.
+     */
+    static String resolveLocation(String location) throws CodeGenException {
+        final String scheme = URI_SCHEME.matcher(location).lookingAt() ? location.substring(0, location.indexOf(':')) : null;
+        final URL url;
+        if (!"file".equalsIgnoreCase(scheme)) {
+            final boolean classpathScheme = location.startsWith(CLASSPATH_SCHEME);
+            String resource = classpathScheme ? location.substring(CLASSPATH_SCHEME.length()) : location;
+            if (resource.startsWith("/")) {
+                resource = resource.substring(1);
+            }
+            url = Thread.currentThread().getContextClassLoader().getResource(resource);
+            if (url == null) {
+                if (scheme != null && !classpathScheme) {
+                    // The location is not included in the message, as URLs may hold credentials
+                    throw new CodeGenException("The " + scheme + ": scheme of an OpenAPI spec location in"
+                            + " quarkus.camel.openapi.codegen.locations is not supported."
+                            + " Use a classpath resource or a file: URL");
+                }
+                throw new CodeGenException("Could not find the OpenAPI spec " + location
+                        + " from quarkus.camel.openapi.codegen.locations on the classpath."
+                        + " Use a file: URL for files outside the classpath");
+            }
+            if (!"file".equals(url.getProtocol())) {
+                throw new CodeGenException("The OpenAPI spec " + location
+                        + " from quarkus.camel.openapi.codegen.locations is not supported."
+                        + " Classpath resources must be on the file system, not inside a " + url.getProtocol() + " archive");
+            }
+        } else {
+            try {
+                url = new URI(location).toURL();
+            } catch (URISyntaxException | MalformedURLException | IllegalArgumentException e) {
+                throw new CodeGenException("Invalid OpenAPI spec location " + location
+                        + " in quarkus.camel.openapi.codegen.locations", e);
+            }
+        }
+
+        final Path path;
+        try {
+            path = Path.of(url.toURI());
+        } catch (URISyntaxException | IllegalArgumentException e) {
+            throw new CodeGenException("Invalid OpenAPI spec location " + location
+                    + " in quarkus.camel.openapi.codegen.locations", e);
+        }
+        if (!Files.isRegularFile(path)) {
+            throw new CodeGenException("Could not find the OpenAPI spec " + location
+                    + " from quarkus.camel.openapi.codegen.locations");
+        }
+        return path.toAbsolutePath().toString();
     }
 }
