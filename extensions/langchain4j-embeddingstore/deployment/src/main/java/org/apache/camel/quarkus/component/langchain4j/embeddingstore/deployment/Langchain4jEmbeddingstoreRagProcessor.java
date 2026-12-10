@@ -188,9 +188,8 @@ class Langchain4jEmbeddingstoreRagProcessor {
     }
 
     /**
-     * Validates and warns about every declared augmentor, whether or not this extension produces the augmentor:
-     * registering them is skipped under Easy RAG, but a typo in a retriever name or a model without a store is
-     * still a configuration mistake and must not be accepted silently.
+     * Validates every declared augmentor, whether or not Easy RAG serves the default lookup: a typo in a retriever
+     * name or a model without a store is a configuration mistake and must not be accepted silently.
      */
     @BuildStep
     @Produce(ArtifactResultBuildItem.class)
@@ -212,11 +211,6 @@ class Langchain4jEmbeddingstoreRagProcessor {
             validateAugmentor(entry.getKey(), new AugmentorDefinition(cfg.embeddingStoreName().orElse(null),
                     cfg.embeddingModelName().orElse(null), cfg.defaultAugmentor(), retrieverNames),
                     knownRetrievers);
-        }
-        if (new EasyRagPresent().getAsBoolean() && !ragBridgeConfig.augmentors().isEmpty()) {
-            LOG.warnf("Easy RAG is present, so the configured retrieval augmentors %s are ignored: Easy RAG builds "
-                    + "the augmentor. Remove quarkus.camel.langchain4j.rag.augmentors.* or disable Easy RAG.",
-                    new TreeSet<>(ragBridgeConfig.augmentors().keySet()));
         }
     }
 
