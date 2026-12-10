@@ -16,6 +16,8 @@
  */
 package org.apache.camel.quarkus.component.rest.openapi.deployment;
 
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -49,6 +51,27 @@ class CamelQuarkusSwaggerCodegenProviderTest {
     }
 
     @Test
+    void resolveClasspathLocationWithColon(@TempDir Path tempDir) throws Exception {
+        Path spec = Files.writeString(tempDir.resolve("spec.json"), "{}");
+        ClassLoader original = Thread.currentThread().getContextClassLoader();
+        Thread.currentThread().setContextClassLoader(new ClassLoader(original) {
+            @Override
+            public URL getResource(String name) {
+                try {
+                    return "veg:v1.json".equals(name) ? spec.toUri().toURL() : super.getResource(name);
+                } catch (MalformedURLException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+        });
+        try {
+            assertEquals(spec.toAbsolutePath().toString(), CamelQuarkusSwaggerCodegenProvider.resolveLocation("veg:v1.json"));
+        } finally {
+            Thread.currentThread().setContextClassLoader(original);
+        }
+    }
+
+    @Test
     void classpathLocationInJarIsNotSupported() {
         CodeGenException e = assertThrows(CodeGenException.class,
                 () -> CamelQuarkusSwaggerCodegenProvider.resolveLocation("org/apache/camel/CamelContext.class"));
@@ -70,5 +93,12 @@ class CamelQuarkusSwaggerCodegenProviderTest {
         CodeGenException e = assertThrows(CodeGenException.class,
                 () -> CamelQuarkusSwaggerCodegenProvider.resolveLocation(location));
         assertTrue(e.getMessage().contains(location), e.getMessage());
+    }
+
+    @Test
+    void missingClasspathLocationSuggestsFileUrl() {
+        CodeGenException e = assertThrows(CodeGenException.class,
+                () -> CamelQuarkusSwaggerCodegenProvider.resolveLocation("/opt/specs/missing.json"));
+        assertTrue(e.getMessage().contains("Use a file: URL"), e.getMessage());
     }
 }

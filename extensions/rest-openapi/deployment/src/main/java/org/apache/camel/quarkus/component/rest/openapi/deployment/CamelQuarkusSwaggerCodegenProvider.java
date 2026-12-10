@@ -159,20 +159,30 @@ public class CamelQuarkusSwaggerCodegenProvider implements CodeGenProvider {
 
     /**
      * Resolves a quarkus.camel.openapi.codegen.locations entry to a file path.
-     * Entries without a scheme, or with the classpath: scheme, are classpath resources. Other entries must be file: URLs.
+     * Entries with the file: scheme are file URLs. Other entries are classpath resources, with an optional classpath:
+     * prefix. An entry with any other scheme is rejected, unless it names an existing classpath resource such as
+     * veg:v1.json.
      */
     static String resolveLocation(String location) throws CodeGenException {
+        final String scheme = URI_SCHEME.matcher(location).lookingAt() ? location.substring(0, location.indexOf(':')) : null;
         final URL url;
-        if (location.startsWith(CLASSPATH_SCHEME) || !URI_SCHEME.matcher(location).lookingAt()) {
-            String resource = location.startsWith(CLASSPATH_SCHEME) ? location.substring(CLASSPATH_SCHEME.length())
-                    : location;
+        if (!"file".equalsIgnoreCase(scheme)) {
+            final boolean classpathScheme = location.startsWith(CLASSPATH_SCHEME);
+            String resource = classpathScheme ? location.substring(CLASSPATH_SCHEME.length()) : location;
             if (resource.startsWith("/")) {
                 resource = resource.substring(1);
             }
             url = Thread.currentThread().getContextClassLoader().getResource(resource);
             if (url == null) {
+                if (scheme != null && !classpathScheme) {
+                    // The location is not included in the message, as URLs may hold credentials
+                    throw new CodeGenException("The " + scheme + ": scheme of an OpenAPI spec location in"
+                            + " quarkus.camel.openapi.codegen.locations is not supported."
+                            + " Use a classpath resource or a file: URL");
+                }
                 throw new CodeGenException("Could not find the OpenAPI spec " + location
-                        + " from quarkus.camel.openapi.codegen.locations on the classpath");
+                        + " from quarkus.camel.openapi.codegen.locations on the classpath."
+                        + " Use a file: URL for files outside the classpath");
             }
             if (!"file".equals(url.getProtocol())) {
                 throw new CodeGenException("The OpenAPI spec " + location
@@ -180,13 +190,6 @@ public class CamelQuarkusSwaggerCodegenProvider implements CodeGenProvider {
                         + " Classpath resources must be on the file system, not inside a " + url.getProtocol() + " archive");
             }
         } else {
-            final String scheme = location.substring(0, location.indexOf(':'));
-            if (!"file".equalsIgnoreCase(scheme)) {
-                // The location is not included in the message, as URLs may hold credentials
-                throw new CodeGenException("The " + scheme + ": scheme of an OpenAPI spec location in"
-                        + " quarkus.camel.openapi.codegen.locations is not supported."
-                        + " Use a classpath resource or a file: URL");
-            }
             try {
                 url = new URI(location).toURL();
             } catch (URISyntaxException | MalformedURLException | IllegalArgumentException e) {
