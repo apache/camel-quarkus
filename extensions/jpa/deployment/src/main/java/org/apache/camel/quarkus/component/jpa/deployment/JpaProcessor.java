@@ -28,16 +28,16 @@ import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.BytecodeTransformerBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.RemovedResourceBuildItem;
-import io.quarkus.gizmo.FieldDescriptor;
 import io.quarkus.gizmo.Gizmo;
 import io.quarkus.hibernate.orm.deployment.PersistenceUnitDescriptorBuildItem;
 import io.quarkus.maven.dependency.ArtifactKey;
 import jakarta.persistence.EntityManagerFactory;
 import org.apache.camel.component.jpa.JpaComponent;
 import org.apache.camel.component.jpa.JpaEndpoint;
-import org.apache.camel.component.jpa.TransactionStrategy;
+import org.apache.camel.component.jpa.JpaHelper;
 import org.apache.camel.quarkus.component.jpa.CamelJpaProducer;
 import org.apache.camel.quarkus.component.jpa.CamelJpaRecorder;
+import org.apache.camel.quarkus.component.jpa.QuarkusTransactionStrategy;
 import org.apache.camel.quarkus.core.deployment.spi.CamelBeanQualifierResolverBuildItem;
 import org.apache.camel.quarkus.core.deployment.spi.CamelRuntimeBeanBuildItem;
 import org.objectweb.asm.ClassVisitor;
@@ -49,6 +49,9 @@ class JpaProcessor {
     private static final String FEATURE = "camel-jpa";
     private static final String ENTITY_MANAGER = "jakarta/persistence/EntityManager";
     private static final String ENTITY_MANAGER_FACTORY = "jakarta/persistence/EntityManagerFactory";
+    private static final String CREATE_DEFAULT_TRANSACTION_STRATEGY = "createDefaultTransactionStrategy";
+    private static final String CREATE_DEFAULT_TRANSACTION_STRATEGY_DESCRIPTOR = "(Lorg/apache/camel/CamelContext;L"
+            + ENTITY_MANAGER_FACTORY + ";)Lorg/apache/camel/component/jpa/TransactionStrategy;";
     private static final Map<String, String> ENTITY_MANAGER_QUERY_DESCRIPTORS = Map.of(
             "createQuery(Ljava/lang/String;)Ljakarta/persistence/Query;",
             "(Ljava/lang/String;)Ljakarta/persistence/StatementOrTypedQuery;",
@@ -139,11 +142,6 @@ class JpaProcessor {
                         @Override
                         public MethodVisitor visitMethod(int access, String name, String descriptor, String signature,
                                 String[] exceptions) {
-                            if (name.equals("createTransactionStrategy")) {
-                                /* remove JpaEndpoint.createTransactionStrategy() */
-                                return null;
-                            }
-
                             MethodVisitor visitor = super.visitMethod(access, name, descriptor, signature, exceptions);
 
                             if (name.equals("createEntityManagerFactory")
@@ -159,27 +157,6 @@ class JpaProcessor {
                                         visitor.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/IllegalStateException",
                                                 "<init>", "(Ljava/lang/String;)V", false);
                                         visitor.visitInsn(Opcodes.ATHROW);
-                                    }
-                                };
-                            } else if (name.equals("getTransactionStrategy")) {
-                                /* let getTransactionStrategy() just return this.transactionStrategy
-                                 * rather than call createTransactionStrategy() */
-                                return new MethodVisitor(Gizmo.ASM_API_VERSION, visitor) {
-                                    @Override
-                                    public void visitCode() {
-                                        super.visitCode();
-
-                                        visitor.visitVarInsn(Opcodes.ALOAD, 0);
-                                        FieldDescriptor fd = FieldDescriptor.of(JpaEndpoint.class, "transactionStrategy",
-                                                TransactionStrategy.class);
-                                        visitor.visitFieldInsn(
-                                                Opcodes.GETFIELD,
-                                                fd.getDeclaringClass(),
-                                                fd.getName(),
-                                                fd.getType());
-                                        mv.visitInsn(Opcodes.ARETURN);
-                                        mv.visitMaxs(1, 1);
-                                        mv.visitEnd();
                                     }
                                 };
                             }
@@ -240,32 +217,54 @@ class JpaProcessor {
         }
     }
 
+    // TODO: Remove this when camel-jpa can resolve the default TransactionStrategy without bytecode transformation
+    // https://github.com/apache/camel-quarkus/issues/9677
     @BuildStep
-    BytecodeTransformerBuildItem transformJpaComponent() {
+    BytecodeTransformerBuildItem transformJpaHelper() {
+        // spring-orm is not on the classpath, so replace the Spring based DefaultTransactionStrategy that
+        // JpaHelper.createDefaultTransactionStrategy creates when no TransactionStrategy is configured or autowired.
+        // JpaComponent, JpaEndpoint, JpaMessageIdRepository and JpaKeyValueRepository all fall back to it
+        //
+        // private static TransactionStrategy createDefaultTransactionStrategy(CamelContext c, EntityManagerFactory emf) {
+        //     return new QuarkusTransactionStrategy();
+        // }
         return new BytecodeTransformerBuildItem.Builder()
-                .setClassToTransform(JpaComponent.class.getName())
+                .setClassToTransform(JpaHelper.class.getName())
                 .setCacheable(true)
-                .setVisitorFunction((className, classVisitor) -> {
-                    return new ClassVisitor(Gizmo.ASM_API_VERSION, classVisitor) {
-                        @Override
-                        public MethodVisitor visitMethod(int access, String name, String descriptor, String signature,
-                                String[] exceptions) {
-                            MethodVisitor visitor = super.visitMethod(access, name, descriptor, signature, exceptions);
-                            if (name.equals("createTransactionStrategy")) {
-                                /* Remove the body of JpaComponent.createTransactionStrategy() */
-                                return new MethodVisitor(Gizmo.ASM_API_VERSION, visitor) {
-                                    @Override
-                                    public void visitCode() {
-                                        super.visitCode();
-                                        mv.visitInsn(Opcodes.RETURN);
-                                        mv.visitMaxs(0, 0);
-                                        mv.visitEnd();
-                                    }
-                                };
-                            }
-                            return visitor;
+                .setVisitorFunction((className, classVisitor) -> new ClassVisitor(Gizmo.ASM_API_VERSION, classVisitor) {
+                    private boolean transformed;
+
+                    @Override
+                    public MethodVisitor visitMethod(int access, String name, String descriptor, String signature,
+                            String[] exceptions) {
+                        MethodVisitor visitor = super.visitMethod(access, name, descriptor, signature, exceptions);
+                        if ((access & Opcodes.ACC_STATIC) != 0
+                                && name.equals(CREATE_DEFAULT_TRANSACTION_STRATEGY)
+                                && descriptor.equals(CREATE_DEFAULT_TRANSACTION_STRATEGY_DESCRIPTOR)) {
+                            transformed = true;
+                            String strategy = QuarkusTransactionStrategy.class.getName().replace('.', '/');
+                            visitor.visitCode();
+                            visitor.visitTypeInsn(Opcodes.NEW, strategy);
+                            visitor.visitInsn(Opcodes.DUP);
+                            visitor.visitMethodInsn(Opcodes.INVOKESPECIAL, strategy, "<init>", "()V", false);
+                            visitor.visitInsn(Opcodes.ARETURN);
+                            visitor.visitMaxs(2, 2);
+                            visitor.visitEnd();
+                            // Drop the original method body
+                            return null;
                         }
-                    };
+                        return visitor;
+                    }
+
+                    @Override
+                    public void visitEnd() {
+                        if (!transformed) {
+                            throw new IllegalStateException("Failed to transform " + className + ": method static "
+                                    + CREATE_DEFAULT_TRANSACTION_STRATEGY + CREATE_DEFAULT_TRANSACTION_STRATEGY_DESCRIPTOR
+                                    + " not found. It may have been renamed or its signature changed in camel-jpa");
+                        }
+                        super.visitEnd();
+                    }
                 })
                 .build();
     }

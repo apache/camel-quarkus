@@ -35,6 +35,7 @@ import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.HeaderParam;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -46,6 +47,7 @@ import org.apache.camel.ProducerTemplate;
 import org.apache.camel.component.jpa.JpaConstants;
 import org.apache.camel.component.jpa.JpaEndpoint;
 import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.camel.processor.keyvalue.jpa.JpaKeyValueRepository;
 import org.apache.camel.quarkus.component.jpa.it.model.Fruit;
 
 @Path("/jpa")
@@ -168,5 +170,21 @@ public class JpaResource {
         } catch (Exception e) {
             return Response.serverError().entity(e.getMessage()).build();
         }
+    }
+
+    @Path("/keyValue/{key}")
+    @PUT
+    @Consumes(MediaType.TEXT_PLAIN)
+    public Response putKeyValue(@PathParam("key") String key, String value) {
+        context.hasService(JpaKeyValueRepository.class).put(key, value);
+        return Response.ok().build();
+    }
+
+    @Path("/keyValue/{key}")
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public Response getKeyValue(@PathParam("key") String key) {
+        Object value = context.hasService(JpaKeyValueRepository.class).get(key);
+        return value != null ? Response.ok(value).build() : Response.status(Response.Status.NOT_FOUND).build();
     }
 }

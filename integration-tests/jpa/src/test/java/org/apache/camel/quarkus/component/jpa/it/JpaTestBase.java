@@ -19,6 +19,7 @@ package org.apache.camel.quarkus.component.jpa.it;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
 
+import io.quarkus.test.junit.DisabledOnIntegrationTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.smallrye.config.Config;
@@ -153,6 +154,50 @@ public class JpaTestBase {
                 .then()
                 .statusCode(200)
                 .body("size()", is(3));
+    }
+
+    @Test
+    public void testComponentWithAutowiringDisabled() {
+        final int id = RestAssured.given()
+                .contentType(ContentType.JSON)
+                .body(JsonbBuilder.create().toJson(new Fruit("Kiwi")))
+                .post("/jpa/direct/storeNoAutowire")
+                .then()
+                .statusCode(200)
+                .body("id", notNullValue())
+                .body("name", is("Kiwi"))
+                .extract().jsonPath().getInt("id");
+
+        try {
+            RestAssured.get("/jpa/fruit/named/Kiwi")
+                    .then()
+                    .statusCode(200)
+                    .body("name", contains("Kiwi"));
+        } finally {
+            RestAssured.delete("/jpa/fruit/" + id)
+                    .then()
+                    .statusCode(200);
+        }
+    }
+
+    @DisabledOnIntegrationTest("https://github.com/apache/camel-quarkus/issues/9678")
+    @Test
+    public void testJpaKeyValueRepository() {
+        RestAssured.get("/jpa/keyValue/greeting")
+                .then()
+                .statusCode(404);
+
+        RestAssured.given()
+                .contentType(ContentType.TEXT)
+                .body("Hello Camel Quarkus")
+                .put("/jpa/keyValue/greeting")
+                .then()
+                .statusCode(200);
+
+        RestAssured.get("/jpa/keyValue/greeting")
+                .then()
+                .statusCode(200)
+                .body(is("Hello Camel Quarkus"));
     }
 
     public Fruit findFruit(int id) throws Exception {
