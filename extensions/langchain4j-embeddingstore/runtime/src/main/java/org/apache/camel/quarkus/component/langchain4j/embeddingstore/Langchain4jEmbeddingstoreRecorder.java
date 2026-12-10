@@ -86,6 +86,16 @@ public class Langchain4jEmbeddingstoreRecorder {
     }
 
     /**
+     * @param retrieverNames the Camel retrievers the augmentor references; a {@code null} store name with retrievers
+     *                       means the augmentor retrieves from Camel only
+     */
+    public Supplier<RetrievalAugmentor> createConfiguredRetrievalAugmentorSupplier(String augmentorName,
+            String embeddingStoreName, String embeddingModelName, List<String> retrieverNames) {
+        return new DefaultRetrievalAugmentorSupplier(embeddingStoreName, embeddingModelName, augmentorName,
+                embeddingStoreName != null, retrieverNames);
+    }
+
+    /**
      * The auto-produced default augmentor resolves the {@code @Default} store and model on first use. The
      * build detected at least one bean of each type, but a store it detected may be named rather than
      * default, which would fail that late; so the beans are checked at startup, once the synthetic ones

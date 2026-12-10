@@ -16,6 +16,7 @@
  */
 package org.apache.camel.quarkus.component.langchain4j.ragbridge.it;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -41,6 +42,7 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import org.apache.camel.CamelContext;
 import org.apache.camel.ProducerTemplate;
+import org.apache.camel.component.langchain4j.core.rag.CamelContentRetrieverConstants;
 
 @Path("/rag-bridge")
 public class RagBridgeResource {
@@ -61,6 +63,10 @@ public class RagBridgeResource {
     @Inject
     @Named("defaultStore")
     EmbeddingStore<TextSegment> defaultStore;
+
+    @Inject
+    @Named("products")
+    EmbeddingStore<TextSegment> productsStore;
 
     @Inject
     EmbeddingModel embeddingModel;
@@ -148,6 +154,37 @@ public class RagBridgeResource {
     @Produces(MediaType.TEXT_PLAIN)
     public String clearSeeds() {
         defaultStore.removeAll();
+        return "cleared";
+    }
+
+    /** Seeds the store the mixed store + retriever augmentor references. */
+    @POST
+    @Path("/seed-products/{tenant}")
+    @Consumes(MediaType.TEXT_PLAIN)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String seedProducts(@PathParam("tenant") String tenant,
+            @QueryParam("documentId") String documentId,
+            @QueryParam("numericDocumentId") Integer numericDocumentId,
+            String text) {
+        Map<String, Object> metadata = new HashMap<>(Map.of("cq_tenant", tenant));
+        if (documentId != null) {
+            // what the ingest extension writes, so the bridge can cite the store item
+            metadata.put(CamelContentRetrieverConstants.INGEST_METADATA_DOCUMENT_ID, documentId);
+        }
+        if (numericDocumentId != null) {
+            // the ingest id is not required to be a String: another writer can store a number
+            metadata.put(CamelContentRetrieverConstants.INGEST_METADATA_DOCUMENT_ID, numericDocumentId);
+        }
+        TextSegment segment = TextSegment.from(text, Metadata.from(metadata));
+        productsStore.add(embeddingModel.embed(segment).content(), segment);
+        return "seeded";
+    }
+
+    @DELETE
+    @Path("/seed-products")
+    @Produces(MediaType.TEXT_PLAIN)
+    public String clearProductSeeds() {
+        productsStore.removeAll();
         return "cleared";
     }
 
