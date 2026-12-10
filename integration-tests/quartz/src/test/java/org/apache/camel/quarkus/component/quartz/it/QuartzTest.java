@@ -51,6 +51,16 @@ class QuartzTest {
     }
 
     @Test
+    public void testCronScheduledRoutePolicy() {
+        RestAssured.given()
+                .queryParam("fromEndpoint", "quartz-route-policy")
+                .get("/quartz/get")
+                .then()
+                .statusCode(200)
+                .body(is("Hello Camel Quarkus Quartz Route Policy"));
+    }
+
+    @Test
     public void testCronTrigger() {
         RestAssured.given()
                 .queryParam("fromEndpoint", "quartz-cron-trigger")

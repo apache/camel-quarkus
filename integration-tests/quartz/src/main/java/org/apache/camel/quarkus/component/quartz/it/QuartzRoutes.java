@@ -17,6 +17,7 @@
 package org.apache.camel.quarkus.component.quartz.it;
 
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.routepolicy.quartz.CronScheduledRoutePolicy;
 
 public class QuartzRoutes extends RouteBuilder {
 
@@ -42,5 +43,14 @@ public class QuartzRoutes extends RouteBuilder {
 
         from("quartz://misfire?cron=0/1+*+*+*+*+?&trigger.timeZone=Europe/Stockholm&trigger.misfireInstruction=2")
                 .to("seda:quartz-cron-misfire-result");
+
+        CronScheduledRoutePolicy routePolicy = new CronScheduledRoutePolicy();
+        routePolicy.setRouteStartTime("0/1 * * * * ?");
+        from("quartz:routePolicy/fire?cron=0/1+*+*+*+*+?")
+                .routeId("quartz-route-policy")
+                .autoStartup(false)
+                .routePolicy(routePolicy)
+                .setBody(constant("Hello Camel Quarkus Quartz Route Policy"))
+                .to("seda:quartz-route-policy-result");
     }
 }
