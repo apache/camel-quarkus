@@ -49,6 +49,7 @@ import static org.apache.camel.component.jira.JiraConstants.ISSUE_KEY;
 import static org.apache.camel.component.jira.JiraConstants.ISSUE_PROJECT_KEY;
 import static org.apache.camel.component.jira.JiraConstants.ISSUE_SUMMARY;
 import static org.apache.camel.component.jira.JiraConstants.ISSUE_TRANSITION_ID;
+import static org.apache.camel.component.jira.JiraConstants.ISSUE_TYPE_ID;
 import static org.apache.camel.component.jira.JiraConstants.ISSUE_TYPE_NAME;
 import static org.apache.camel.component.jira.JiraConstants.ISSUE_WATCHERS_ADD;
 import static org.apache.camel.component.jira.JiraConstants.ISSUE_WATCHERS_REMOVE;
@@ -85,12 +86,19 @@ public class JiraResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response createIssue(
             @QueryParam("type") String type,
+            @QueryParam("typeId") Long typeId,
             @QueryParam("summary") String summary,
             String description) throws Exception {
         Map<String, Object> headers = new HashMap<>();
         headers.put(ISSUE_PROJECT_KEY, projectKey);
         headers.put(ISSUE_TYPE_NAME, type);
         headers.put(ISSUE_SUMMARY, summary);
+
+        // The producer resolves the issue type name against the global list of issue types, which can yield an id that
+        // is not valid for the target project. Prefer an id that the test resolved from the project itself.
+        if (typeId != null) {
+            headers.put(ISSUE_TYPE_ID, typeId);
+        }
 
         Issue issue = producerTemplate.requestBodyAndHeaders("jira:addIssue", description, headers, Issue.class);
 
