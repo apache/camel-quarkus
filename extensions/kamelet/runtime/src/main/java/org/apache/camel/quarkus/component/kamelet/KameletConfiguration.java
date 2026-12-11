@@ -28,7 +28,7 @@ import io.smallrye.config.WithDefault;
 public interface KameletConfiguration {
     /**
      * Optional comma separated list of kamelet identifiers to configure for native mode support.
-     * A kamelet identifier is the Kamelet file name without the `.kamelet.yaml` suffix.
+     * A kamelet identifier is the Kamelet file name without the `.kamelet.yaml` suffix, and may be a glob such as `aws-*`.
      *
      * The default value `*` will result in all discovered Kamelet definition files being included into the native image.
      * Note that this configuration option is only relevant when producing a native application.
