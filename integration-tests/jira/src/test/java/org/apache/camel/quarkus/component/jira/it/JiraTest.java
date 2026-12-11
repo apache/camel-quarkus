@@ -29,6 +29,8 @@ import com.atlassian.jira.rest.client.api.domain.Attachment;
 import com.atlassian.jira.rest.client.api.domain.BasicWatchers;
 import com.atlassian.jira.rest.client.api.domain.Issue;
 import com.atlassian.jira.rest.client.api.domain.IssueLink;
+import com.atlassian.jira.rest.client.api.domain.IssueType;
+import com.atlassian.jira.rest.client.api.domain.Project;
 import com.atlassian.jira.rest.client.api.domain.Resolution;
 import com.atlassian.jira.rest.client.api.domain.Transition;
 import com.atlassian.jira.rest.client.api.domain.Worklog;
@@ -37,6 +39,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.path.json.JsonPath;
+import io.restassured.specification.RequestSpecification;
 import org.apache.camel.component.jira.oauth.JiraOAuthAuthenticationHandler;
 import org.apache.camel.component.jira.oauth.OAuthAsynchronousJiraRestClientFactory;
 import org.awaitility.core.ConditionFactory;
@@ -64,6 +67,11 @@ public class JiraTest {
     private static JiraRestClient REST_CLIENT;
     // Jira Cloud needs more time than a local Jira Server to make changes visible via the REST API
     private static long awaitTimeoutSeconds;
+    // The id of ISSUE_TYPE within the test project, or null if it could not be resolved
+    private static Long issueTypeId;
+    // Can be disabled for Jira accounts that are not permitted to delete issues. Issues created by the tests are then
+    // left behind in the project.
+    private static boolean deleteIssuesEnabled;
     Config config;
 
     @BeforeAll
@@ -76,6 +84,7 @@ public class JiraTest {
         Optional<String> privateKey = config.getOptionalValue("camel.component.jira.private-key", String.class);
         Optional<String> verificationCode = config.getOptionalValue("camel.component.jira.verification-code", String.class);
         awaitTimeoutSeconds = config.getOptionalValue("jira.await-timeout-seconds", Long.class).orElse(60L);
+        deleteIssuesEnabled = config.getOptionalValue("jira.issues.delete-enabled", Boolean.class).orElse(true);
 
         JiraRestClientFactory factory = new OAuthAsynchronousJiraRestClientFactory();
         URI jiraServerUri = URI.create(jiraUrl);
@@ -93,6 +102,27 @@ public class JiraTest {
         } else {
             throw new IllegalStateException("Unable to create Jira client");
         }
+
+        issueTypeId = resolveIssueTypeId(config.getValue("jira.issues.project-key", String.class));
+    }
+
+    /**
+     * Resolves the id of {@link #ISSUE_TYPE} within the given project. The addIssue producer resolves an issue type
+     * name against the global list of issue types, which can yield an id that is not valid for the target project.
+     * Returns {@code null} if the lookup fails, in which case resolution by name is left to the producer.
+     */
+    private static Long resolveIssueTypeId(String projectKey) {
+        try {
+            Project project = REST_CLIENT.getProjectClient().getProject(projectKey).claim();
+            for (IssueType issueType : project.getIssueTypes()) {
+                if (ISSUE_TYPE.equals(issueType.getName())) {
+                    return issueType.getId();
+                }
+            }
+        } catch (Exception e) {
+            // Ignored - the producer resolves the issue type by name
+        }
+        return null;
     }
 
     @Test
@@ -106,20 +136,7 @@ public class JiraTest {
                 .statusCode(204);
 
         // Create issue
-        RestAssured.given()
-                .contentType(ContentType.TEXT)
-                .queryParam("summary", ISSUE_SUMMARY)
-                .queryParam("type", ISSUE_TYPE)
-                .body(ISSUE_DESCRIPTION)
-                .when()
-                .post("/jira/issue")
-                .then()
-                .statusCode(201)
-                .body(
-                        "description", equalTo(ISSUE_DESCRIPTION),
-                        "key", matchesPattern("[A-Z]+-[0-9]+"),
-                        "summary", equalTo(ISSUE_SUMMARY),
-                        "type", equalTo(ISSUE_TYPE));
+        createIssue();
 
         // Read issue
         JsonPath issueJson = RestAssured.given()
@@ -181,22 +198,24 @@ public class JiraTest {
                 .then()
                 .statusCode(204);
 
-        // Delete issue
-        RestAssured.given()
-                .pathParam("key", issueKey)
-                .delete("/jira/issue/{key}")
-                .then()
-                .statusCode(204);
-
-        // Verify deletion
-        awaitJira().until(() -> {
-            return RestAssured.given()
+        if (deleteIssuesEnabled) {
+            // Delete issue
+            RestAssured.given()
                     .pathParam("key", issueKey)
-                    .get("/jira/issue/{key}")
+                    .delete("/jira/issue/{key}")
                     .then()
-                    .extract()
-                    .statusCode() == 404;
-        });
+                    .statusCode(204);
+
+            // Verify deletion
+            awaitJira().until(() -> {
+                return RestAssured.given()
+                        .pathParam("key", issueKey)
+                        .get("/jira/issue/{key}")
+                        .then()
+                        .extract()
+                        .statusCode() == 404;
+            });
+        }
     }
 
     @Test
@@ -448,11 +467,7 @@ public class JiraTest {
     }
 
     private String createIssue() {
-        return RestAssured.given()
-                .contentType(ContentType.TEXT)
-                .queryParam("summary", ISSUE_SUMMARY)
-                .queryParam("type", ISSUE_TYPE)
-                .body(ISSUE_DESCRIPTION)
+        return createIssueRequest()
                 .when()
                 .post("/jira/issue")
                 .then()
@@ -467,7 +482,25 @@ public class JiraTest {
                 .getString("key");
     }
 
+    private static RequestSpecification createIssueRequest() {
+        RequestSpecification request = RestAssured.given()
+                .contentType(ContentType.TEXT)
+                .queryParam("summary", ISSUE_SUMMARY)
+                .queryParam("type", ISSUE_TYPE)
+                .body(ISSUE_DESCRIPTION);
+
+        if (issueTypeId != null) {
+            request.queryParam("typeId", issueTypeId);
+        }
+
+        return request;
+    }
+
     private void deleteIssue(String issueKey) {
+        if (!deleteIssuesEnabled) {
+            return;
+        }
+
         try {
             getClient().getIssueClient()
                     .deleteIssue(issueKey, true)
