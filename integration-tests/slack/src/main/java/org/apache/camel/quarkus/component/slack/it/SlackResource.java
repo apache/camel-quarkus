@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import com.slack.api.SlackConfig;
 import com.slack.api.model.Message;
 import com.slack.api.model.block.DividerBlock;
 import com.slack.api.model.block.LayoutBlock;
@@ -123,6 +124,30 @@ public class SlackResource {
         return Response
                 .created(new URI("https://camel.apache.org/"))
                 .build();
+    }
+
+    @Path("/config/proxy")
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public String getProxyUrl() {
+        String host = System.getProperty("http.proxyHost");
+        String port = System.getProperty("http.proxyPort");
+        try {
+            System.setProperty("http.proxyHost", "localhost");
+            System.setProperty("http.proxyPort", "3128");
+            return new SlackConfig().getProxyUrl();
+        } finally {
+            restoreSystemProperty("http.proxyHost", host);
+            restoreSystemProperty("http.proxyPort", port);
+        }
+    }
+
+    private void restoreSystemProperty(String name, String value) {
+        if (value == null) {
+            System.clearProperty(name);
+        } else {
+            System.setProperty(name, value);
+        }
     }
 
     private String getSlackAuthParams() {
