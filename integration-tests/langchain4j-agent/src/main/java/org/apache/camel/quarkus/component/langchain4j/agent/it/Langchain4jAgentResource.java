@@ -86,6 +86,14 @@ public class Langchain4jAgentResource {
         return Response.ok(result.trim()).build();
     }
 
+    @Path("/provider")
+    @POST
+    @Consumes(MediaType.TEXT_PLAIN)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String chatWithProviderModel(String userMessage) {
+        return producerTemplate.to("direct:provider-agent").withBody(userMessage).request(String.class).trim();
+    }
+
     @Path("/memory")
     @POST
     @Consumes(MediaType.TEXT_PLAIN)
