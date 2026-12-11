@@ -27,6 +27,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.apache.camel.CamelExecutionException;
 import org.apache.camel.ConsumerTemplate;
 import org.apache.camel.ProducerTemplate;
 import org.jboss.logging.Logger;
@@ -56,5 +57,19 @@ public class FopResource {
                 .created(new URI("https://camel.apache.org/"))
                 .entity(bytes)
                 .build();
+    }
+
+    @Path("/invalid")
+    @POST
+    @Consumes(MediaType.APPLICATION_XML)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String invalid(String message) {
+        try {
+            producerTemplate.requestBody("fop:pdf", message, byte[].class);
+            return "No error";
+        } catch (CamelExecutionException e) {
+            Throwable cause = e.getCause();
+            return cause.getClass().getName() + ": " + cause.getMessage();
+        }
     }
 }
