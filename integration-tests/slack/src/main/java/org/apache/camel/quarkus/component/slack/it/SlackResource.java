@@ -37,6 +37,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.apache.camel.ConsumerTemplate;
 import org.apache.camel.ProducerTemplate;
+import org.apache.camel.component.slack.helper.SlackMessage;
 import org.apache.camel.quarkus.component.slack.it.model.SlackMessageResponse;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
@@ -118,6 +119,29 @@ public class SlackResource {
         Message message = new Message();
         message.setText(text);
         message.setBlocks(blocks);
+
+        producerTemplate.requestBody("slack://test-channel?" + getSlackAuthParams(), message);
+        return Response
+                .created(new URI("https://camel.apache.org/"))
+                .build();
+    }
+
+    @Path("/message/attachment")
+    @POST
+    @Consumes(MediaType.TEXT_PLAIN)
+    public Response createAttachmentMessage(String text) throws Exception {
+        SlackMessage.Attachment.Field field = new SlackMessage.Attachment.Field();
+        field.setTitle("Component");
+        field.setValue("slack");
+        field.setShortValue(true);
+
+        SlackMessage.Attachment attachment = new SlackMessage.Attachment();
+        attachment.setTitle("Camel Quarkus");
+        attachment.setFields(List.of(field));
+
+        SlackMessage message = new SlackMessage();
+        message.setText(text);
+        message.setAttachments(List.of(attachment));
 
         producerTemplate.requestBody("slack://test-channel?" + getSlackAuthParams(), message);
         return Response

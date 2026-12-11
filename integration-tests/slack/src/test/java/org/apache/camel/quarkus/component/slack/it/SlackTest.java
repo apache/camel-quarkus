@@ -90,6 +90,15 @@ class SlackTest {
                 .then()
                 .statusCode(200)
                 .body("text", equalTo(message), "nbBlocks", equalTo(3));
+
+        // sending a legacy SlackMessage with attachments
+        message = "Hello Camel Quarkus Slack using Attachments" + (externalSlackEnabled() ? " " + UUID.randomUUID() : "");
+        given()
+                .contentType(ContentType.TEXT)
+                .body(message)
+                .post("/slack/message/attachment")
+                .then()
+                .statusCode(201);
     }
 
     private boolean externalSlackEnabled() {
