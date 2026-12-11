@@ -61,6 +61,14 @@
         </transform>
     </route>
 
+    <route id="importLibrary">
+        <from uri="direct:importLibrary"/>
+        <transform>
+            <datasonnet bodyMediaType="application/json" outputMediaType="application/json"
+                        resultType="java.lang.String">resource:classpath:importLibrary.ds</datasonnet>
+        </transform>
+    </route>
+
     <route id="datasonnetScript">
         <from uri="direct:datasonnetScript"/>
 

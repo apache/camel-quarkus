@@ -23,7 +23,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 import io.quarkus.deployment.ApplicationArchive;
 import io.quarkus.deployment.annotations.BuildProducer;
@@ -63,13 +65,15 @@ class DatasonnetProcessor {
             for (Path root : archive.getRootDirectories()) {
                 try (Stream<Path> files = Files.walk(root)) {
                     files.filter(Files::isRegularFile)
-                            .map(root::relativize)
-                            .filter(resource -> resource.toString().endsWith(".libsonnet"))
-                            .forEach(resource -> {
+                            .filter(file -> file.getFileName().toString().endsWith(".libsonnet"))
+                            .forEach(file -> {
+                                String libraryPath = StreamSupport.stream(root.relativize(file).spliterator(), false)
+                                        .map(Path::toString)
+                                        .collect(Collectors.joining("/"));
                                 try {
-                                    datasonnetLibraries.put(resource.toString(), Files.readString(resource));
+                                    datasonnetLibraries.put(libraryPath, Files.readString(file));
                                 } catch (IOException e) {
-                                    throw new RuntimeException(e);
+                                    throw new RuntimeException("Could not read DataSonnet library " + file, e);
                                 }
                             });
                 } catch (IOException e) {
