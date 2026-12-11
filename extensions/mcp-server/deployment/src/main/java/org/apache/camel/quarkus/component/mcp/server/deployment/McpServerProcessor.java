@@ -16,14 +16,23 @@
  */
 package org.apache.camel.quarkus.component.mcp.server.deployment;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 
+import io.quarkiverse.mcp.server.http.runtime.config.McpHttpServerBuildTimeConfig;
+import io.quarkiverse.mcp.server.http.runtime.config.McpHttpServersBuildTimeConfig;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.bootstrap.classloading.QuarkusClassLoader;
+import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.annotations.ExecutionTime;
 import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
+import io.quarkus.deployment.builditem.RunTimeConfigurationDefaultBuildItem;
+import io.quarkus.vertx.http.deployment.FilterBuildItem;
+import io.quarkus.vertx.http.deployment.HttpRootPathBuildItem;
+import io.quarkus.vertx.http.runtime.security.SecurityHandlerPriorities;
 import org.apache.camel.quarkus.component.mcp.server.CamelMcpServerConfig;
 import org.apache.camel.quarkus.component.mcp.server.CamelMcpServerRecorder;
 import org.apache.camel.quarkus.component.mcp.server.QuarkusMcpServerEngineFactory;
@@ -50,6 +59,34 @@ class McpServerProcessor {
                 "org.eclipse.microprofile.jwt.JsonWebToken");
         return new RuntimeCamelContextCustomizerBuildItem(
                 recorder.createContextCustomizer(config.tags().orElse(null), microProfileJwtAvailable));
+    }
+
+    @BuildStep(onlyIf = McpServerEnabled.class)
+    @Record(ExecutionTime.RUNTIME_INIT)
+    void mcpServerOriginFilter(CamelMcpServerRecorder recorder,
+            McpHttpServersBuildTimeConfig mcpConfig, HttpRootPathBuildItem httpRootPath,
+            BuildProducer<FilterBuildItem> filters) {
+        List<String> mcpPaths = new ArrayList<>();
+        for (McpHttpServerBuildTimeConfig server : mcpConfig.servers().values()) {
+            if (server.http().enabled()) {
+                mcpPaths.add(httpRootPath.relativePath(server.http().rootPath()));
+            }
+        }
+        // Validate the Origin before the Quarkus CORS handler can complete a preflight request.
+        filters.produce(new FilterBuildItem(
+                recorder.createOriginFilter(mcpPaths),
+                SecurityHandlerPriorities.CORS + 1));
+    }
+
+    @BuildStep(onlyIf = McpServerEnabled.class)
+    void defaultQuarkusMcpDnsRebindingCheck(BuildProducer<RunTimeConfigurationDefaultBuildItem> runtimeDefaults) {
+        // The Camel allow-list is enforced on any bind address. An explicitly enabled
+        // quarkus-mcp-server check adds its localhost-only validation.
+        runtimeDefaults.produce(new RunTimeConfigurationDefaultBuildItem(
+                "quarkus.mcp.server.http.dns-rebinding-check.enabled", "false"));
+        // Match named config entries without imposing a quoted or unquoted spelling.
+        runtimeDefaults.produce(new RunTimeConfigurationDefaultBuildItem(
+                "quarkus.mcp.server.*.http.dns-rebinding-check.enabled", "false"));
     }
 
     static final class McpServerEnabled implements BooleanSupplier {

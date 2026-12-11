@@ -75,10 +75,42 @@ quarkus.http.auth.permission.mcp.policy=authenticated
 Identity propagation is not authorization. Check caller roles or scopes in
 each route before accessing tenant data or privileged operations.
 
-The built-in Origin/DNS-rebinding check is not a configurable
-Origin allow-list. For deployments exposed on non-loopback interfaces, enforce
-an explicit Origin policy at the ingress or reverse proxy.
 Applications without Quarkus security run anonymously.
+
+=== Origin allow-list
+
+The extension checks the `Origin` header on requests to all MCP HTTP servers in
+the application, including their SSE endpoints, regardless of the HTTP bind
+address. Requests without an `Origin` header are not subject to this check.
+By default, only loopback origins are allowed, as with the Origin allow-list in
+Camel Main and Camel Spring Boot.
+
+To allow other origins, configure the full list:
+
+[source,properties]
+----
+quarkus.camel.mcp-server.allowed-origins=https://app.example.com,http://localhost:*
+----
+
+Each entry is `scheme://host` or `scheme://host:port`, where the port may be
+`*` to match any port. Scheme and host are compared ignoring case, and a
+default port (`:80` for http, `:443` for https) may be left out. A wildcard
+for all origins is not supported: an entry that is not an origin fails the
+startup. An `Origin` that is not allowed is rejected with HTTP 403 before the
+request reaches the MCP server.
+
+[NOTE]
+====
+The Camel allow-list is always enforced. The quarkus-mcp-server
+DNS-rebinding check defaults to disabled for all MCP HTTP servers in the
+application. When the HTTP server binds to a loopback address, explicitly
+setting `quarkus.mcp.server.http.dns-rebinding-check.enabled=true` (or the
+corresponding setting for a named server) adds the upstream check.
+
+The Origin allow-list does not add CORS response headers. To let browsers read
+cross-origin responses, also set `quarkus.http.cors.enabled=true` and include
+the same browser origins in `quarkus.http.cors.origins`.
+====
 
 === Resources
 
@@ -137,9 +169,9 @@ upstream `PromptManager` API.
 The configuration is split by ownership: `quarkus.camel.mcp-server.*`
 decides *which tools and resources exist and how they execute* (semantics
 owned by the `camel-mcp-server-api` bridge, except for the tool and
-resource clashes refused by quarkus-mcp-server), while
-`quarkus.mcp.server.*` decides *how the server is exposed*. Both are set
-side by side in `application.properties`:
+resource clashes refused by quarkus-mcp-server) and *which Origins may
+call the endpoint*, while `quarkus.mcp.server.*` decides *how the server is
+exposed*. Both are set side by side in `application.properties`:
 
 [source,properties]
 ----
@@ -148,6 +180,7 @@ quarkus.camel.mcp-server.tags = crm,notify
 quarkus.camel.mcp-server.tool-timeout = 10000
 quarkus.camel.mcp-server.resource-timeout = 5000
 quarkus.camel.mcp-server.prompt-timeout = 5000
+quarkus.camel.mcp-server.allowed-origins = https://app.example.com
 
 # quarkus-mcp-server-owned: serving and server identity
 quarkus.mcp.server.server-info.name = my-integration-app

@@ -16,13 +16,16 @@
  */
 package org.apache.camel.quarkus.component.mcp.server;
 
+import java.util.Optional;
+
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
 import io.smallrye.config.ConfigMapping;
 import io.smallrye.config.WithDefault;
 
 /**
- * Bridge-owned runtime configuration of the Camel MCP server, see {@link CamelMcpServerConfig}.
+ * Runtime configuration of the Camel MCP server. Execution options are bridge-owned; the Origin allow-list is
+ * enforced by this extension, see {@link CamelMcpServerConfig}.
  */
 @ConfigRoot(phase = ConfigPhase.RUN_TIME)
 @ConfigMapping(prefix = "quarkus.camel.mcp-server")
@@ -54,4 +57,16 @@ public interface CamelMcpServerRunTimeConfig {
      */
     @WithDefault("20000")
     long promptTimeout();
+
+    /**
+     * Comma-separated list of origins allowed to call the MCP endpoint, such as `https://app.example.com` or
+     * `http://localhost:*` (any port). Scheme and host are compared ignoring case, and a default port (`:80` for
+     * http, `:443` for https) may be left out. A request without an `Origin` header skips this check; a request whose
+     * `Origin` is not allowed is rejected with HTTP 403. An entry that is not of the form `scheme://host[:port]`,
+     * such as `*`, fails the startup. When not set, only loopback origins (localhost, 127.0.0.1 and ::1 on any port)
+     * are allowed.
+     *
+     * @asciidoclet
+     */
+    Optional<String> allowedOrigins();
 }
