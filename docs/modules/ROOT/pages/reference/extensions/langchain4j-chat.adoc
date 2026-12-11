@@ -44,6 +44,12 @@ ifeval::[{doc-show-user-guide-link} == true]
 Check the xref:user-guide/index.adoc[User guide] for more information about writing Camel Quarkus applications.
 endif::[]
 
+[id="extensions-langchain4j-chat-camel-quarkus-limitations"]
+== Camel Quarkus limitations
+
+In native mode, the model class named by the `customProvider` option must be registered for reflection, together with its builder class and the superclasses of the builder. For example, with `quarkus.camel.native.reflection.include-patterns`.
+
+
 [id="extensions-langchain4j-chat-quarkus-langchain4j-bom"]
 == LangChain4j usage
 

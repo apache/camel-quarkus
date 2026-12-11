@@ -59,6 +59,7 @@ class LangChain4jChatTest {
         return Stream.of(
                 Arguments.of("direct:send-simple-message", "mock:simpleMessageResponse"),
                 Arguments.of("direct:send-simple-message-m1", "mock:simpleMessageResponseM1"),
-                Arguments.of("direct:send-simple-message-m2", "mock:simpleMessageResponseM2"));
+                Arguments.of("direct:send-simple-message-m2", "mock:simpleMessageResponseM2"),
+                Arguments.of("direct:send-simple-message-provider", "mock:simpleMessageResponseProvider"));
     }
 }

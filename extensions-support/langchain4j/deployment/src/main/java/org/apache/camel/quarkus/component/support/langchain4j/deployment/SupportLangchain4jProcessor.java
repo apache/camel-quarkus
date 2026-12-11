@@ -23,6 +23,7 @@ import java.util.Collection;
 import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -58,6 +59,7 @@ import io.quarkus.deployment.pkg.steps.NativeOrNativeSourcesBuild;
 import io.quarkus.maven.dependency.ResolvedDependency;
 import io.smallrye.common.os.OS;
 import opennlp.tools.sentdetect.SentenceDetectorFactory;
+import org.apache.camel.component.langchain4j.core.LangChain4jModelFactory;
 import org.apache.camel.util.ObjectHelper;
 import org.jboss.jandex.AnnotationInstance;
 import org.jboss.jandex.AnnotationTarget;
@@ -216,6 +218,43 @@ class SupportLangchain4jProcessor {
         reflectiveClass.produce(ReflectiveClassBuildItem.builder(customToolClasses.toArray(new String[0]))
                 .methods()
                 .build());
+    }
+
+    @BuildStep
+    void registerProviderModelBuildersForReflection(
+            CombinedIndexBuildItem combinedIndex,
+            BuildProducer<ReflectiveClassBuildItem> reflectiveClass,
+            BuildProducer<ReflectiveMethodBuildItem> reflectiveMethod) {
+
+        // LangChain4jModelFactory creates the models of the provider endpoint option with their static builder() method
+        // and sets the endpoint options on the builder with property binding
+        IndexView index = combinedIndex.getIndex();
+        Stream.of(LangChain4jModelFactory.Provider.values())
+                .flatMap(provider -> Stream.of(provider.chatModelClass(), provider.embeddingModelClass()))
+                .filter(Objects::nonNull)
+                .map(index::getClassByName)
+                .filter(Objects::nonNull)
+                .forEach(modelClass -> {
+                    MethodInfo builderMethod = modelClass.method("builder");
+                    if (builderMethod == null || !Modifier.isStatic(builderMethod.flags())) {
+                        return;
+                    }
+
+                    reflectiveClass.produce(ReflectiveClassBuildItem.builder(modelClass.name().toString()).build());
+                    reflectiveMethod.produce(new ReflectiveMethodBuildItem(builderMethod));
+
+                    DotName builderClassName = builderMethod.returnType().name();
+                    Set<String> builderClassNames = new HashSet<>();
+                    while (builderClassName != null && !builderClassName.equals(DotName.OBJECT_NAME)) {
+                        builderClassNames.add(builderClassName.toString());
+                        ClassInfo builderClass = index.getClassByName(builderClassName);
+                        builderClassName = builderClass != null ? builderClass.superName() : null;
+                    }
+
+                    reflectiveClass.produce(ReflectiveClassBuildItem.builder(builderClassNames.toArray(new String[0]))
+                            .methods()
+                            .build());
+                });
     }
 
     @BuildStep

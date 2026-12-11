@@ -66,6 +66,16 @@ class Langchain4jAgentTest {
     }
 
     @Test
+    void simpleUserMessageWithProviderModel() {
+        RestAssured.given()
+                .body(TEST_USER_MESSAGE_SIMPLE)
+                .post("/langchain4j-agent/provider")
+                .then()
+                .statusCode(200)
+                .body(containsString("Apache Camel"));
+    }
+
+    @Test
     void simpleUserMessageWithSystemMessagePrompt() {
         RestAssured.given()
                 .queryParam("systemMessage", TEST_SYSTEM_MESSAGE)

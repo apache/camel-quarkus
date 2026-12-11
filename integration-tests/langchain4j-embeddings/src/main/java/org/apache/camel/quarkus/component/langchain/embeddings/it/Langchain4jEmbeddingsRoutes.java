@@ -26,5 +26,9 @@ public class Langchain4jEmbeddingsRoutes extends RouteBuilder {
 
         from("direct:bge-small-en-v15-q")
                 .to("langchain4j-embeddings:create-from-text?embeddingModel=#bgeSmallEnV15QuantizedEmbeddingModel");
+
+        from("direct:ollama-provider")
+                .to("langchain4j-embeddings:create-from-text?provider=ollama&modelName=all-minilm"
+                        + "&baseUrl={{langchain4j.ollama.base-url}}");
     }
 }
