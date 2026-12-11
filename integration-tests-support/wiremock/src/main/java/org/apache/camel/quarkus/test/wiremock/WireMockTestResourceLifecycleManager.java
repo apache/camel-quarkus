@@ -265,7 +265,13 @@ public abstract class WireMockTestResourceLifecycleManager implements QuarkusTes
     private WireMockServer createServer() {
         LOG.info("Starting WireMockServer");
 
-        MockBackendUtils.startMockBackend(true);
+        // Which backend serves the requests follows from here on, independently of camel.quarkus.start-mock-backend.
+        // In record mode they are proxied to the real service, otherwise WireMock answers them from its stubs.
+        if (isRecordingEnabled()) {
+            MockBackendUtils.logRealBackendUsed();
+        } else {
+            MockBackendUtils.logMockBackendUsed();
+        }
         WireMockConfiguration configuration = options().port(AvailablePortFinder.getNextAvailable());
         customizeWiremockConfiguration(configuration);
 
