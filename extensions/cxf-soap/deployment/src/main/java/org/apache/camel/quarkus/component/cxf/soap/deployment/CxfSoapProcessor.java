@@ -72,8 +72,9 @@ class CxfSoapProcessor {
         reflectiveMethods.produce(new ReflectiveMethodBuildItem("org.apache.cxf.frontend.AbstractWSDLBasedEndpointFactory",
                 "getServiceFactory", new String[0]));
         // Invoked reflectively by CxfEndpoint when the wrappedStyle option is set
-        reflectiveMethods.produce(new ReflectiveMethodBuildItem("org.apache.cxf.wsdl.service.factory.ReflectionServiceFactoryBean",
-                "setWrapped", new String[] { boolean.class.getName() }));
+        reflectiveMethods
+                .produce(new ReflectiveMethodBuildItem("org.apache.cxf.wsdl.service.factory.ReflectionServiceFactoryBean",
+                        "setWrapped", new String[] { boolean.class.getName() }));
 
     }
 
