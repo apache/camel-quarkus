@@ -42,6 +42,8 @@ class SalesforceProcessor {
     private static final String SALESFORCE_INTERNAL_DTO_PACKAGE = "org.apache.camel.component.salesforce.internal.dto";
     private static final String FEATURE = "camel-salesforce";
     private static final DotName JSON_VALUE = DotName.createSimple("com.fasterxml.jackson.annotation.JsonValue");
+    private static final DotName JSON_TYPE_RESOLVER = DotName
+            .createSimple("tools.jackson.databind.annotation.JsonTypeResolver");
 
     @BuildStep
     FeatureBuildItem feature() {
@@ -103,6 +105,25 @@ class SalesforceProcessor {
             } else if (target.kind() == AnnotationTarget.Kind.FIELD) {
                 reflectiveField.produce(new ReflectiveFieldBuildItem(getClass().getName(), target.asField()));
             }
+        }
+    }
+
+    // Generated DTOs annotate lookups that reference more than one SObject type with
+    // @JsonTypeResolver(AsNestedPropertyResolver.class), which Jackson instantiates reflectively, and Quarkus does not
+    // register them
+    @BuildStep
+    void registerJsonTypeResolvers(
+            CombinedIndexBuildItem combinedIndex,
+            BuildProducer<ReflectiveClassBuildItem> reflectiveClass) {
+        String[] typeResolverClasses = combinedIndex.getIndex()
+                .getAnnotations(JSON_TYPE_RESOLVER)
+                .stream()
+                .map(annotation -> annotation.value().asClass().name().toString())
+                .distinct()
+                .toArray(String[]::new);
+
+        if (typeResolverClasses.length > 0) {
+            reflectiveClass.produce(ReflectiveClassBuildItem.builder(typeResolverClasses).build());
         }
     }
 
