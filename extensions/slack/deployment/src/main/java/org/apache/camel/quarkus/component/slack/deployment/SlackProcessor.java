@@ -23,6 +23,7 @@ import io.quarkus.deployment.builditem.ExtensionSslNativeSupportBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.IndexDependencyBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
+import io.quarkus.deployment.builditem.nativeimage.RuntimeInitializedClassBuildItem;
 import org.apache.camel.component.slack.helper.SlackMessage;
 import org.jboss.jandex.IndexView;
 
@@ -61,5 +62,17 @@ class SlackProcessor {
     @BuildStep
     ReflectiveClassBuildItem registerForReflection() {
         return ReflectiveClassBuildItem.builder(SlackMessage.class).fields().build();
+    }
+
+    // The static DEFAULT configs start the Slack API metrics threads, SlackConfig.DEFAULT reads the proxy settings and
+    // Slack.SINGLETON holds an HTTP client created from SlackConfig.DEFAULT
+    @BuildStep
+    void runtimeInitializedClasses(BuildProducer<RuntimeInitializedClassBuildItem> runtimeInitializedClass) {
+        runtimeInitializedClass.produce(new RuntimeInitializedClassBuildItem("com.slack.api.Slack"));
+        runtimeInitializedClass.produce(new RuntimeInitializedClassBuildItem("com.slack.api.SlackConfig"));
+        runtimeInitializedClass.produce(new RuntimeInitializedClassBuildItem("com.slack.api.audit.AuditConfig"));
+        runtimeInitializedClass.produce(new RuntimeInitializedClassBuildItem("com.slack.api.methods.MethodsConfig"));
+        runtimeInitializedClass.produce(new RuntimeInitializedClassBuildItem("com.slack.api.scim.SCIMConfig"));
+        runtimeInitializedClass.produce(new RuntimeInitializedClassBuildItem("com.slack.api.scim2.SCIM2Config"));
     }
 }
