@@ -39,7 +39,7 @@ Requests with no `Origin` header and those from a loopback origin are still acce
 quarkus.camel.jolokia.allowed-origins=https://hawtio.example.com
 ----
 
-`*` is a wildcard, so `*://*.example.com` covers a domain and `*` accepts any origin. `remote-access-allowed` no longer affects origins.
+`+*+` is a wildcard, so `*://*.example.com` covers a domain and `*` accepts any origin. `remote-access-allowed` no longer affects origins.
 
 On OpenShift, setting a client principal restricts access to one service identity and also accepts the cross-origin requests that identity forwards, so `allowed-origins` does not have to list the console.
 
