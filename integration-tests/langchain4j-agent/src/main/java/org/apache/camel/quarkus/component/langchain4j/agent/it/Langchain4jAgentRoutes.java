@@ -33,6 +33,10 @@ public class Langchain4jAgentRoutes extends RouteBuilder {
         from("direct:simple-agent")
                 .to("langchain4j-agent:test-agent?agent=#simpleAgent");
 
+        from("direct:provider-agent")
+                .to("langchain4j-agent:provider-agent?provider=ollama&modelName=orca-mini&temperature=0.3"
+                        + "&baseUrl={{langchain4j.ollama.base-url}}");
+
         from("direct:agent-with-memory")
                 .to("langchain4j-agent:test-memory-agent?agent=#agentWithMemory");
 

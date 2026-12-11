@@ -42,5 +42,10 @@ public class OllamaRoute extends RouteBuilder {
         from("direct:send-simple-message-m2")
                 .to("langchain4j-chat:test5?chatOperation=CHAT_SINGLE_MESSAGE&chatModel=#m2")
                 .to("mock:simpleMessageResponseM2");
+
+        from("direct:send-simple-message-provider")
+                .to("langchain4j-chat:test6?chatOperation=CHAT_SINGLE_MESSAGE&provider=ollama&modelName=orca-mini"
+                        + "&temperature=0.3&baseUrl={{langchain4j.ollama.base-url}}")
+                .to("mock:simpleMessageResponseProvider");
     }
 }

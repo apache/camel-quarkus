@@ -16,6 +16,7 @@
  */
 package org.apache.camel.quarkus.component.langchain4j.embeddings.it;
 
+import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -24,10 +25,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 import static org.hamcrest.Matchers.is;
 
 @QuarkusTest
+@QuarkusTestResource(OllamaTestResource.class)
 class Langchain4jEmbeddingsTest {
 
     @ParameterizedTest
-    @ValueSource(strings = { "all-minilm-l6-v2", "bge-small-en-v15-q" })
+    @ValueSource(strings = { "all-minilm-l6-v2", "bge-small-en-v15-q", "ollama-provider" })
     void createTextEmbeddings(String model) {
         RestAssured.given()
                 .body("Hello World")

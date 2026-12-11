@@ -17,10 +17,13 @@
 package org.apache.camel.quarkus.component.support.langchain4j.deployment;
 
 import java.io.IOException;
+import java.lang.reflect.Modifier;
 import java.net.URL;
 import java.util.Collection;
 import java.util.Enumeration;
 import java.util.HashSet;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -48,6 +51,7 @@ import io.quarkus.deployment.builditem.nativeimage.NativeImageProxyDefinitionBui
 import io.quarkus.deployment.builditem.nativeimage.NativeImageResourceBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.NativeImageResourcePatternsBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
+import io.quarkus.deployment.builditem.nativeimage.ReflectiveMethodBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.RuntimeInitializedClassBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ServiceProviderBuildItem;
 import io.quarkus.deployment.pkg.builditem.CurateOutcomeBuildItem;
@@ -55,6 +59,7 @@ import io.quarkus.deployment.pkg.steps.NativeOrNativeSourcesBuild;
 import io.quarkus.maven.dependency.ResolvedDependency;
 import io.smallrye.common.os.OS;
 import opennlp.tools.sentdetect.SentenceDetectorFactory;
+import org.apache.camel.component.langchain4j.core.LangChain4jModelFactory;
 import org.apache.camel.util.ObjectHelper;
 import org.jboss.jandex.AnnotationInstance;
 import org.jboss.jandex.AnnotationTarget;
@@ -213,6 +218,80 @@ class SupportLangchain4jProcessor {
         reflectiveClass.produce(ReflectiveClassBuildItem.builder(customToolClasses.toArray(new String[0]))
                 .methods()
                 .build());
+    }
+
+    @BuildStep
+    void registerProviderModelBuildersForReflection(
+            CombinedIndexBuildItem combinedIndex,
+            BuildProducer<ReflectiveClassBuildItem> reflectiveClass,
+            BuildProducer<ReflectiveMethodBuildItem> reflectiveMethod) {
+
+        // LangChain4jModelFactory creates the models of the provider endpoint option with their static builder() method
+        // and sets the endpoint options on the builder with property binding
+        IndexView index = combinedIndex.getIndex();
+        Stream.of(LangChain4jModelFactory.Provider.values())
+                .flatMap(provider -> Stream.of(provider.chatModelClass(), provider.embeddingModelClass()))
+                .filter(Objects::nonNull)
+                .map(index::getClassByName)
+                .filter(Objects::nonNull)
+                .forEach(modelClass -> {
+                    MethodInfo builderMethod = modelClass.method("builder");
+                    if (builderMethod == null || !Modifier.isStatic(builderMethod.flags())) {
+                        return;
+                    }
+
+                    reflectiveClass.produce(ReflectiveClassBuildItem.builder(modelClass.name().toString()).build());
+                    reflectiveMethod.produce(new ReflectiveMethodBuildItem(builderMethod));
+
+                    DotName builderClassName = builderMethod.returnType().name();
+                    Set<String> builderClassNames = new HashSet<>();
+                    while (builderClassName != null && !builderClassName.equals(DotName.OBJECT_NAME)) {
+                        builderClassNames.add(builderClassName.toString());
+                        ClassInfo builderClass = index.getClassByName(builderClassName);
+                        builderClassName = builderClass != null ? builderClass.superName() : null;
+                    }
+
+                    reflectiveClass.produce(ReflectiveClassBuildItem.builder(builderClassNames.toArray(new String[0]))
+                            .methods()
+                            .build());
+                });
+    }
+
+    @BuildStep
+    void registerObservabilityMetadataMethodsForReflection(
+            CombinedIndexBuildItem combinedIndex,
+            BuildProducer<ReflectiveMethodBuildItem> reflectiveMethod) {
+
+        // Camel AI observability (GenAiModelResolver) reads the provider and model name of models, request parameters
+        // and chat responses with reflection
+        IndexView index = combinedIndex.getIndex();
+        Map<String, Set<String>> methodNamesByType = Map.of(
+                "dev.langchain4j.model.chat.ChatModel", Set.of("provider", "defaultRequestParameters", "modelName"),
+                "dev.langchain4j.model.embedding.EmbeddingModel", Set.of("provider", "defaultRequestParameters", "modelName"),
+                "dev.langchain4j.model.chat.request.ChatRequestParameters", Set.of("modelName"),
+                "dev.langchain4j.model.embedding.request.EmbeddingRequestParameters", Set.of("modelName"),
+                "dev.langchain4j.model.chat.response.ChatResponse", Set.of("modelName"));
+
+        methodNamesByType.forEach((typeName, methodNames) -> {
+            DotName type = DotName.createSimple(typeName);
+            ClassInfo typeClass = index.getClassByName(type);
+            if (typeClass == null) {
+                return;
+            }
+
+            Set<ClassInfo> classes = new HashSet<>();
+            classes.add(typeClass);
+            classes.addAll(
+                    typeClass.isInterface() ? index.getAllKnownImplementations(type) : index.getAllKnownSubclasses(type));
+
+            classes.stream()
+                    .flatMap(classInfo -> classInfo.methods().stream())
+                    .filter(method -> methodNames.contains(method.name()))
+                    .filter(method -> method.parametersCount() == 0)
+                    .filter(method -> Modifier.isPublic(method.flags()))
+                    .map(ReflectiveMethodBuildItem::new)
+                    .forEach(reflectiveMethod::produce);
+        });
     }
 
     @BuildStep
