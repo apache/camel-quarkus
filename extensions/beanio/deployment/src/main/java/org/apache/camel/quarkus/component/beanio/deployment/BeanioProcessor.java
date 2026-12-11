@@ -33,6 +33,7 @@ import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
 import org.beanio.BeanReaderErrorHandler;
 import org.beanio.annotation.Record;
 import org.beanio.stream.RecordParserFactory;
+import org.beanio.types.TypeHandler;
 import org.jboss.jandex.AnnotationInstance;
 import org.jboss.jandex.AnnotationTarget;
 import org.jboss.jandex.AnnotationTarget.Kind;
@@ -104,6 +105,14 @@ class BeanioProcessor {
                 .collect(Collectors.toUnmodifiableSet());
         reflectiveClass
                 .produce(ReflectiveClassBuildItem.builder(parserConfiguration.toArray(new String[0])).methods(true).build());
+
+        // Type handlers declared in mapping files are instantiated and configured with reflection
+        Set<String> typeHandlers = index.getAllKnownImplementations(TypeHandler.class)
+                .stream()
+                .map(ClassInfo::name)
+                .map(DotName::toString)
+                .collect(Collectors.toUnmodifiableSet());
+        reflectiveClass.produce(ReflectiveClassBuildItem.builder(typeHandlers.toArray(new String[0])).methods(true).build());
 
         Set<String> errorHandlers = index.getAllKnownImplementations(BeanReaderErrorHandler.class)
                 .stream()

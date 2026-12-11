@@ -64,6 +64,24 @@
             <field name="hireDate" format="MMddyyyy" length="8"/>
         </record>
     </stream>
+    <stream name="employeeTypeHandlers" format="csv">
+        <parser>
+            <property name="recordTerminator" value="\n"/>
+        </parser>
+        <typeHandler name="hireDate" class="org.beanio.types.DateTypeHandler">
+            <property name="pattern" value="MMddyyyy"/>
+        </typeHandler>
+        <typeHandler name="title" class="org.apache.camel.quarkus.component.beanio.it.model.TitleTypeHandler">
+            <property name="prefix" value="title:"/>
+        </typeHandler>
+        <record name="employee" class="org.apache.camel.quarkus.component.beanio.it.model.Employee">
+            <field name="firstName"/>
+            <field name="lastName"/>
+            <field name="title" typeHandler="title"/>
+            <field name="salary"/>
+            <field name="hireDate" typeHandler="hireDate"/>
+        </record>
+    </stream>
     <stream name="employeeAnnotated" format="csv">
         <parser>
             <property name="recordTerminator" value="\n"/>

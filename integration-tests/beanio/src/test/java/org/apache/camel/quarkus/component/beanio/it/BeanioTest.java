@@ -44,7 +44,7 @@ class BeanioTest {
     private final SimpleDateFormat formatter = new SimpleDateFormat(BeanioResource.DATA_FORMAT);
 
     @ParameterizedTest
-    @ValueSource(strings = { "CSV", "DELIMITED", "FIXEDLENGTH", "XML", })
+    @ValueSource(strings = { "CSV", "DELIMITED", "FIXEDLENGTH", "XML", "TYPEHANDLERS" })
     void marshal(String type) throws Exception {
         List<Employee> employees = new ArrayList<>();
         Employee one = new Employee();
@@ -95,7 +95,7 @@ class BeanioTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "CSV", "DELIMITED", "FIXEDLENGTH", "XML" })
+    @ValueSource(strings = { "CSV", "DELIMITED", "FIXEDLENGTH", "XML", "TYPEHANDLERS" })
     void unmarshal(String type) {
         RestAssured.given()
                 .queryParam("type", type)
