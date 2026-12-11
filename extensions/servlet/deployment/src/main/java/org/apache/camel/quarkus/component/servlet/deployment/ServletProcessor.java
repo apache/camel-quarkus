@@ -19,23 +19,34 @@ package org.apache.camel.quarkus.component.servlet.deployment;
 import java.util.List;
 import java.util.Map.Entry;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
+import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.undertow.deployment.ServletBuildItem;
 import io.quarkus.undertow.deployment.ServletBuildItem.Builder;
 import io.quarkus.undertow.deployment.WebMetadataBuildItem;
 import jakarta.servlet.MultipartConfigElement;
+import jakarta.servlet.annotation.WebServlet;
 import org.apache.camel.quarkus.servlet.runtime.CamelServletConfig;
 import org.apache.camel.quarkus.servlet.runtime.CamelServletConfig.ServletConfig;
 import org.apache.camel.quarkus.servlet.runtime.CamelServletConfig.ServletConfig.MultipartConfig;
+import org.jboss.jandex.AnnotationInstance;
+import org.jboss.jandex.AnnotationTarget;
+import org.jboss.jandex.AnnotationValue;
+import org.jboss.jandex.DotName;
+import org.jboss.jandex.IndexView;
+import org.jboss.metadata.web.spec.ServletMetaData;
 import org.jboss.metadata.web.spec.WebMetaData;
 
 import static org.apache.camel.quarkus.servlet.runtime.CamelServletConfig.ServletConfig.DEFAULT_SERVLET_CLASS;
 
 class ServletProcessor {
     private static final String FEATURE = "camel-servlet";
+    private static final DotName WEB_SERVLET = DotName.createSimple(WebServlet.class);
 
     CamelServletConfig camelServletConfig;
 
@@ -45,14 +56,39 @@ class ServletProcessor {
     }
 
     @BuildStep
-    void build(BuildProducer<ServletBuildItem> servlet, WebMetadataBuildItem webMetadata) {
+    void build(
+            BuildProducer<ServletBuildItem> servlet,
+            WebMetadataBuildItem webMetadata,
+            CombinedIndexBuildItem combinedIndex) {
+        IndexView index = combinedIndex.getIndex();
+        Set<String> camelServletClasses = index.getAllKnownSubclasses(DEFAULT_SERVLET_CLASS)
+                .stream()
+                .map(classInfo -> classInfo.name().toString())
+                .collect(Collectors.toSet());
+        camelServletClasses.add(DEFAULT_SERVLET_CLASS);
+
         boolean servletCreated = false;
 
         WebMetaData metaData = webMetadata.getWebMetaData();
-        if (metaData != null && metaData.getServlets() != null) {
-            servletCreated = metaData.getServlets()
+        if (metaData != null && metaData.getServlets() != null && metaData.getServletMappings() != null) {
+            Set<String> camelServletNames = metaData.getServlets()
                     .stream()
-                    .anyMatch(meta -> meta.getServletClass().equals(DEFAULT_SERVLET_CLASS));
+                    .filter(meta -> camelServletClasses.contains(meta.getServletClass()))
+                    .map(ServletMetaData::getServletName)
+                    .collect(Collectors.toSet());
+            servletCreated = metaData.getServletMappings()
+                    .stream()
+                    .filter(mapping -> camelServletNames.contains(mapping.getServletName()))
+                    .anyMatch(mapping -> mapping.getUrlPatterns() != null && !mapping.getUrlPatterns().isEmpty());
+        }
+
+        if (!servletCreated) {
+            servletCreated = index.getAnnotations(WEB_SERVLET)
+                    .stream()
+                    .filter(annotation -> annotation.target().kind() == AnnotationTarget.Kind.CLASS)
+                    .filter(annotation -> camelServletClasses
+                            .contains(annotation.target().asClass().name().toString()))
+                    .anyMatch(ServletProcessor::hasUrlPatterns);
         }
 
         if (camelServletConfig.defaultServlet().isValid()) {
@@ -75,6 +111,16 @@ class ServletProcessor {
             throw new IllegalStateException(
                     "Map at least one servlet to a path using quarkus.camel.servlet.url-patterns or quarkus.camel.servlet.[your-servlet-name].url-patterns");
         }
+    }
+
+    static boolean hasUrlPatterns(AnnotationInstance webServlet) {
+        for (String name : List.of("urlPatterns", "value")) {
+            AnnotationValue value = webServlet.value(name);
+            if (value != null && value.asStringArray().length > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static ServletBuildItem newServlet(String key, ServletConfig servletConfig) {
