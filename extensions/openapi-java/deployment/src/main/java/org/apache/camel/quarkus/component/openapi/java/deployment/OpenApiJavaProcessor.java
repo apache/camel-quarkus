@@ -21,9 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import io.quarkus.bootstrap.classloading.QuarkusClassLoader;
@@ -43,8 +41,6 @@ import io.smallrye.openapi.runtime.io.Format;
 import io.smallrye.openapi.runtime.io.IOContext;
 import io.smallrye.openapi.runtime.io.JsonIO;
 import io.smallrye.openapi.runtime.io.OpenAPIDefinitionIO;
-import io.swagger.v3.oas.models.info.Contact;
-import io.swagger.v3.oas.models.info.Info;
 import org.apache.camel.CamelContext;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
@@ -120,8 +116,10 @@ class OpenApiJavaProcessor {
                         try {
                             final RouteBuilder rb = (RouteBuilder) cl.getDeclaredConstructor().newInstance();
                             routes.add(rb);
-                        } catch (InstantiationException | IllegalAccessException e) {
-                            throw new RuntimeException("Could not instantiate " + className, e);
+                        } catch (ReflectiveOperationException e) {
+                            LOGGER.warn(
+                                    "Could not instantiate {} at build time. Its REST definitions will not be added to the OpenAPI document: {}",
+                                    className, e.toString());
                         }
                     }
                 }
@@ -177,16 +175,16 @@ class CamelRestOASFilter implements OASFilter {
                 return;
             }
 
-            final BeanConfig bc = new BeanConfig();
-            final Info info = new Info();
             final RestConfiguration rc = context.getRestConfiguration();
+            final BeanConfig bc = new BeanConfig();
+            initOpenApi(bc, rc);
 
-            initOpenApi(bc, info, rc,
-                    Optional.ofNullable(rc.getApiProperties()).orElseGet(HashMap::new));
             final io.swagger.v3.oas.models.OpenAPI openApi = reader.read(context, rests, bc, null, context.getClassResolver());
             if (!rc.isApiVendorExtension()) {
                 clearVendorExtensions(openApi);
             }
+
+            prefixPaths(openApi, getPathPrefix(rc));
 
             String jsonContent = RestOpenApiSupport.getJsonFromOpenAPIAsString(openApi, bc);
             MergeUtil.merge(openAPI, readOpenAPI(jsonContent));
@@ -203,51 +201,76 @@ class CamelRestOASFilter implements OASFilter {
         return new OpenAPIDefinitionIO<>(IOContext.forJson(jsonIO)).readObject(jsonIO.asObject(value));
     }
 
-    /**
-     * This consumes a property object, if non-null, by converting it to a string and running the given
-     * string consumer on the value.
-     */
-    private static final BiConsumer<Object, Consumer<String>> consumeProperty = (a, b) -> Optional.ofNullable(a)
-            .map(String.class::cast)
-            .ifPresent(b);
+    private static void initOpenApi(BeanConfig bc, RestConfiguration rc) {
+        Config config = ConfigProvider.getConfig();
+        Map<String, Object> options = new HashMap<>();
+        if (rc.getApiProperties() != null) {
+            options.putAll(rc.getApiProperties());
+        }
 
-    private static void initOpenApi(BeanConfig bc, Info info, RestConfiguration rc, Map<String, Object> config) {
-        Config c = ConfigProvider.getConfig();
-        String host = c.getOptionalValue("quarkus.http.host", String.class).orElse("localhost");
-        String port = c.getOptionalValue("quarkus.http.port", String.class).orElse("8080");
-        bc.setHost(host + ":" + port);
+        if (!options.containsKey("host")) {
+            String host = config.getOptionalValue("quarkus.http.host", String.class).orElse("localhost");
+            String port = config.getOptionalValue("quarkus.http.port", String.class).orElse("8080");
+            options.put("host", host + ":" + port);
+        }
+
+        if (!options.containsKey("schemes") && !options.containsKey("schemas") && rc.getScheme() != null) {
+            options.put("schemes", rc.getScheme());
+        }
+
+        // The Camel paths are prefixed instead, so that the server URL also applies to the Quarkus paths
         bc.setBasePath("/");
+        new RestOpenApiSupport().initOpenApi(bc, options);
+    }
 
+    private static String getPathPrefix(RestConfiguration rc) {
+        Config config = ConfigProvider.getConfig();
+        String rootPath = config.getOptionalValue("quarkus.http.root-path", String.class).orElse("/");
         String contextPath = Optional.ofNullable(rc.getContextPath())
-                .orElseGet(() -> c.getOptionalValue("camel.rest.context-path", String.class).orElse(null));
-        rc.setContextPath(contextPath);
-        c.getOptionalValue("quarkus.http.root-path", String.class).ifPresent(s -> {
-            rc.setContextPath(contextPath == null ? s : s + "/" + FileUtil.stripLeadingSeparator(contextPath));
-        });
+                .or(() -> config.getOptionalValue("camel.rest.context-path", String.class))
+                .or(() -> config.getOptionalValue("camel.rest.contextPath", String.class))
+                .orElse("");
+        String component = Optional.ofNullable(rc.getComponent())
+                .or(() -> config.getOptionalValue("camel.rest.component", String.class))
+                .orElse("");
 
-        // configure openApi options
-        consumeProperty.accept(config.get("openapi.version"), bc::setVersion);
-        consumeProperty.accept(config.get("base.path"), bc::setBasePath);
-        consumeProperty.accept(config.get("host"), bc::setHost);
-        consumeProperty.accept(config.get("api.version"), info::setVersion);
-        consumeProperty.accept(config.get("api.description"), info::setDescription);
-        consumeProperty.accept(config.get("api.termsOfService"), info::setTermsOfService);
-        consumeProperty.accept(config.get("api.license.name"), bc::setLicense);
-        consumeProperty.accept(config.get("api.license.url"), bc::setLicenseUrl);
-        consumeProperty.accept(config.get("api.title"), s -> {
-            bc.setTitle(s);
-            info.setTitle(s);
-        });
-        Optional.of(config.getOrDefault("schemes", config.getOrDefault("schemas", "http")))
-                .map(String.class::cast)
-                .map(v -> v.split(","))
-                .ifPresent(bc::setSchemes);
-        Optional.ofNullable(config.get("api.contact.name"))
-                .map(String.class::cast)
-                .map(name -> new Contact()
-                        .name(name)
-                        .email((String) config.get("api.contact.email"))
-                        .url((String) config.get("api.contact.url")))
-                .ifPresent(info::setContact);
+        if (component.equals("servlet")) {
+            String servletContextPath = config.getOptionalValue("quarkus.servlet.context-path", String.class).orElse("/");
+            // The servlet consumer ignores the REST context path, so the servlet URL pattern takes precedence
+            List<String> urlPatterns = config.getOptionalValues("quarkus.camel.servlet.url-patterns", String.class)
+                    .orElse(List.of());
+            if (urlPatterns.size() == 1) {
+                contextPath = urlPatterns.get(0).replaceAll("/?\\*$", "");
+            }
+            return getPathPrefix(rootPath, servletContextPath, contextPath);
+        }
+
+        if (!component.isEmpty() && !component.equals("platform-http")) {
+            LOGGER.warn("The Camel REST paths in the OpenAPI document may be wrong for REST component {}."
+                    + " Only platform-http and servlet are supported.", component);
+        }
+        return getPathPrefix(rootPath, contextPath);
+    }
+
+    static String getPathPrefix(String... paths) {
+        StringBuilder prefix = new StringBuilder();
+        for (String path : paths) {
+            String segment = FileUtil.stripLeadingSeparator(FileUtil.stripTrailingSeparator(path));
+            if (segment != null && !segment.isEmpty()) {
+                prefix.append('/').append(segment);
+            }
+        }
+        return prefix.toString();
+    }
+
+    private static void prefixPaths(io.swagger.v3.oas.models.OpenAPI openApi, String prefix) {
+        if (prefix.isEmpty() || openApi.getPaths() == null) {
+            return;
+        }
+
+        io.swagger.v3.oas.models.Paths paths = new io.swagger.v3.oas.models.Paths();
+        openApi.getPaths().forEach((path, item) -> paths.addPathItem(prefix + path, item));
+        paths.setExtensions(openApi.getPaths().getExtensions());
+        openApi.setPaths(paths);
     }
 }
