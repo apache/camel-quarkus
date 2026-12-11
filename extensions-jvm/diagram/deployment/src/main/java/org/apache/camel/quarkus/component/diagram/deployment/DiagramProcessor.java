@@ -53,8 +53,8 @@ class DiagramProcessor {
         Consumer<Route> route = recorder.route();
         Handler<RoutingContext> handler = recorder.getHandler(camelContext.getCamelContext());
 
+        // Not a management route, the Dev UI diagram page fetches the data from the main HTTP server
         routes.produce(nonApplicationRootPathBuildItem.routeBuilder()
-                .management()
                 .routeFunction("camel/diagram/:id", route)
                 .handler(handler)
                 .build());
