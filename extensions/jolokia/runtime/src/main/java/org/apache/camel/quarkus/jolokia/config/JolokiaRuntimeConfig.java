@@ -87,7 +87,7 @@ public interface JolokiaRuntimeConfig {
      *
      * Each value is matched against the scheme, host and port of the request `Origin` header, for example
      * `https://myhost.example.com`. A port that is the default for the scheme is optional. Matching is
-     * case-insensitive and `*` is a wildcard, as in the `<allow-origin>` rules of a Jolokia access policy, so
+     * case-insensitive and `+*+` is a wildcard, as in the `<allow-origin>` rules of a Jolokia access policy, so
      * `*://*.example.com` covers a whole domain and `*` on its own accepts any origin.
      *
      * Jolokia falls back to the `Referer` header when a request carries no `Origin`. Such a value is reduced to
