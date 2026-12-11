@@ -33,6 +33,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.xml.soap.MessageFactory;
 import jakarta.xml.soap.SOAPMessage;
+import org.apache.camel.Processor;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.cxf.common.DataFormat;
 import org.apache.camel.component.cxf.common.message.CxfConstants;
@@ -62,6 +63,12 @@ public class CxfSoapRoutes extends RouteBuilder {
             "      <ser:#methodName#Response><return>#value#</return></ser:#methodName#Response>\n" +
             "   </soapenv:Body>\n" +
             "</soapenv:Envelope>";
+
+    private final Processor textServiceProcessor = exchange -> {
+        String operation = exchange.getIn().getHeader(CxfConstants.OPERATION_NAME, String.class);
+        String inputArg = exchange.getIn().getBody(MessageContentsList.class).get(0).toString();
+        exchange.getIn().setBody(alterTextByTextOperation(operation, inputArg));
+    };
 
     @Override
     public void configure() {
@@ -118,11 +125,11 @@ public class CxfSoapRoutes extends RouteBuilder {
 
         from(String.format("cxf:textServiceResponseFromRoute?serviceClass=%s&address=/text-service-route",
                 TextService.class.getName()))
-                .process(exchange -> {
-                    String operation = (String) exchange.getIn().getHeader(CxfConstants.OPERATION_NAME);
-                    String inputArg = ((MessageContentsList) exchange.getIn().getBody()).get(0).toString();
-                    exchange.getIn().setBody(alterTextByTextOperation(operation, inputArg));
-                });
+                .process(textServiceProcessor);
+
+        from(String.format("cxf:textServiceWrappedStyle?serviceClass=%s&address=/text-service-wrapped-style&wrappedStyle=true",
+                TextService.class.getName()))
+                .process(textServiceProcessor);
 
         from(String.format("cxf:textServiceResponseFromImpl?serviceClass=%s&address=/text-service-impl",
                 TextService.class.getName()))
