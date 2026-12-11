@@ -31,7 +31,7 @@ import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.IndexDependencyBuildItem;
 import io.quarkus.deployment.builditem.NativeImageFeatureBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.NativeImageProxyDefinitionBuildItem;
-import io.quarkus.deployment.builditem.nativeimage.NativeImageResourceBuildItem;
+import io.quarkus.deployment.builditem.nativeimage.NativeImageResourcePatternsBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.RuntimeInitializedClassBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ServiceProviderBuildItem;
@@ -147,25 +147,11 @@ class FopProcessor {
     }
 
     @BuildStep
-    NativeImageResourceBuildItem initResources() {
-        return new NativeImageResourceBuildItem(
-                "org/apache/fop/svg/event-model.xml",
-                "org/apache/fop/area/event-model.xml",
-                "org/apache/fop/afp/event-model.xml",
-                "org/apache/fop/render/rtf/event-model.xml",
-                "org/apache/fop/render/bitmap/event-model.xml",
-                "org/apache/fop/render/pdf/extensions/event-model.xml",
-                "org/apache/fop/render/pdf/event-model.xml",
-                "org/apache/fop/render/pcl/event-model.xml",
-                "org/apache/fop/render/ps/event-model.xml",
-                "org/apache/fop/render/event-model.xml",
-                "org/apache/fop/event-model.xml",
-                "org/apache/fop/layoutmgr/inline/event-model.xml",
-                "org/apache/fop/layoutmgr/event-model.xml",
-                "org/apache/fop/fo/event-model.xml",
-                "org/apache/fop/fo/flow/table/event-model.xml",
-                "org/apache/fop/fonts/event-model.xml",
-                "org/apache/fop/accessibility/event-model.xml");
+    NativeImageResourcePatternsBuildItem initResources() {
+        // FOP event models and the message bundles used to format event (error / warning) messages
+        return NativeImageResourcePatternsBuildItem.builder()
+                .includeGlobs("org/apache/fop/**/event-model.xml", "org/apache/fop/**/*EventProducer*.xml")
+                .build();
     }
 
     @BuildStep

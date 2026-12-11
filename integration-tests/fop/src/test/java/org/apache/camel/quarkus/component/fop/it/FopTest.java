@@ -48,6 +48,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.*;
 
 @QuarkusTest
@@ -180,5 +182,17 @@ class FopTest {
         PDFTextStripper stripper = new PDFTextStripper();
         stripper.writeText(document, output);
         return output.toString().trim();
+    }
+
+    @Test
+    public void invalidFoMessage() {
+        String fo = "<fo:root xmlns:fo=\"http://www.w3.org/1999/XSL/Format\"></fo:root>";
+        RestAssured.given()
+                .contentType(ContentType.XML)
+                .body(fo)
+                .post("/fop/invalid")
+                .then()
+                .statusCode(200)
+                .body(containsString("layout-master-set"), not(containsString("Missing bundle")));
     }
 }
