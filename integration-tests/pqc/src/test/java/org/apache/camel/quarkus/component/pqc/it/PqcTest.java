@@ -122,6 +122,19 @@ class PqcTest {
     }
 
     @Test
+    public void keyLifecycleGenerateAndReloadKeyPair() {
+        RestAssured.given()
+                .post("/pqc/lifecycle/generate/MLDSA/lifecycle-key")
+                .then()
+                .statusCode(200)
+                .body("keyId", equalTo("lifecycle-key"),
+                        "algorithm", equalTo("MLDSA"),
+                        "status", equalTo("ACTIVE"),
+                        "publicKeyMatches", equalTo(true),
+                        "privateKeyMatches", equalTo(true));
+    }
+
+    @Test
     public void testNegativeSignAndVerify() {
         // Sign operation using Falcon algorithm
         String signature = RestAssured

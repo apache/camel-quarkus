@@ -16,6 +16,9 @@
  */
 package org.apache.camel.quarkus.component.pqc.deployment;
 
+import java.util.Objects;
+import java.util.stream.Stream;
+
 import io.quarkus.bootstrap.classloading.QuarkusClassLoader;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
@@ -26,7 +29,11 @@ import io.quarkus.deployment.builditem.nativeimage.NativeImageSecurityProviderBu
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
 import org.apache.camel.quarkus.support.bouncycastle.BouncyCastleRecorder;
 import org.apache.camel.quarkus.support.bouncycastle.deployment.BouncyCastleAdditionalProviderBuildItem;
+import org.jboss.jandex.ClassInfo;
+import org.jboss.jandex.DotName;
+import org.jboss.jandex.FieldInfo;
 import org.jboss.jandex.IndexView;
+import org.jboss.jandex.Type;
 import org.jboss.logging.Logger;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
@@ -41,6 +48,8 @@ class PqcProcessor {
     private static final String FEATURE = "camel-pqc";
     private static final String BC_JCAJCE_PACKAGE = "org/bouncycastle/jcajce/";
     private static final String LEGACY_BC_PQC_JCAJCE_PACKAGE = "org/bouncycastle/pqc/jcajce/";
+    private static final String CAMEL_PQC_PACKAGE = "org.apache.camel.component.pqc.";
+    private static final DotName OBJECT_MAPPER = DotName.createSimple("tools.jackson.databind.ObjectMapper");
 
     @BuildStep
     FeatureBuildItem feature() {
@@ -64,6 +73,57 @@ class PqcProcessor {
                 .toArray(String[]::new);
 
         return ReflectiveClassBuildItem.builder(pqcClasses).methods().fields().build();
+    }
+
+    /**
+     * Registers the records and no-arg constructor classes nested in camel-pqc classes that use Jackson (E.g. key
+     * lifecycle managers), so that the data they read and write as JSON can be serialized in native mode. Classes that
+     * depend on optional libraries that are not present (E.g. the AWS or Azure SDKs) are skipped.
+     */
+    @BuildStep
+    void registerJacksonSerializedClasses(
+            CombinedIndexBuildItem combinedIndex,
+            BuildProducer<ReflectiveClassBuildItem> reflectiveClasses) {
+        IndexView index = combinedIndex.getIndex();
+
+        String[] classes = index.getKnownUsers(OBJECT_MAPPER)
+                .stream()
+                .filter(user -> user.name().toString().startsWith(CAMEL_PQC_PACKAGE))
+                .filter(PqcProcessor::isLinkable)
+                .flatMap(user -> user.memberClasses().stream())
+                .map(index::getClassByName)
+                .filter(Objects::nonNull)
+                .filter(classInfo -> classInfo.isRecord() || classInfo.hasNoArgsConstructor())
+                .map(classInfo -> classInfo.name().toString())
+                .distinct()
+                .toArray(String[]::new);
+
+        if (classes.length > 0) {
+            reflectiveClasses.produce(ReflectiveClassBuildItem.builder(classes)
+                    .constructors()
+                    .methods()
+                    .fields()
+                    .build());
+        }
+    }
+
+    static boolean isLinkable(ClassInfo classInfo) {
+        Stream<Type> fieldTypes = classInfo.fields().stream().map(FieldInfo::type);
+        Stream<Type> methodTypes = classInfo.methods().stream()
+                .flatMap(method -> Stream.concat(Stream.of(method.returnType()), method.parameterTypes().stream()));
+        return Stream.concat(fieldTypes, methodTypes)
+                .map(type -> type.kind() == Type.Kind.ARRAY ? type.asArrayType().elementType() : type)
+                .filter(type -> type.kind() != Type.Kind.PRIMITIVE && type.kind() != Type.Kind.VOID)
+                .map(type -> type.name().toString())
+                .distinct()
+                .allMatch(PqcProcessor::isClassPresent);
+    }
+
+    static boolean isClassPresent(String className) {
+        // QuarkusClassLoader.isClassPresentAtRuntime does not find JDK classes
+        String resource = className.replace('.', '/') + ".class";
+        return ClassLoader.getPlatformClassLoader().getResource(resource) != null
+                || QuarkusClassLoader.isClassPresentAtRuntime(className);
     }
 
     @BuildStep
