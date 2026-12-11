@@ -102,6 +102,13 @@ class CxfSoapServiceTest {
     }
 
     @Test
+    public void wrappedStyle() {
+        final TextService textService = QuarkusCxfTestUtil.getClient(TextService.class,
+                "/soapservice/text-service-wrapped-style");
+        assertTextService(textService, "Hello there from wrappedStyle=true");
+    }
+
+    @Test
     public void echoServiceResponseFromImpl() {
         final TextService textService = QuarkusCxfTestUtil.getClient(TextService.class, "/soapservice/text-service-impl");
         assertTextService(textService, "Hello there from text service impl!");
