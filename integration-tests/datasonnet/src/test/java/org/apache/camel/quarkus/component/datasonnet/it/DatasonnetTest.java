@@ -45,6 +45,17 @@ class DatasonnetTest {
     }
 
     @Test
+    public void importLibrary() {
+        given()
+                .contentType(ContentType.JSON)
+                .body("{\"name\": \"DataSonnet\"}")
+                .post("/datasonnet/importLibrary")
+                .then()
+                .statusCode(200)
+                .body("greeting", equalTo("Hello DataSonnet!"));
+    }
+
+    @Test
     public void testTransformXML() throws Exception {
         final String msg = loadResourceAsString("payload.xml");
         final JsonPath expectedJson = new JsonPath(loadResourceAsString("readXMLExtTest.json"));

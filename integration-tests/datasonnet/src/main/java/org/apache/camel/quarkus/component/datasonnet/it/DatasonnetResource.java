@@ -61,6 +61,14 @@ public class DatasonnetResource {
                 .build();
     }
 
+    @Path("/importLibrary")
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public String importLibrary(String message) {
+        return producerTemplate.requestBody("direct:importLibrary", message, String.class);
+    }
+
     @Path("/transformXML")
     @POST
     @Consumes(MediaType.APPLICATION_XML)
