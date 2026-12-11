@@ -96,6 +96,7 @@ public class AzureServiceBusTestResource implements QuarkusTestResourceLifecycle
                 throw new IllegalStateException(
                         "Set AZURE_SERVICEBUS_CONNECTION_STRING and AZURE_SERVICEBUS_QUEUE_NAME env vars if you set CAMEL_QUARKUS_START_MOCK_BACKEND=false");
             }
+            MockBackendUtils.logRealBackendUsed();
         }
 
         return result;
