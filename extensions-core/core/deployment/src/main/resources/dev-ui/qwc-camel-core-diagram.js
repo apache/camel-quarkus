@@ -18,6 +18,7 @@ import { css, html, LitElement } from 'lit';
 import '@vaadin/checkbox';
 import '@vaadin/horizontal-layout';
 import '@vaadin/tabs';
+import { httpRootPath } from 'build-time-data';
 
 export class QwcCamelCoreDiagram extends LitElement {
 
@@ -76,8 +77,8 @@ export class QwcCamelCoreDiagram extends LitElement {
 
     _loadWebComponents() {
         Promise.all([
-            import('/camel/diagram/camel-route-diagram.js'),
-            import('/camel/diagram/camel-topology-diagram.js'),
+            import(`${httpRootPath}camel/diagram/camel-route-diagram.js`),
+            import(`${httpRootPath}camel/diagram/camel-topology-diagram.js`),
         ]).then(() => {
             this._loaded = true;
         }).catch(err => {

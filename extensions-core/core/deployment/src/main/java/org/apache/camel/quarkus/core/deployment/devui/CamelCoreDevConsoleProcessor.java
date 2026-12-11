@@ -38,10 +38,19 @@ import org.apache.camel.quarkus.core.deployment.spi.CamelServiceBuildItem;
 import org.apache.camel.quarkus.devui.CamelCoreDevUIRecorder;
 import org.apache.camel.quarkus.devui.CamelCoreDevUIService;
 import org.apache.camel.quarkus.devui.CamelExpressionEvaluatorDevUIService;
+import org.eclipse.microprofile.config.ConfigProvider;
 
 @BuildSteps(onlyIf = IsDevelopment.class)
 public class CamelCoreDevConsoleProcessor {
     private static final String LANGUAGE_SERVICE_PATH = "META-INF/services/org/apache/camel/language";
+
+    private static String httpRootPath() {
+        String rootPath = ConfigProvider.getConfig().getOptionalValue("quarkus.http.root-path", String.class).orElse("/");
+        if (!rootPath.startsWith("/")) {
+            rootPath = "/" + rootPath;
+        }
+        return rootPath.endsWith("/") ? rootPath : rootPath + "/";
+    }
 
     @BuildStep
     void createDevUICards(BuildProducer<CardPageBuildItem> cardsProducer) {
@@ -71,6 +80,8 @@ public class CamelCoreDevConsoleProcessor {
                 .icon("font-awesome-solid:sitemap")
                 .componentLink("qwc-camel-core-diagram.js")
                 .metadata(CamelDevUIConstants.CONSOLE_ID_METADATA_KEY, CamelDevUIConstants.CONSOLE_ID_NONE));
+        // The diagram web components are served by camel-diagram as static resources under the HTTP root path
+        cardPageBuildItem.addBuildTimeData("httpRootPath", httpRootPath());
 
         cardPageBuildItem.addPage(Page.webComponentPageBuilder()
                 .title("Errors")
