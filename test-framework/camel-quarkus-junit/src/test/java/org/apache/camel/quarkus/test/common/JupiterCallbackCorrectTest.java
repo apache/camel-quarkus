@@ -20,7 +20,7 @@ import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.BeforeEach;
 
 @QuarkusTest
-public class JupiterCallbackCorrectTest extends AbstractSimpleMockTest {
+public class JupiterCallbackCorrectTest extends AbstractSimpleMockSupport {
 
     public JupiterCallbackCorrectTest() {
         super("hello", "hi");
