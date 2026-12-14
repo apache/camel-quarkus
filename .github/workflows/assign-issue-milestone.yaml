@@ -21,6 +21,7 @@ on:
   push:
     branches:
       - main
+      - "[0-9]+.[0-9]+.x"
     paths-ignore:
       - 'CHANGELOG.md'
       - 'camel-quarkus-sbom/**'
@@ -28,63 +29,157 @@ on:
 permissions:
   contents: read
   issues: write
+  pull-requests: write
 
 jobs:
   assign-issue-milestone:
-    if: github.repository == 'apache/camel-quarkus'
+    if: github.repository == 'apache/camel-quarkus' && !github.event.deleted && !github.event.created
     runs-on: ubuntu-slim
     steps:
-      - name: Assign Closed Issues To Latest Milestone
+      - name: Assign Closed Issues And Merged Pull Requests To Milestone
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const issueNumberFromCommitCommentRegex = new RegExp(`.*(?:fix(?:e[sd])?|(?:(?:resolve|close)[sd]?)):?\\s(?:https?:\\/\\/github\\.com\\/${context.repo.owner}\\/${context.repo.repo}\\/issues\\/|#)(\\d+)`, 'igm');
-            const issueNumbers = new Set();
+            const { owner, repo } = context.repo;
+            const branch = context.ref.replace(/^refs\/heads\//, '');
+            const isMainBranch = branch === 'main';
+
+            const issueNumberRegex = new RegExp(`.*(?:fix(?:e[sd])?|(?:(?:resolve|close)[sd]?)):?\\s(?:https?:\\/\\/github\\.com\\/${owner}\\/${repo}\\/issues\\/|#)(\\d+)`, 'igm');
+            const findIssueNumbers = (text) => {
+              const numbers = [];
+              for (const match of (text || '').matchAll(issueNumberRegex)) {
+                const issueNumber = parseInt(match[1]);
+                if (!isNaN(issueNumber)) {
+                  numbers.push(issueNumber);
+                }
+              }
+              return numbers;
+            };
+
+            const refExists = async (ref) => {
+              try {
+                await github.rest.git.getRef({ owner, repo, ref });
+                return true;
+              } catch (error) {
+                if (error.status === 404) {
+                  return false;
+                }
+                throw error;
+              }
+            };
 
             // Get the commits that triggered this push event
             const commitComparison = await github.rest.repos.compareCommitsWithBasehead({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
+              owner,
+              repo,
               basehead: `${context.payload.before}...${context.payload.after}`,
             });
 
-            if (commitComparison && commitComparison.data) {
-              // Parse issue number references from commit comments
-              commitComparison.data.commits.forEach(commitData => {
-                for (const match of commitData.commit.message.matchAll(issueNumberFromCommitCommentRegex)) {
-                  let issueNumber = parseInt(match[1]);
-                  if (!isNaN(issueNumber)) {
-                    issueNumbers.add(issueNumber);
-                  }
-                }
+            // Issues referenced by commit messages. These are only assigned from main, since an issue can have just one
+            // milestone and backports to maintenance branches would otherwise move it away from the main branch milestone
+            const issueNumbers = new Set();
+
+            // Merged pull requests to assign. On main, only those not linked to an issue. On maintenance branches, all
+            // backport pull requests, since their issues keep the main branch milestone
+            const pullRequestNumbers = new Set();
+            const linkedPullRequestNumbers = new Set();
+
+            for (const commitData of commitComparison.data.commits) {
+              const commitIssueNumbers = findIssueNumbers(commitData.commit.message);
+              if (isMainBranch) {
+                commitIssueNumbers.forEach(issueNumber => issueNumbers.add(issueNumber));
+              }
+
+              const pullRequests = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+                owner,
+                repo,
+                commit_sha: commitData.sha,
               });
+
+              for (const pullRequest of pullRequests.data) {
+                if (!pullRequest.merged_at || pullRequest.base.ref !== branch || pullRequest.user.type === 'Bot') {
+                  continue;
+                }
+
+                pullRequestNumbers.add(pullRequest.number);
+                if (commitIssueNumbers.length > 0
+                    || findIssueNumbers(pullRequest.title).length > 0
+                    || findIssueNumbers(pullRequest.body).length > 0) {
+                  linkedPullRequestNumbers.add(pullRequest.number);
+                }
+              }
             }
 
-            // No issues associated with the merged PR so we can exit
-            if (issueNumbers.size === 0) {
+            if (isMainBranch) {
+              linkedPullRequestNumbers.forEach(pullRequestNumber => pullRequestNumbers.delete(pullRequestNumber));
+            }
+
+            if (issueNumbers.size === 0 && pullRequestNumbers.size === 0) {
               return;
             }
 
-            // Get open milestones
-            milestoneResults = await github.rest.issues.listMilestones({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              sort: "title",
-              direction: "desc",
+            // Work out the milestone from the project version at the pushed commit
+            const pom = await github.rest.repos.getContent({
+              owner,
+              repo,
+              path: 'pom.xml',
+              ref: context.payload.after,
             });
+            const pomXml = Buffer.from(pom.data.content, 'base64').toString('utf8');
+            const versionMatch = pomXml.match(/<artifactId>camel-quarkus<\/artifactId>\s*<version>(\d+)\.(\d+)\.(\d+)-SNAPSHOT<\/version>/);
+            if (!versionMatch) {
+              core.info('The project version is not a SNAPSHOT, skipping milestone assignment');
+              return;
+            }
 
-            // Assign the latest milestone to issues associated with the merged PR
-            if (milestoneResults && milestoneResults.data.length > 0) {
-              const milestones = milestoneResults.data.filter(data => data.title.match("^[0-9]+.[0-9]+.[0-9]+.*"));
-              if (milestones && milestones.length > 0) {
-                const latestMilestone = milestones[0].number;
-                issueNumbers.forEach(issueNumber => {
-                  github.rest.issues.update({
-                    owner: context.repo.owner,
-                    repo: context.repo.repo,
-                    issue_number: issueNumber,
-                    milestone: latestMilestone,
-                  });
-                });
+            let [major, minor, patch] = versionMatch.slice(1).map(Number);
+            if (isMainBranch) {
+              // The release branch for this version has been cut but main has not yet moved to the next SNAPSHOT
+              if (await refExists(`heads/${major}.${minor}.x`)) {
+                minor++;
+                patch = 0;
               }
+            } else if (await refExists(`tags/${major}.${minor}.${patch}`)) {
+              // The release has been tagged but the branch has not yet moved to the next SNAPSHOT
+              patch++;
+            }
+
+            const milestoneTitle = `${major}.${minor}.${patch}`;
+            const findMilestone = async () => {
+              const milestones = await github.paginate(github.rest.issues.listMilestones, {
+                owner,
+                repo,
+                state: 'all',
+                per_page: 100,
+              });
+              return milestones.find(milestone => milestone.title === milestoneTitle);
+            };
+
+            let milestone = await findMilestone();
+            if (!milestone) {
+              try {
+                milestone = (await github.rest.issues.createMilestone({ owner, repo, title: milestoneTitle })).data;
+                core.info(`Created milestone ${milestoneTitle}`);
+              } catch (error) {
+                // A concurrent run may have created it
+                if (error.status !== 422) {
+                  throw error;
+                }
+                milestone = await findMilestone();
+              }
+            }
+
+            if (milestone.state === 'closed') {
+              core.warning(`Milestone ${milestoneTitle} is closed, skipping assignment of issues ${[...issueNumbers]} and pull requests ${[...pullRequestNumbers]}`);
+              return;
+            }
+
+            for (const issueNumber of [...issueNumbers, ...pullRequestNumbers]) {
+              await github.rest.issues.update({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                milestone: milestone.number,
+              });
+              core.info(`Assigned #${issueNumber} to milestone ${milestoneTitle}`);
             }
