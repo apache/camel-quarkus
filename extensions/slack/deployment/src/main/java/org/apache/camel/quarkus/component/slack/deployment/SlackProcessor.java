@@ -60,6 +60,11 @@ class SlackProcessor {
 
     @BuildStep
     ReflectiveClassBuildItem registerForReflection() {
-        return ReflectiveClassBuildItem.builder(SlackMessage.class).fields().build();
+        return ReflectiveClassBuildItem.builder(
+                SlackMessage.class,
+                SlackMessage.Attachment.class,
+                SlackMessage.Attachment.Field.class)
+                .fields()
+                .build();
     }
 }
