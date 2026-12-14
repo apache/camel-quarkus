@@ -66,12 +66,14 @@ public class MandatoryJtaTransactionPolicyTest {
 
     @Test
     public void runTransactionPolicyMarkedRollback() throws Exception {
+        CountDownLatch latch = new CountDownLatch(1);
         when(transactionManager.getStatus()).thenReturn(Status.STATUS_MARKED_ROLLBACK);
         try {
-            transactionPolicy.run(() -> fail("Transaction policy should not run"));
+            transactionPolicy.run(() -> latch.countDown());
         } catch (Throwable throwable) {
-            assertTrue(throwable instanceof IllegalStateException);
+            fail("Expected transaction policy to run successfully");
         }
+        assertTrue(latch.await(5, TimeUnit.SECONDS));
     }
 
     @Test

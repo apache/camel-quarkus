@@ -18,6 +18,18 @@ When Quarkus LangChain4j Easy RAG was present, augmentors configured with `quark
 
 Marking a configured augmentor `default=true` now fails the build when Easy RAG provides the default `RetrievalAugmentor`. Remove the `default` marking.
 
+== JTA extension changes
+
+=== Transactions marked for rollback count as current transactions
+
+A transaction marked for rollback was previously treated as if there was no current transaction:
+
+* `PROPAGATION_REQUIRED` tried to begin a new transaction, which failed because the thread was still associated with the marked one.
+* `PROPAGATION_MANDATORY` threw an exception.
+* `PROPAGATION_NEVER` ran within the marked transaction.
+
+Such a transaction now counts as a current transaction. `PROPAGATION_REQUIRED` and `PROPAGATION_MANDATORY` join it, and `PROPAGATION_NEVER` throws an exception.
+
 == OpenAPI Java extension changes
 
 === Camel REST paths include the HTTP root path and REST context path

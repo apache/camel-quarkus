@@ -27,6 +27,7 @@ import io.quarkus.agroal.DataSource;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
+import jakarta.transaction.TransactionManager;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -46,6 +47,9 @@ import org.jboss.logging.Logger;
 @ApplicationScoped
 public class JtaResource {
     private static final Logger LOG = Logger.getLogger(JtaResource.class);
+
+    @Inject
+    TransactionManager transactionManager;
 
     @Inject
     @DataSource("camel-ds")
@@ -91,6 +95,16 @@ public class JtaResource {
     @Produces(MediaType.TEXT_PLAIN)
     @Transactional
     public Response postInTx(@PathParam("policy") String policy, String message) throws Exception {
+        return post(policy, message);
+    }
+
+    @Path("/in_marked_rollback_tx/{policy}")
+    @POST
+    @Consumes(MediaType.TEXT_PLAIN)
+    @Produces(MediaType.TEXT_PLAIN)
+    @Transactional
+    public Response postInMarkedRollbackTx(@PathParam("policy") String policy, String message) throws Exception {
+        transactionManager.setRollbackOnly();
         return post(policy, message);
     }
 

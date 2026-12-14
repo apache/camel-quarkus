@@ -32,6 +32,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -80,8 +81,8 @@ public class RequiredJtaTransactionPolicyTest {
             fail("Expected transaction policy to run successfully");
         }
         assertTrue(latch.await(5, TimeUnit.SECONDS));
-        verify(transactionManager, times(1)).begin();
-        verify(transactionManager, times(1)).commit();
+        verify(transactionManager, never()).begin();
+        verify(transactionManager, never()).commit();
     }
 
     @Test

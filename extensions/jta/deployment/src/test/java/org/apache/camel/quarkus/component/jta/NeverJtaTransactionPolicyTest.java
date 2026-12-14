@@ -30,6 +30,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.reset;
@@ -62,6 +63,12 @@ public class NeverJtaTransactionPolicyTest {
         } catch (Throwable throwable) {
             assertTrue(throwable instanceof IllegalStateException);
         }
+    }
+
+    @Test
+    public void runTransactionPolicyMarkedRollback() throws Exception {
+        when(transactionManager.getStatus()).thenReturn(Status.STATUS_MARKED_ROLLBACK);
+        assertThrows(IllegalStateException.class, () -> transactionPolicy.run(() -> fail("Transaction policy should not run")));
     }
 
     @Test

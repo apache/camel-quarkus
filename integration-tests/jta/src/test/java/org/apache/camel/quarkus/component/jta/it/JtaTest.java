@@ -149,6 +149,33 @@ class JtaTest {
                 .body(is("not_supported"));
     }
 
+    @Test
+    public void inMarkedRollbackTransaction() {
+        RestAssured.given()
+                .contentType(ContentType.TEXT)
+                .body("marked")
+                .post("/jta/in_marked_rollback_tx/required")
+                .then()
+                .statusCode(201)
+                .body(is("required"));
+
+        RestAssured.given()
+                .contentType(ContentType.TEXT)
+                .body("marked")
+                .post("/jta/in_marked_rollback_tx/mandatory")
+                .then()
+                .statusCode(201)
+                .body(is("mandatory"));
+
+        RestAssured.given()
+                .contentType(ContentType.TEXT)
+                .body("marked")
+                .post("/jta/in_marked_rollback_tx/never")
+                .then()
+                .statusCode(201)
+                .body(is("Policy 'PROPAGATION_NEVER' is configured but an active transaction was found!"));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = { "jdbc", "jdbcRollback", "sqltx", "sqltxRollback" })
     public void testTx(String endpoint) throws SQLException {
