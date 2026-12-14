@@ -204,6 +204,20 @@ public class TelegramTest {
     }
 
     @Test
+    public void chatAction() {
+        RestAssured.post("/telegram/chat-action")
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
+    public void invoice() {
+        RestAssured.post("/telegram/invoice")
+                .then()
+                .statusCode(200);
+    }
+
+    @Test
     public void venue() throws IOException {
         final SendVenueMessage venue = new SendVenueMessage(29.977818, 31.136329, "Pyramid of Queen Henutsen",
                 "El-Hussein Ibn Ali Ln, Nazlet El-Semman, Al Haram, Giza Governorate, Egypt");

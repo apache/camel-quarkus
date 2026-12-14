@@ -26,10 +26,9 @@ import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.RuntimeInitializedClassBuildItem;
 import org.apache.camel.quarkus.component.telegram.TelegramRecorder;
 import org.apache.camel.quarkus.core.deployment.spi.CamelBeanBuildItem;
-import org.jboss.jandex.DotName;
 
 class TelegramProcessor {
-    private static final DotName TELEGRAM_MODEL_PACKAGE = DotName.createSimple("org.apache.camel.component.telegram.model");
+    private static final String TELEGRAM_MODEL_PACKAGE_PREFIX = "org.apache.camel.component.telegram.model.";
 
     private static final String FEATURE = "camel-telegram";
 
@@ -60,7 +59,8 @@ class TelegramProcessor {
     @BuildStep
     ReflectiveClassBuildItem reflectiveMethodsAndFields(CombinedIndexBuildItem combinedIndex) {
         String[] models = combinedIndex.getIndex().getKnownClasses().stream()
-                .filter(ci -> ci.name().prefix().equals(TELEGRAM_MODEL_PACKAGE))
+                // Includes the model sub-packages (e.g. payments) and nested classes (e.g. SendChatActionMessage$Action)
+                .filter(ci -> ci.name().toString().startsWith(TELEGRAM_MODEL_PACKAGE_PREFIX))
                 .map(ci -> ci.name().toString())
                 .sorted()
                 .toArray(String[]::new);

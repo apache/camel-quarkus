@@ -18,6 +18,7 @@ package org.apache.camel.quarkus.component.telegram.it;
 
 import java.net.URI;
 import java.util.Arrays;
+import java.util.List;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -40,9 +41,12 @@ import org.apache.camel.component.telegram.model.EditMessageLiveLocationMessage;
 import org.apache.camel.component.telegram.model.InlineKeyboardButton;
 import org.apache.camel.component.telegram.model.OutgoingTextMessage;
 import org.apache.camel.component.telegram.model.ReplyKeyboardMarkup;
+import org.apache.camel.component.telegram.model.SendChatActionMessage;
 import org.apache.camel.component.telegram.model.SendLocationMessage;
 import org.apache.camel.component.telegram.model.SendVenueMessage;
 import org.apache.camel.component.telegram.model.StopMessageLiveLocationMessage;
+import org.apache.camel.component.telegram.model.payments.LabeledPrice;
+import org.apache.camel.component.telegram.model.payments.SendInvoiceMessage;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
@@ -184,6 +188,29 @@ public class TelegramResource {
                 .created(new URI(String.format("https://telegram.org/")))
                 .entity(result)
                 .build();
+    }
+
+    @Path("/chat-action")
+    @POST
+    @Produces(MediaType.TEXT_PLAIN)
+    public Response chatAction() throws Exception {
+        SendChatActionMessage message = new SendChatActionMessage(SendChatActionMessage.Action.TYPING);
+        producerTemplate.requestBody(String.format("telegram://bots?chatId=%s", chatId), message);
+        return Response.ok().build();
+    }
+
+    @Path("/invoice")
+    @POST
+    @Produces(MediaType.TEXT_PLAIN)
+    public Response invoice() throws Exception {
+        SendInvoiceMessage message = new SendInvoiceMessage();
+        message.setTitle("Camel Quarkus T-shirt");
+        message.setDescription("A T-shirt with the Camel Quarkus logo");
+        message.setPayload("camel-quarkus-t-shirt");
+        message.setCurrency("XTR");
+        message.setPrices(List.of(new LabeledPrice("T-shirt", 100)));
+        producerTemplate.requestBody(String.format("telegram://bots?chatId=%s", chatId), message);
+        return Response.ok().build();
     }
 
     @Path("/webhook")
