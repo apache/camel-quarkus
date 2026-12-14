@@ -18,6 +18,12 @@ When Quarkus LangChain4j Easy RAG was present, augmentors configured with `quark
 
 Marking a configured augmentor `default=true` now fails the build when Easy RAG provides the default `RetrievalAugmentor`. Remove the `default` marking.
 
+== OpenAPI Java extension changes
+
+=== Camel REST paths include the HTTP root path and REST context path
+
+With `quarkus.camel.openapi.expose.enabled=true`, Camel REST paths in the Quarkus OpenAPI document did not include `quarkus.http.root-path` or the Camel REST context path. They now include both, so they match the paths the REST services are served on.
+
 == MicroProfile Health extension changes
 
 === `camel.health.registryEnabled` only disables the registry health checks
