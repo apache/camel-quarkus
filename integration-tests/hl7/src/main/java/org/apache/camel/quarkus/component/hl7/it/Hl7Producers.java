@@ -85,4 +85,10 @@ public class Hl7Producers {
             return patientId;
         }
     }
+
+    // Hl7Terser is permitted on fields, but has no effect there. This ensures that it does not break the native build
+    static class TerserFieldBean {
+        @Hl7Terser(value = "PID-3-1")
+        String patientId;
+    }
 }

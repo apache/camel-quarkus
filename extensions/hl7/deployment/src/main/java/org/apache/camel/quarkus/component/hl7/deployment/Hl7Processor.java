@@ -75,22 +75,16 @@ class Hl7Processor {
         reflectiveClass.produce(ReflectiveClassBuildItem.builder(hapiStructureClasses).fields().build());
         reflectiveClass.produce(ReflectiveClassBuildItem.builder(hapiTypeClasses).fields().build());
 
-        // Beans that have the Hl7Terser annotation require reflective access
+        // Beans with Hl7Terser annotated method parameters require reflective access. Camel only evaluates the
+        // annotation on bean method parameters, so it is ignored on fields and methods
         String[] terserBeans = index.getAnnotations(DotName.createSimple(Hl7Terser.class.getName()))
                 .stream()
                 .map(AnnotationInstance::target)
-                .map(annotationTarget -> {
-                    if (annotationTarget.kind().equals(AnnotationTarget.Kind.FIELD)) {
-                        return annotationTarget.asType().asClass();
-                    } else if (annotationTarget.kind().equals(AnnotationTarget.Kind.METHOD)) {
-                        return annotationTarget.asMethod().declaringClass();
-                    } else if (annotationTarget.kind().equals(AnnotationTarget.Kind.METHOD_PARAMETER)) {
-                        return annotationTarget.asMethodParameter().method().declaringClass();
-                    }
-                    return null;
-                })
+                .filter(annotationTarget -> annotationTarget.kind() == AnnotationTarget.Kind.METHOD_PARAMETER)
+                .map(annotationTarget -> annotationTarget.asMethodParameter().method().declaringClass())
                 .filter(CamelSupport::isConcrete)
                 .map(classInfo -> classInfo.name().toString())
+                .distinct()
                 .toArray(String[]::new);
 
         reflectiveClass.produce(ReflectiveClassBuildItem.builder(terserBeans).methods().build());
