@@ -49,6 +49,15 @@ class WeaviateProcessor {
                 .toArray(String[]::new);
 
         reflectiveClass.produce(ReflectiveClassBuildItem.builder(dtos).methods().fields().build());
+
+        // Internal records that Gson deserializes from REST error responses
+        reflectiveClass.produce(ReflectiveClassBuildItem.builder(
+                "io.weaviate.client6.v1.internal.rest.EndpointBase$ErrorResponse1",
+                "io.weaviate.client6.v1.internal.rest.EndpointBase$ErrorResponse1$ErrorMessage",
+                "io.weaviate.client6.v1.internal.rest.EndpointBase$ErrorResponse2")
+                .methods()
+                .fields()
+                .build());
     }
 
     @BuildStep
