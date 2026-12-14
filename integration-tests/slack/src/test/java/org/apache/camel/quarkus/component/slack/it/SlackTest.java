@@ -101,6 +101,15 @@ class SlackTest {
                 .statusCode(201);
     }
 
+    @Test
+    public void slackConfigProxyFromSystemProperties() {
+        given()
+                .get("/slack/config/proxy")
+                .then()
+                .statusCode(200)
+                .body(equalTo("http://localhost:3128"));
+    }
+
     private boolean externalSlackEnabled() {
         return !ConfigProvider.getConfig().getOptionalValue("wiremock.url", String.class).isPresent();
     }
