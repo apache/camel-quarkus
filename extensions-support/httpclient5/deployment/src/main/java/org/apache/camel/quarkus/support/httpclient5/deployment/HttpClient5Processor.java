@@ -43,6 +43,14 @@ class HttpClient5Processor {
     }
 
     @BuildStep
+    NativeImageResourceBuildItem versionInfoResources() {
+        // Read by org.apache.hc.core5.util.VersionInfo for the default User-Agent header
+        return new NativeImageResourceBuildItem(
+                "org/apache/hc/client5/version.properties",
+                "org/apache/hc/core5/version.properties");
+    }
+
+    @BuildStep
     void runtimeInitializedClasses(BuildProducer<RuntimeInitializedClassBuildItem> runtimeInitializedClasses) {
         runtimeInitializedClasses.produce(new RuntimeInitializedClassBuildItem(NTLM_ENGINE_IMPL));
     }
