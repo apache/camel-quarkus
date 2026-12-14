@@ -30,6 +30,7 @@ public class BeanioRoutes extends RouteBuilder {
         DataFormat beanIOEmployeeDelimited = new BeanIODataFormat("employee-mapping.xml", "employeeDelimited");
         DataFormat beanIOEmployeeFixedLength = new BeanIODataFormat("employee-mapping.xml", "employeeFixedLength");
         DataFormat beanIOEmployeeAnnotated = new BeanIODataFormat("employee-mapping.xml", "employeeAnnotated");
+        DataFormat beanIOEmployeeTypeHandlers = new BeanIODataFormat("employee-mapping.xml", "employeeTypeHandlers");
 
         BeanIODataFormat beanIOSingleObject = new BeanIODataFormat("single-object-mapping.xml", "keyValueStream");
         beanIOSingleObject.setUnmarshalSingleObject(true);
@@ -55,6 +56,8 @@ public class BeanioRoutes extends RouteBuilder {
                 .unmarshal(beanIOEmployeeFixedLength)
                 .when(simple("${header.type} == 'XML'"))
                 .unmarshal(beanIOEmployeeXML)
+                .when(simple("${header.type} == 'TYPEHANDLERS'"))
+                .unmarshal(beanIOEmployeeTypeHandlers)
                 .split(body())
                 .setBody().simple("${body}");
 
@@ -69,7 +72,9 @@ public class BeanioRoutes extends RouteBuilder {
                 .when(simple("${header.type} == 'FIXEDLENGTH'"))
                 .marshal(beanIOEmployeeFixedLength)
                 .when(simple("${header.type} == 'XML'"))
-                .marshal(beanIOEmployeeXML);
+                .marshal(beanIOEmployeeXML)
+                .when(simple("${header.type} == 'TYPEHANDLERS'"))
+                .marshal(beanIOEmployeeTypeHandlers);
 
         from("direct:unmarshalSingleObject")
                 .unmarshal(beanIOSingleObject);
