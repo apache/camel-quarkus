@@ -26,9 +26,12 @@ import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.OUTCO
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.OUTCOME_REWRITE;
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.OUTCOME_SUCCESS;
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.REPROMPT;
+import static org.apache.camel.quarkus.component.ai.guardrail.it.GuardrailTags.BRIEF;
 import static org.apache.camel.quarkus.component.ai.guardrail.it.GuardrailTags.OLLAMA;
 import static org.apache.camel.quarkus.component.ai.guardrail.it.GuardrailTags.RETRY;
 import static org.apache.camel.quarkus.component.ai.guardrail.it.GuardrailTags.SUPPORT;
+import static org.apache.camel.support.builder.PredicateBuilder.and;
+import static org.apache.camel.support.builder.PredicateBuilder.not;
 
 /**
  * The guardrail routes. Each route decides on the text by setting the {@code OUTCOME} header (and {@code MESSAGE} for a
@@ -40,6 +43,11 @@ public class AiGuardrailRoutes extends RouteBuilder {
     static final String ANSWER_REJECTED = "Answer rejected";
     static final String FORBIDDEN_PROMPT_REJECTED = "Forbidden prompt";
     static final String SHORTER_ANSWER = "Answer in one sentence";
+    static final String NOT_BRIEF_REJECTED = "Answer not brief";
+    /** Start of the reprompt text: {@link EchoChatModel} echoes it, so the answer to the reprompt contains it. */
+    static final String ANSWER_BRIEFLY = "Answer briefly";
+    /** A question containing it is reprompted on every attempt, as each reprompt quotes the answer. */
+    static final String ALWAYS_REPROMPT = "always-reprompt";
 
     /** Direct route of the {@code langchain4j-agent} guarded by the {@code support} routes. */
     public static final String SUPPORT_AGENT = "support-agent";
@@ -140,5 +148,17 @@ public class AiGuardrailRoutes extends RouteBuilder {
         from("direct:" + RETRY_AGENT_MAX_2)
                 .to("langchain4j-agent:retry-max-2?agentConfiguration=#" + RetryAgentConfiguration.NAME
                         + "&guardrailTags=" + RETRY + "&guardrailMaxRetries=2");
+
+        // for RepromptAiService, output: an answer to a reprompt passes, unless it still contains "always-reprompt".
+        // Any other answer is reprompted, quoting it so EchoChatModel echoes the reprompt and the answer.
+        from("ai-guardrail:reprompt-until-brief?type=output&tags=" + BRIEF)
+                .choice()
+                .when(and(body().contains(ANSWER_BRIEFLY), not(body().contains(ALWAYS_REPROMPT))))
+                .setHeader(OUTCOME, constant(OUTCOME_SUCCESS))
+                .otherwise()
+                .setHeader(OUTCOME, constant(OUTCOME_REPROMPT))
+                .setHeader(MESSAGE, constant(NOT_BRIEF_REJECTED))
+                .setHeader(REPROMPT, simple(ANSWER_BRIEFLY + ": ${body}"))
+                .end();
     }
 }

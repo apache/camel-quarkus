@@ -97,3 +97,45 @@ The build fails when:
 A tag with no route of the guardrail type is not checked at build time, as routes may be added at runtime: each call
 fails closed (fatal). Attach only the guardrail types the tag has routes for.
 
+[id="extensions-ai-guardrail-usage-retry-and-reprompt"]
+=== Retry and reprompt
+
+An `output` route can return `retry` or `reprompt` (with the text in `CamelAiGuardrailReprompt`): the answer is rejected
+and the model is called again, see the `ai-guardrail` component documentation. `CamelOutputGuardrail` passes both to
+Quarkus LangChain4j:
+
+[source,java]
+----
+from("ai-guardrail:concise?type=output&tags=support")
+    .choice()
+        .when(simple("${body.length} > 500"))
+            .setHeader("CamelAiGuardrailOutcome", constant("reprompt"))
+            .setHeader("CamelAiGuardrailMessage", constant("Answer too long"))
+            .setHeader("CamelAiGuardrailReprompt", constant("Answer in at most three sentences"))
+        .otherwise()
+            .setHeader("CamelAiGuardrailOutcome", constant("success"))
+    .end();
+----
+
+The limit is the number of model calls of one AI service call, the first one included:
+
+[cols="2,3",options="header"]
+|===
+| Where | Limit
+
+| `@CamelGuardrails` AI services
+| `@OutputGuardrails(maxRetries = ...)`, else `quarkus.langchain4j.guardrails.max-retries`. Default `3`: up to two
+retries. `0` or `1` disables retries. A `quarkus.langchain4j.guardrails.max-retries` other than `3` wins over the
+annotation.
+
+| `langchain4j-agent` endpoints
+| The `guardrailMaxRetries` option of the endpoint, only for an agent that Camel creates (`agentConfiguration`). It
+does not apply to `@CamelGuardrails` AI services.
+|===
+
+When the calls are exhausted, the call fails with an `OutputGuardrailException` ("The guardrails have reached the
+maximum number of retries"), with the `CamelAiGuardrailMessage` of the last check.
+
+NOTE: Quarkus LangChain4j does not pass the chat request to the first output check: an output route gets no
+`CamelAiGuardrailUserMessage` there, and after a `reprompt` it gets the reprompt text, not the first question.
+

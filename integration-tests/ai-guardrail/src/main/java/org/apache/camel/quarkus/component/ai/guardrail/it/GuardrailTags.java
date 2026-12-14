@@ -39,6 +39,9 @@ public final class GuardrailTags {
      */
     public static final String RETRY = "retry";
 
+    /** Tag of the output route that reprompts the model until the answer is brief. Used by {@link RepromptAiService}. */
+    public static final String BRIEF = "brief";
+
     private GuardrailTags() {
     }
 }

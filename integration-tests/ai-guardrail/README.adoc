@@ -45,6 +45,11 @@ the model is called again.
 | `retry-or-reprompt` (output)
 | none: `langchain4j-agent` routes `retry-agent` and `retry-agent-max-2` (`guardrailMaxRetries=2`), Ollama model scripted by WireMock
 | `AiGuardrailRetryTest`: reprompt and retry call the model a 2nd time, the retry limit fails with `OutputGuardrailException`; `AiGuardrailRoutesTest`: `/run-routes` returns `retry` with the message
+
+| `brief`
+| `reprompt-until-brief` (output)
+| `RepromptAiService` (echo model, default `maxRetries`)
+| `AiGuardrailAiServiceTest`: a reprompted answer passes after 2 model calls; `always-reprompt` fails after 3
 |===
 
 === Ollama
