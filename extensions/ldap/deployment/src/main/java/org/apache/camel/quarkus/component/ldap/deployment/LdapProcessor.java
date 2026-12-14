@@ -23,6 +23,7 @@ import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.AllowJNDIBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
+import io.quarkus.deployment.builditem.nativeimage.ReflectiveMethodBuildItem;
 import org.apache.camel.quarkus.component.ldap.CamelLdapRecorder;
 import org.apache.camel.quarkus.core.deployment.spi.RuntimeCamelContextCustomizerBuildItem;
 
@@ -46,6 +47,13 @@ class LdapProcessor {
                 .builder("com.sun.jndi.ldap.LdapCtxFactory", "com.sun.jndi.dns.DnsContextFactory",
                         "com.sun.jndi.rmi.registry.RegistryContextFactory")
                 .build());
+    }
+
+    @BuildStep
+    ReflectiveMethodBuildItem registerDefaultSslSocketFactory() {
+        // For ldaps:// URLs without a custom socket factory, the JDK LDAP client looks up the default SSL socket
+        // factory by class name and invokes its static getDefault() method reflectively
+        return new ReflectiveMethodBuildItem("javax.net.ssl.SSLSocketFactory", "getDefault", new String[0]);
     }
 
     @BuildStep
