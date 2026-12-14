@@ -113,6 +113,13 @@ public class SalesforceRoutes extends RouteBuilder {
                 .log("Received Salesforce AVRO topic message: ${body}")
                 .to("seda:pubSubSubscribeAvro");
 
+        // AVRO deserialize type with a hand-written SpecificRecord class
+        from("salesforce:pubSubSubscribe:/event/HandWrittenEvent__e")
+                .routeId("topicSubscribeHandWritten")
+                .autoStartup(false)
+                .log("Received Salesforce AVRO topic message: ${body}")
+                .to("seda:pubSubSubscribeHandWritten");
+
         // GENERIC_RECORD deserialize type
         from("salesforce:pubSubSubscribe:/event/TestEvent__e?pubSubDeserializeType=GENERIC_RECORD")
                 .routeId("topicSubscribeGenericRecord")

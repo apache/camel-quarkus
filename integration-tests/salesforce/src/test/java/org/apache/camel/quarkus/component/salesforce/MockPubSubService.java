@@ -18,6 +18,7 @@ package org.apache.camel.quarkus.component.salesforce;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Map;
 
 import com.google.protobuf.ByteString;
 import com.salesforce.eventbus.protobuf.ConsumerEvent;
@@ -38,16 +39,15 @@ import org.apache.avro.io.BinaryEncoder;
 import org.apache.avro.io.EncoderFactory;
 
 /**
- * A minimal stand-in for the Salesforce Pub / Sub API, which delivers a single TestEvent__e event to each subscriber.
+ * A minimal stand-in for the Salesforce Pub / Sub API, which delivers a single event of the topic to each subscriber.
  */
 public class MockPubSubService extends PubSubGrpc.PubSubImplBase {
     public static final String CREATED_BY = "0055g00000AbCdEfGH";
     public static final long CREATED_DATE = 1760000000000L;
     public static final String TEST_FIELD_VALUE = "Camel Quarkus Pub / Sub test";
 
-    private static final String SCHEMA_ID = "test-event-schema";
     // Matches the schema of the generated com.sforce.eventbus.TestEvent__e
-    private static final String SCHEMA_JSON = """
+    private static final String TEST_EVENT_SCHEMA_JSON = """
             {
               "type": "record",
               "name": "TestEvent__e",
@@ -59,6 +59,23 @@ public class MockPubSubService extends PubSubGrpc.PubSubImplBase {
               ]
             }
             """;
+    // Matches the schema of the hand-written com.sforce.eventbus.HandWrittenEvent__e
+    private static final String HAND_WRITTEN_EVENT_SCHEMA_JSON = """
+            {
+              "type": "record",
+              "name": "HandWrittenEvent__e",
+              "namespace": "com.sforce.eventbus",
+              "fields": [
+                {"name": "CreatedDate", "type": "long"},
+                {"name": "CreatedById", "type": "string"},
+                {"name": "Test_Field__c", "type": ["null", "string"], "default": null}
+              ]
+            }
+            """;
+    // The schema id is the topic name
+    private static final Map<String, String> SCHEMAS = Map.of(
+            "/event/TestEvent__e", TEST_EVENT_SCHEMA_JSON,
+            "/event/HandWrittenEvent__e", HAND_WRITTEN_EVENT_SCHEMA_JSON);
 
     @Override
     public void getTopic(TopicRequest request, StreamObserver<TopicInfo> responseObserver) {
@@ -66,7 +83,7 @@ public class MockPubSubService extends PubSubGrpc.PubSubImplBase {
                 .setTopicName(request.getTopicName())
                 .setCanPublish(true)
                 .setCanSubscribe(true)
-                .setSchemaId(SCHEMA_ID)
+                .setSchemaId(request.getTopicName())
                 .build());
         responseObserver.onCompleted();
     }
@@ -74,8 +91,8 @@ public class MockPubSubService extends PubSubGrpc.PubSubImplBase {
     @Override
     public void getSchema(SchemaRequest request, StreamObserver<SchemaInfo> responseObserver) {
         responseObserver.onNext(SchemaInfo.newBuilder()
-                .setSchemaId(SCHEMA_ID)
-                .setSchemaJson(SCHEMA_JSON)
+                .setSchemaId(request.getSchemaId())
+                .setSchemaJson(SCHEMAS.get(request.getSchemaId()))
                 .build());
         responseObserver.onCompleted();
     }
@@ -83,15 +100,21 @@ public class MockPubSubService extends PubSubGrpc.PubSubImplBase {
     @Override
     public StreamObserver<FetchRequest> subscribe(StreamObserver<FetchResponse> responseObserver) {
         return new StreamObserver<>() {
+            private String topicName;
+
             @Override
             public void onNext(FetchRequest request) {
+                // Only the first request of a subscription names the topic
+                if (!request.getTopicName().isEmpty()) {
+                    topicName = request.getTopicName();
+                }
                 ByteString replayId = ByteString.copyFromUtf8("1");
                 ConsumerEvent event = ConsumerEvent.newBuilder()
                         .setReplayId(replayId)
                         .setEvent(ProducerEvent.newBuilder()
                                 .setId("test-event")
-                                .setSchemaId(SCHEMA_ID)
-                                .setPayload(ByteString.copyFrom(createPayload())))
+                                .setSchemaId(topicName)
+                                .setPayload(ByteString.copyFrom(createPayload(SCHEMAS.get(topicName)))))
                         .build();
 
                 // Report the remaining requested events as pending, so that the client does not ask for more
@@ -114,8 +137,8 @@ public class MockPubSubService extends PubSubGrpc.PubSubImplBase {
         };
     }
 
-    private static byte[] createPayload() {
-        Schema schema = new Schema.Parser().parse(SCHEMA_JSON);
+    private static byte[] createPayload(String schemaJson) {
+        Schema schema = new Schema.Parser().parse(schemaJson);
         GenericRecord record = new GenericRecordBuilder(schema)
                 .set("CreatedDate", CREATED_DATE)
                 .set("CreatedById", CREATED_BY)

@@ -44,6 +44,15 @@ class SalesforcePubSubTest {
     }
 
     @Test
+    void testPubSubAvroHandWrittenSpecificRecord() {
+        subscribe("topicSubscribeHandWritten", "/salesforce/subscribe/event/hand-written")
+                .body(
+                        "createdBy", is(MockPubSubService.CREATED_BY),
+                        "createdDate", is(MockPubSubService.CREATED_DATE),
+                        "testFieldValue", is(MockPubSubService.TEST_FIELD_VALUE));
+    }
+
+    @Test
     void testPubSubGenericRecord() {
         subscribe("topicSubscribeGenericRecord", "/salesforce/subscribe/event/generic/record")
                 .body(
