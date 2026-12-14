@@ -1,0 +1,13 @@
+{
+  "id": "8c2e4a91-6b3f-4d27-a5e8-1f9d0c7b3e42",
+  "name": "salesforce_api_json",
+  "request": {
+    "url": "/services/data/v56.0/sobjects/Task/00TD000000FakeTask",
+    "method": "DELETE"
+  },
+  "response": {
+    "status": 200
+  },
+  "uuid": "8c2e4a91-6b3f-4d27-a5e8-1f9d0c7b3e42",
+  "persistent": true
+}

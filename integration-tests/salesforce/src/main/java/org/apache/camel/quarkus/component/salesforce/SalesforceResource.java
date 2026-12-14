@@ -65,6 +65,8 @@ import org.apache.camel.component.salesforce.internal.dto.QueryRecordsPushTopic;
 import org.apache.camel.quarkus.component.salesforce.generated.Account;
 import org.apache.camel.quarkus.component.salesforce.generated.QueryRecordsAccount;
 import org.apache.camel.quarkus.component.salesforce.model.GlobalObjectsAndHeaders;
+import org.apache.camel.quarkus.component.salesforce.model.QueryRecordsTask;
+import org.apache.camel.quarkus.component.salesforce.model.Task;
 import org.apache.camel.quarkus.component.salesforce.model.TestEventPojo;
 import org.apache.camel.spi.RouteController;
 import org.eclipse.microprofile.config.ConfigProvider;
@@ -104,6 +106,52 @@ public class SalesforceResource {
                         QueryRecordsAccount.class.getName())
                 .request(QueryRecordsAccount.class);
         return accountToJsonObject(request.getRecords().get(0));
+    }
+
+    @Path("/task/query/{id}")
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public JsonObject getTaskByQueryRecords(@PathParam("id") String taskId) {
+        QueryRecordsTask request = template
+                .toF("salesforce:query?sObjectQuery=%s&sObjectClass=%s",
+                        "SELECT Id, What.Id FROM Task WHERE Id = '" + taskId + "'",
+                        QueryRecordsTask.class.getName())
+                .request(QueryRecordsTask.class);
+        Task task = request.getRecords().get(0);
+        return Json.createObjectBuilder()
+                .add("Id", task.getId())
+                .add("WhatId", task.getWhat().getId())
+                .add("WhatClass", task.getWhat().getClass().getName())
+                .build();
+    }
+
+    @Path("/task")
+    @POST
+    @Consumes(MediaType.TEXT_PLAIN)
+    @Produces(MediaType.APPLICATION_JSON)
+    public String createTask(String whatId) {
+        final Task task = new Task();
+        task.setSubject("Camel Quarkus Task Test");
+        task.setWhatId(whatId);
+
+        CreateSObjectResult result = template.to("salesforce:createSObject?sObjectName=Task")
+                .withBody(task)
+                .request(CreateSObjectResult.class);
+
+        return result.getId();
+    }
+
+    @Path("/task/{id}")
+    @DELETE
+    public Response deleteTask(@PathParam("id") String taskId) {
+        final Task task = new Task();
+        task.setId(taskId);
+
+        template.to("salesforce:deleteSObject")
+                .withBody(task)
+                .send();
+
+        return Response.noContent().build();
     }
 
     @Path("/account")

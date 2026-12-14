@@ -1,0 +1,17 @@
+{
+  "id": "b7d1e5a3-2c4f-4e86-9a1b-6f3c8d2e7a95",
+  "name": "salesforce_api_json",
+  "request": {
+    "url": "/services/data/v56.0/query/?q=SELECT%20Id%2C%20What.Id%20FROM%20Task%20WHERE%20Id%20%3D%20%2700TD000000FakeTask%27",
+    "method": "GET"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json; charset=UTF-8"
+    },
+    "body": "{\"totalSize\":1,\"done\":true,\"records\":[{\"attributes\":{\"type\":\"Task\"},\"Id\":\"00TD000000FakeTask\",\"What\":{\"attributes\":{\"type\":\"Account\"},\"Id\":\"001D000000IqhSLIAZ\"}}]}"
+  },
+  "uuid": "b7d1e5a3-2c4f-4e86-9a1b-6f3c8d2e7a95",
+  "persistent": true
+}

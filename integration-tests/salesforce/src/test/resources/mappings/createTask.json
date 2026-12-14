@@ -1,0 +1,17 @@
+{
+  "id": "5f0c8f7e-3a1d-4c55-9b6e-2d7a1e9c4b10",
+  "name": "salesforce_api_json",
+  "request": {
+    "url": "/services/data/v56.0/sobjects/Task",
+    "method": "POST"
+  },
+  "response": {
+    "status": 200,
+    "body": "{\"id\":\"00TD000000FakeTask\",\"errors\":[],\"success\":true}",
+    "headers": {
+      "Content-Type": "application/json; charset=UTF-8"
+    }
+  },
+  "uuid": "5f0c8f7e-3a1d-4c55-9b6e-2d7a1e9c4b10",
+  "persistent": true
+}

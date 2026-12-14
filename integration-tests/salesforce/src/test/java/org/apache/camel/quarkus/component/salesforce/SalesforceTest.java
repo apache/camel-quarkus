@@ -27,6 +27,7 @@ import io.restassured.path.json.JsonPath;
 import org.apache.camel.component.salesforce.api.dto.RecentItem;
 import org.apache.camel.component.salesforce.api.dto.SObjectBasicInfo;
 import org.apache.camel.component.salesforce.api.dto.Versions;
+import org.apache.camel.quarkus.component.salesforce.generated.Account;
 import org.junit.jupiter.api.Test;
 
 import static org.hamcrest.Matchers.containsString;
@@ -103,6 +104,53 @@ class SalesforceTest {
                             "Id", not(emptyString()),
                             "AccountNumber", not(emptyString()));
         } finally {
+            if (accountId != null) {
+                RestAssured.delete("/salesforce/account/" + accountId)
+                        .then()
+                        .statusCode(204);
+            }
+        }
+    }
+
+    @Test
+    public void testQueryRecordsWithPolymorphicLookup() {
+        String accountId = null;
+        String taskId = null;
+        String accountName = "Camel Quarkus Account Test: " + UUID.randomUUID();
+
+        try {
+            accountId = RestAssured.given()
+                    .body(accountName)
+                    .post("/salesforce/account")
+                    .then()
+                    .statusCode(200)
+                    .extract()
+                    .body()
+                    .asString();
+
+            // Task.What is a lookup that references more than one SObject type
+            taskId = RestAssured.given()
+                    .body(accountId)
+                    .post("/salesforce/task")
+                    .then()
+                    .statusCode(200)
+                    .extract()
+                    .body()
+                    .asString();
+
+            RestAssured.get("/salesforce/task/query/" + taskId)
+                    .then()
+                    .statusCode(200)
+                    .body(
+                            "Id", is(taskId),
+                            "WhatId", is(accountId),
+                            "WhatClass", is(Account.class.getName()));
+        } finally {
+            if (taskId != null) {
+                RestAssured.delete("/salesforce/task/" + taskId)
+                        .then()
+                        .statusCode(204);
+            }
             if (accountId != null) {
                 RestAssured.delete("/salesforce/account/" + accountId)
                         .then()
