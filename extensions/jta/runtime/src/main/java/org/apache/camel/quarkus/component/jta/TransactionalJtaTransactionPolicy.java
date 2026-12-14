@@ -137,8 +137,11 @@ public abstract class TransactionalJtaTransactionPolicy extends JtaTransactionPo
         }
     }
 
-    final protected boolean hasActiveTransaction() throws Exception {
-        return transactionManager.getStatus() != Status.STATUS_MARKED_ROLLBACK
-                && transactionManager.getStatus() != Status.STATUS_NO_TRANSACTION;
+    /**
+     * Whether the current thread is associated with a transaction. A transaction marked for rollback still counts, as
+     * the thread cannot begin a new one while it is associated with it.
+     */
+    final protected boolean hasTransaction() throws Exception {
+        return transactionManager.getStatus() != Status.STATUS_NO_TRANSACTION;
     }
 }

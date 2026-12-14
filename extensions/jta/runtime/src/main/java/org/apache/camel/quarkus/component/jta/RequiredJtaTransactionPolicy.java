@@ -23,6 +23,6 @@ public final class RequiredJtaTransactionPolicy extends TransactionalJtaTransact
 
     @Override
     public void run(final Runnable runnable) throws Throwable {
-        runWithTransaction(runnable, !hasActiveTransaction());
+        runWithTransaction(runnable, !hasTransaction());
     }
 }

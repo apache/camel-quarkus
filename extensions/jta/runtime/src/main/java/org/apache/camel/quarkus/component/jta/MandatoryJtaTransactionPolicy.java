@@ -23,7 +23,7 @@ public final class MandatoryJtaTransactionPolicy extends TransactionalJtaTransac
 
     @Override
     public void run(final Runnable runnable) throws Throwable {
-        if (!hasActiveTransaction()) {
+        if (!hasTransaction()) {
             throw new IllegalStateException(
                     "Policy 'PROPAGATION_MANDATORY' is configured but no active transaction was found!");
         }
