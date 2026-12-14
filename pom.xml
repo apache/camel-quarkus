@@ -598,6 +598,7 @@
                                     <exclude>**/*.ftl</exclude>
                                     <exclude>**/*.graphql</exclude>
                                     <exclude>**/*.ics</exclude>
+                                    <exclude>**/*.interceptors</exclude>
                                     <exclude>**/*.jaas</exclude>
                                     <exclude>**/*.jks</exclude>
                                     <exclude>**/*.jpeg</exclude>

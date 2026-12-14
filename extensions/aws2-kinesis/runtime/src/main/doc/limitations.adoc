@@ -1,0 +1,4 @@
+=== KCL consumer not supported in native mode
+
+The Kinesis Client Library (KCL) consumer, enabled with `useKclConsumers=true`, is not supported in native mode.
+It works in JVM mode.
