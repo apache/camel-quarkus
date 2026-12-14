@@ -85,6 +85,25 @@ class WeaviateTest {
     }
 
     @Test
+    public void createExistingCollection() {
+        String collectionName = "WeaviateCQCollectionExisting" + System.currentTimeMillis();
+
+        createCollection(collectionName);
+        try {
+            RestAssured.given()
+                    .contentType(ContentType.JSON)
+                    .body(Map.of(WeaviateVectorDbHeaders.ACTION, WeaviateVectorDbAction.CREATE_COLLECTION,
+                            WeaviateVectorDbHeaders.COLLECTION_NAME, collectionName))
+                    .post("/weaviate/request")
+                    .then()
+                    .statusCode(200)
+                    .body("error", Matchers.containsString("already exists"));
+        } finally {
+            deleteCollection(collectionName);
+        }
+    }
+
+    @Test
     public void query() {
         String collectionName = "WeaviateCQCollectionVector" + System.currentTimeMillis();
 
