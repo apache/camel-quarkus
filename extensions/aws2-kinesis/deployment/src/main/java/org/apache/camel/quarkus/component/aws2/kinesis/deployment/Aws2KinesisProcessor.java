@@ -20,6 +20,7 @@ import java.util.stream.Stream;
 
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
+import io.quarkus.deployment.builditem.AdditionalApplicationArchiveMarkerBuildItem;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.NativeImageResourceBuildItem;
@@ -33,6 +34,7 @@ class Aws2KinesisProcessor {
 
     private static final Logger LOG = Logger.getLogger(Aws2KinesisProcessor.class);
     private static final String FEATURE = "camel-aws2-kinesis";
+    private static final String AWS_SDK_APPLICATION_ARCHIVE_MARKERS = "software/amazon/awssdk";
     private static final String GLOBAL_INTERCEPTOR_PATH = "software/amazon/awssdk/global/handlers/execution.interceptors";
 
     @BuildStep
@@ -67,5 +69,12 @@ class Aws2KinesisProcessor {
         reflectiveClass.produce(ReflectiveClassBuildItem
                 .builder(AwsExecutionInterceptors.knownImplementations(combinedIndex.getIndex()))
                 .build());
+    }
+
+    @BuildStep
+    AdditionalApplicationArchiveMarkerBuildItem archiveMarkers() {
+        // Indexes jars that ship execution.interceptors files, e.g. third-party tracing interceptors, so that their
+        // interceptor implementations are registered for reflection
+        return new AdditionalApplicationArchiveMarkerBuildItem(AWS_SDK_APPLICATION_ARCHIVE_MARKERS);
     }
 }
