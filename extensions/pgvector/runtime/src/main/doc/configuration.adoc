@@ -1,0 +1,60 @@
+=== Configuring a DataSource
+
+This extension leverages https://quarkus.io/guides/datasource[Quarkus Agroal] for `DataSource` support. Setting up a `DataSource` can be achieved via configuration properties.
+
+[source,properties]
+----
+quarkus.datasource.db-kind=postgresql
+quarkus.datasource.username=your-username
+quarkus.datasource.password=your-password
+quarkus.datasource.jdbc.url=jdbc:postgresql://localhost:5432/your-database
+quarkus.datasource.jdbc.max-size=16
+----
+
+The Camel PGVector component will automatically resolve the `DataSource` bean from the registry.
+
+==== Multiple DataSources
+
+When configuring multiple datasources, give each one a name and select the one to be used on a PGVector endpoint with the `dataSource` URI option, referencing the datasource name with the `#` prefix. For example, with a named `DataSource` called `vectorDb`:
+
+[source,properties]
+----
+quarkus.datasource.vectorDb.db-kind=postgresql
+quarkus.datasource.vectorDb.username=your-username
+quarkus.datasource.vectorDb.password=your-password
+quarkus.datasource.vectorDb.jdbc.url=jdbc:postgresql://localhost:5432/your-vector-database
+quarkus.datasource.vectorDb.jdbc.max-size=16
+----
+
+[source,java]
+----
+from("direct:upsert")
+    .to("pgvector:embeddings?dataSource=#vectorDb&dimension=384");
+----
+
+=== The `vector` database extension
+
+The target PostgreSQL database must have the https://github.com/pgvector/pgvector[pgvector] extension available. The component attempts to run `CREATE EXTENSION IF NOT EXISTS vector`, which requires the pgvector binaries to be installed on the PostgreSQL server (and sufficient privileges for the configured database user). Alternatively, enable it up front in your database with:
+
+[source,sql]
+----
+CREATE EXTENSION IF NOT EXISTS vector;
+----
+
+==== Quarkus Dev Services
+
+In dev and test mode you can take advantage of https://quarkus.io/guides/databases-dev-services[Dev Services for Databases], so that a containerized PostgreSQL instance is started for you when no `quarkus.datasource.jdbc.url` is configured.
+
+IMPORTANT: The default PostgreSQL image used by Dev Services does *not* include the pgvector extension. Configure Dev Services to use an image that ships it, such as the https://hub.docker.com/r/pgvector/pgvector[pgvector/pgvector] image:
+
+[source,properties]
+----
+quarkus.datasource.devservices.image-name=pgvector/pgvector:0.8.1-pg17
+----
+
+For a named datasource, include the datasource name in the property key:
+
+[source,properties]
+----
+quarkus.datasource.vectorDb.devservices.image-name=pgvector/pgvector:0.8.1-pg17
+----

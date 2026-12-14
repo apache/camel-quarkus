@@ -158,6 +158,7 @@ group-08:
   - langchain4j-chat
   - master-file
   - pdf
+  - pgvector
   - pinecone
   - pqc
   - saxon
