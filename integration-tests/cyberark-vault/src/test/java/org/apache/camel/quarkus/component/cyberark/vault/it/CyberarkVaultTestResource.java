@@ -105,6 +105,8 @@ public class CyberarkVaultTestResource implements QuarkusTestResourceLifecycleMa
                             "Missing properties are: " + String.join(",", missingExternalProperties));
         }
 
+        MockBackendUtils.logMockBackendUsed();
+
         try {
             // Create a shared network for all containers
             network = Network.newNetwork();

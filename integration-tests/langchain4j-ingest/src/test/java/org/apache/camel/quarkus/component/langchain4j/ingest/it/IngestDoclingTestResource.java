@@ -51,7 +51,7 @@ public class IngestDoclingTestResource implements QuarkusTestResourceLifecycleMa
     @Override
     public Map<String, String> start() {
         String doclingServeUrl;
-        if (MockBackendUtils.startMockBackend()) {
+        if (MockBackendUtils.startMockBackend(true)) {
             server = new WireMockServer(WireMockConfiguration.options().dynamicPort());
             server.stubFor(post(urlEqualTo("/v1/convert/source"))
                     .willReturn(aResponse()
