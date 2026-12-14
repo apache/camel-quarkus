@@ -28,10 +28,12 @@ import io.quarkus.test.h2.H2DatabaseTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import jakarta.transaction.Status;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -149,31 +151,26 @@ class JtaTest {
                 .body(is("not_supported"));
     }
 
-    @Test
-    public void inMarkedRollbackTransaction() {
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '"', value = {
+            "required|required",
+            "mandatory|mandatory",
+            "never|Policy 'PROPAGATION_NEVER' is configured but an active transaction was found!"
+    })
+    public void inMarkedRollbackTransaction(String policy, String expectedBody) {
         RestAssured.given()
                 .contentType(ContentType.TEXT)
                 .body("marked")
-                .post("/jta/in_marked_rollback_tx/required")
+                .post("/jta/in_marked_rollback_tx/" + policy)
                 .then()
                 .statusCode(201)
-                .body(is("required"));
+                .header("Transaction-Status", String.valueOf(Status.STATUS_MARKED_ROLLBACK))
+                .body(is(expectedBody));
 
-        RestAssured.given()
-                .contentType(ContentType.TEXT)
-                .body("marked")
-                .post("/jta/in_marked_rollback_tx/mandatory")
+        RestAssured.get("/jta/in_marked_rollback_tx/completion_status")
                 .then()
-                .statusCode(201)
-                .body(is("mandatory"));
-
-        RestAssured.given()
-                .contentType(ContentType.TEXT)
-                .body("marked")
-                .post("/jta/in_marked_rollback_tx/never")
-                .then()
-                .statusCode(201)
-                .body(is("Policy 'PROPAGATION_NEVER' is configured but an active transaction was found!"));
+                .statusCode(200)
+                .body(is(String.valueOf(Status.STATUS_ROLLEDBACK)));
     }
 
     @ParameterizedTest

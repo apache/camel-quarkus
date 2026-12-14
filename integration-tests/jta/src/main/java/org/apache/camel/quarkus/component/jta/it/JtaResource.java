@@ -20,6 +20,7 @@ import java.net.URI;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 import io.agroal.api.AgroalDataSource;
@@ -27,6 +28,8 @@ import io.quarkus.agroal.DataSource;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
+import jakarta.transaction.Status;
+import jakarta.transaction.Synchronization;
 import jakarta.transaction.TransactionManager;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.Consumes;
@@ -47,6 +50,8 @@ import org.jboss.logging.Logger;
 @ApplicationScoped
 public class JtaResource {
     private static final Logger LOG = Logger.getLogger(JtaResource.class);
+
+    private final AtomicInteger markedRollbackTxCompletionStatus = new AtomicInteger(Status.STATUS_UNKNOWN);
 
     @Inject
     TransactionManager transactionManager;
@@ -104,8 +109,29 @@ public class JtaResource {
     @Produces(MediaType.TEXT_PLAIN)
     @Transactional
     public Response postInMarkedRollbackTx(@PathParam("policy") String policy, String message) throws Exception {
+        markedRollbackTxCompletionStatus.set(Status.STATUS_UNKNOWN);
+        transactionManager.getTransaction().registerSynchronization(new Synchronization() {
+            @Override
+            public void beforeCompletion() {
+            }
+
+            @Override
+            public void afterCompletion(int status) {
+                markedRollbackTxCompletionStatus.set(status);
+            }
+        });
         transactionManager.setRollbackOnly();
-        return post(policy, message);
+        Response response = post(policy, message);
+        return Response.fromResponse(response)
+                .header("Transaction-Status", transactionManager.getStatus())
+                .build();
+    }
+
+    @Path("/in_marked_rollback_tx/completion_status")
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public int markedRollbackTxCompletionStatus() {
+        return markedRollbackTxCompletionStatus.get();
     }
 
     @Path("/route/{route}")
