@@ -28,6 +28,7 @@ import jakarta.inject.Singleton;
 import org.apache.camel.CamelContext;
 import org.apache.camel.ExtendedCamelContext;
 import org.apache.camel.quarkus.core.deployment.spi.CamelPackageScanClassBuildItem;
+import org.apache.camel.quarkus.core.deployment.zoo.Parrot;
 import org.apache.camel.spi.PackageScanClassResolver;
 import org.jboss.shrinkwrap.api.ShrinkWrap;
 import org.jboss.shrinkwrap.api.spec.JavaArchive;
@@ -51,13 +52,14 @@ public class CamelPackageScanClassResolverTest {
                             context.produce(new CamelPackageScanClassBuildItem(Cat.class.getName()));
                             context.produce(new CamelPackageScanClassBuildItem(Dog.class.getName()));
                             context.produce(new CamelPackageScanClassBuildItem(Mushroom.class.getName()));
+                            context.produce(new CamelPackageScanClassBuildItem(Parrot.class.getName()));
                         }
                     })
                             .produces(CamelPackageScanClassBuildItem.class)
                             .build();
                 }
             })
-            .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class));
+            .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class).addClass(Parrot.class));
 
     @Inject
     CamelContext context;
@@ -68,9 +70,20 @@ public class CamelPackageScanClassResolverTest {
         PackageScanClassResolver resolver = ecc.getContextPlugin(PackageScanClassResolver.class);
         Set<Class<?>> classes = resolver.findImplementations(Animal.class, Animal.class.getPackageName());
         assertNotNull(classes);
-        assertEquals(2, classes.size());
+        assertEquals(3, classes.size());
         assertTrue(classes.contains(Cat.class));
         assertTrue(classes.contains(Dog.class));
+        assertTrue(classes.contains(Parrot.class));
+    }
+
+    @Test
+    public void findImplementationsInSubPackage() {
+        ExtendedCamelContext ecc = context.getCamelContextExtension();
+        PackageScanClassResolver resolver = ecc.getContextPlugin(PackageScanClassResolver.class);
+        Set<Class<?>> classes = resolver.findImplementations(Animal.class, Parrot.class.getPackageName());
+        assertNotNull(classes);
+        assertEquals(1, classes.size());
+        assertEquals(Parrot.class, classes.iterator().next());
     }
 
     @Test
@@ -93,7 +106,7 @@ public class CamelPackageScanClassResolverTest {
         assertEquals(Cat.class, classes.iterator().next());
     }
 
-    interface Animal {
+    public interface Animal {
     }
 
     interface Fungi {

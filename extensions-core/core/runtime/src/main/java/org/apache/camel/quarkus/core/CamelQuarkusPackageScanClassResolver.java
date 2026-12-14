@@ -38,7 +38,7 @@ public class CamelQuarkusPackageScanClassResolver extends DefaultPackageScanClas
     @Override
     protected void find(PackageScanFilter test, String packageName, ClassLoader loader, Set<Class<?>> classes) {
         classCache.stream()
-                .filter(clazz -> clazz.getPackageName().replace('.', '/').equals(packageName))
+                .filter(clazz -> isInPackage(clazz, packageName))
                 .filter(test::matches)
                 .forEach(classes::add);
 
@@ -46,5 +46,13 @@ public class CamelQuarkusPackageScanClassResolver extends DefaultPackageScanClas
         if (classes.isEmpty()) {
             super.find(test, packageName, loader, classes);
         }
+    }
+
+    // Like the default implementation, match classes in the package and in its sub-packages
+    static boolean isInPackage(Class<?> clazz, String packageName) {
+        String classPackageName = clazz.getPackageName().replace('.', '/');
+        return packageName.isEmpty()
+                || classPackageName.equals(packageName)
+                || classPackageName.startsWith(packageName + "/");
     }
 }
