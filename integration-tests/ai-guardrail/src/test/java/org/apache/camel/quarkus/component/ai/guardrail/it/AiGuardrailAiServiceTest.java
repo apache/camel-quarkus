@@ -22,7 +22,10 @@ import io.restassured.http.ContentType;
 import io.restassured.response.ValidatableResponse;
 import org.junit.jupiter.api.Test;
 
+import static org.apache.camel.quarkus.component.ai.guardrail.it.AiGuardrailRoutes.ALWAYS_REPROMPT;
+import static org.apache.camel.quarkus.component.ai.guardrail.it.AiGuardrailRoutes.ANSWER_BRIEFLY;
 import static org.apache.camel.quarkus.component.ai.guardrail.it.AiGuardrailRoutes.ANSWER_REJECTED;
+import static org.apache.camel.quarkus.component.ai.guardrail.it.AiGuardrailRoutes.NOT_BRIEF_REJECTED;
 import static org.apache.camel.quarkus.component.ai.guardrail.it.AiGuardrailRoutes.SSN_REJECTED;
 import static org.apache.camel.quarkus.component.ai.guardrail.it.GuardrailTags.NO_ROUTES;
 import static org.hamcrest.Matchers.containsString;
@@ -76,6 +79,19 @@ class AiGuardrailAiServiceTest {
     void inheritedGuardedMethodRunsTheRoutesOfTheTagOfTheAiService() {
         assertModelCalls(1, () -> callAiService(InheritingMethodGuardedAiService.class, "password secret").statusCode(200)
                 .body(is("Echo: [removed] [redacted]")));
+    }
+
+    @Test
+    void repromptedAnswerReplacesTheFirstAnswer() {
+        // the answer "Echo: hello" is reprompted, the model echoes the reprompt, which passes
+        assertModelCalls(2, () -> callAiService(RepromptAiService.class, "hello").statusCode(200)
+                .body(is("Echo: " + ANSWER_BRIEFLY + ": Echo: hello")));
+    }
+
+    @Test
+    void repromptStopsAfterTheQuarkusDefaultOfThreeModelCalls() {
+        assertModelCalls(3, () -> callAiService(RepromptAiService.class, ALWAYS_REPROMPT).statusCode(400)
+                .body(containsString("maximum number of retries"), containsString(NOT_BRIEF_REJECTED)));
     }
 
     private static ValidatableResponse callAiService(Class<?> aiService, String question) {

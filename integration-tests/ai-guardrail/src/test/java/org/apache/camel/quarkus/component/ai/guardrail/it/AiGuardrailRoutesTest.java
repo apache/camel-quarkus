@@ -71,7 +71,7 @@ class AiGuardrailRoutesTest {
 
     @Test
     void outputTooLongIsReprompted() {
-        runRoutes("output", SUPPORT, "a too long answer").body(is("retry:" + SHORTER_ANSWER));
+        runRoutes("output", SUPPORT, "a too long answer").body(is("reprompt:" + SHORTER_ANSWER));
     }
 
     @Test

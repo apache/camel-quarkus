@@ -64,6 +64,9 @@ public class AiGuardrailResource {
     @Inject
     ProducerTemplate producerTemplate;
 
+    @Inject
+    RepromptAiService repromptAiService;
+
     /**
      * Runs the guardrail routes of the type ({@code input} or {@code output}) and tags on the text, as an AI framework
      * adapter does. Returns {@code <outcome>} or {@code <outcome>:<rewritten text, message or reprompt>}.
@@ -80,7 +83,8 @@ public class AiGuardrailResource {
         case AiGuardrailResult.Rewrite rewrite -> "rewrite:" + rewrite.text();
         case AiGuardrailResult.Failure failure -> "failure:" + failure.message();
         case AiGuardrailResult.Fatal fatal -> "fatal:" + fatal.message();
-        case AiGuardrailResult.Retry retry -> "retry:" + (retry.reprompt() != null ? retry.reprompt() : retry.message());
+        case AiGuardrailResult.Retry retry ->
+            retry.reprompt() != null ? "reprompt:" + retry.reprompt() : "retry:" + retry.message();
         };
     }
 
@@ -99,6 +103,7 @@ public class AiGuardrailResource {
             case "NoRoutesAiService" -> noRoutesAiService.chat(question);
             case "InheritingMethodGuardedAiService" -> inheritingMethodGuardedAiService.chat(question);
             case "OllamaAiService" -> ollamaAiService.chat(question);
+            case "RepromptAiService" -> repromptAiService.chat(question);
             default -> throw new NotFoundException("Unknown AI service " + name);
             };
             return Response.ok(answer).build();
