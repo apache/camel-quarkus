@@ -36,22 +36,15 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import org.apache.camel.CamelContext;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.component.pgvector.PgVectorAction;
 import org.apache.camel.component.pgvector.PgVectorHeaders;
-import org.jboss.logging.Logger;
 
 @Path("/pgvector")
 @ApplicationScoped
 public class PgvectorResource {
 
-    private static final Logger LOG = Logger.getLogger(PgvectorResource.class);
-
-    private static final String ENDPOINT_URI = "pgvector:documents?dimension=3";
-
-    @Inject
-    CamelContext context;
+    static final String ENDPOINT_URI = "pgvector:documents?dimension=3";
 
     @Inject
     ProducerTemplate producerTemplate;
@@ -123,7 +116,6 @@ public class PgvectorResource {
     @POST
     public Response embeddings(@PathParam("id") String id, @QueryParam("vector") String vector,
             @QueryParam("text") String text, @QueryParam("category") String category) {
-        LOG.infof("Sending embeddings for record %s", id);
         List<Float> list = toVector(vector);
         float[] values = new float[list.size()];
         for (int i = 0; i < values.length; i++) {
@@ -143,8 +135,7 @@ public class PgvectorResource {
     @Produces(MediaType.TEXT_PLAIN)
     @SuppressWarnings("unchecked")
     public String rag(@QueryParam("vector") String vector, @QueryParam("topK") Integer topK) {
-        LOG.infof("Querying RAG with vector %s and topK %s", vector, topK);
-        Map<String, Object> headers = new java.util.HashMap<>();
+        Map<String, Object> headers = new HashMap<>();
         if (topK != null) {
             headers.put(PgVectorHeaders.QUERY_TOP_K, topK);
         }

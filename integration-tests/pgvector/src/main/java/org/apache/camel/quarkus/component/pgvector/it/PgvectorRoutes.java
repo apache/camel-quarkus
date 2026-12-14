@@ -31,14 +31,14 @@ public class PgvectorRoutes extends RouteBuilder {
                 .log("Processing embeddings for record ID: ${header.CamelPgVectorRecordId}")
                 .setHeader(PgVectorHeaders.ACTION, constant(PgVectorAction.UPSERT))
                 .transformDataType(new DataType("pgvector:embeddings"))
-                .to("pgvector:documents?dimension=3")
+                .to(PgvectorResource.ENDPOINT_URI)
                 .log("Successfully stored embeddings for record ID: ${header.CamelPgVectorRecordId}");
 
         // Converts the similarity search results into a List of String
         from("direct:pgvectorRag")
                 .log("Executing RAG similarity search for vector: ${body}")
                 .setHeader(PgVectorHeaders.ACTION, constant(PgVectorAction.SIMILARITY_SEARCH))
-                .to("pgvector:documents?dimension=3")
+                .to(PgvectorResource.ENDPOINT_URI)
                 .transformDataType(new DataType("pgvector:rag"))
                 .log("Transformed RAG results: ${body}");
     }
