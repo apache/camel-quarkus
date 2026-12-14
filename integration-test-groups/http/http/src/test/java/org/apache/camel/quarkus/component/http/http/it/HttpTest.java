@@ -35,6 +35,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -98,6 +99,16 @@ public class HttpTest extends AbstractHttpTest {
                 .then()
                 .statusCode(200)
                 .body(is("Compressed response"));
+    }
+
+    @Test
+    void defaultUserAgent() {
+        RestAssured
+                .when()
+                .get("/test/client/http/user-agent")
+                .then()
+                .statusCode(200)
+                .body(matchesPattern("Apache-HttpClient/\\d+\\.\\d+\\.\\d+.*"));
     }
 
     @ParameterizedTest

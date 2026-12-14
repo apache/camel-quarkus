@@ -189,6 +189,17 @@ public class HttpResource extends AbstractHttpResource {
         return consumerTemplate.receiveBody("seda:dlq", 5000, String.class);
     }
 
+    @Path("/user-agent")
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public String userAgent() {
+        return producerTemplate
+                .toF("http://localhost:%d/service/common/user-agent",
+                        ConfigProvider.getConfig().getValue("quarkus.http.test-port", Integer.class))
+                .withHeader(Exchange.HTTP_METHOD, "GET")
+                .request(String.class);
+    }
+
     @Path("/compression")
     @GET
     @Produces(MediaType.TEXT_PLAIN)

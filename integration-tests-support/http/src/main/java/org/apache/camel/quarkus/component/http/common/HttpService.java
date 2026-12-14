@@ -19,6 +19,7 @@ package org.apache.camel.quarkus.component.http.common;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.HeaderParam;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
@@ -49,6 +50,13 @@ public class HttpService {
     @Produces(MediaType.TEXT_PLAIN)
     public String httpsGet() {
         return "HTTPS GET";
+    }
+
+    @Path("/user-agent")
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public String userAgent(@HeaderParam("User-Agent") String userAgent) {
+        return userAgent;
     }
 
     @Path("/compress")
