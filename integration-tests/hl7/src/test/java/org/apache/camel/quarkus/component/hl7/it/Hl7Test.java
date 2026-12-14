@@ -211,6 +211,19 @@ class Hl7Test {
                 .body(containsString("MSA|CA"));
     }
 
+    @Test
+    public void eventMappedToSharedStructure() {
+        String message = "MSH|^~\\&|APP|FAC|APP2|FAC2|20240101120000||ADT^A04|MSG00001|P|2.5\r"
+                + "EVN|A04|20240101120000\r"
+                + "PID|1||12345^^^MRN||Doe^John\r";
+        RestAssured.given()
+                .body(message)
+                .post("/hl7/structure")
+                .then()
+                .statusCode(200)
+                .body(is("ca.uhn.hl7v2.model.v25.message.ADT_A01"));
+    }
+
     @ParameterizedTest
     @MethodSource("hapiVersions")
     public void hl7TypeConverter(String version) {

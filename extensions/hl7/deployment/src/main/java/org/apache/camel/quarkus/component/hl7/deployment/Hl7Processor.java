@@ -23,6 +23,7 @@ import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.IndexDependencyBuildItem;
+import io.quarkus.deployment.builditem.nativeimage.NativeImageResourcePatternsBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
 import io.quarkus.deployment.pkg.builditem.CurateOutcomeBuildItem;
 import org.apache.camel.component.hl7.Hl7Terser;
@@ -55,6 +56,14 @@ class Hl7Processor {
 
         // hapi-base will always be present but needs to be indexed
         indexedDependency.produce(new IndexDependencyBuildItem(CA_UHN_HAPI_GROUP_ID, "hapi-base"));
+    }
+
+    @BuildStep
+    NativeImageResourcePatternsBuildItem eventMapResources() {
+        // Maps trigger events to the message structures they share, e.g. ADT_A04 to ADT_A01
+        return NativeImageResourcePatternsBuildItem.builder()
+                .includeGlob("ca/uhn/hl7v2/parser/eventmap/*.properties")
+                .build();
     }
 
     @BuildStep

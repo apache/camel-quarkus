@@ -53,6 +53,9 @@ public class Hl7Routes extends RouteBuilder {
         from("direct:unmarshalXml")
                 .unmarshal("hl7DataFormat");
 
+        from("direct:unmarshalStructure")
+                .unmarshal().hl7(false);
+
         from("direct:ack")
                 .unmarshal("hl7DataFormat")
                 .transform(ack(AcknowledgmentCode.CA));
