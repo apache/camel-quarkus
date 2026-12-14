@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.sforce.eventbus.HandWrittenEvent__e;
 import com.sforce.eventbus.TestEvent__e;
 import jakarta.inject.Inject;
 import jakarta.json.Json;
@@ -362,6 +363,24 @@ public class SalesforceResource {
         template.to("direct:pubSubPublish")
                 .withBody(List.of(pojo))
                 .request();
+    }
+
+    @GET
+    @Path("/subscribe/event/hand-written")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response pubSubSubscribeHandWritten() {
+        HandWrittenEvent__e event = consumerTemplate.receiveBody("seda:pubSubSubscribeHandWritten", 5000,
+                HandWrittenEvent__e.class);
+        if (event == null) {
+            return Response.serverError().entity("event was null").build();
+        }
+
+        JsonObjectBuilder builder = Json.createObjectBuilder();
+        builder.add("createdBy", event.getCreatedById().toString());
+        builder.add("createdDate", event.getCreatedDate());
+        builder.add("testFieldValue", event.getTestField().toString());
+
+        return Response.ok().entity(builder.build()).build();
     }
 
     @GET

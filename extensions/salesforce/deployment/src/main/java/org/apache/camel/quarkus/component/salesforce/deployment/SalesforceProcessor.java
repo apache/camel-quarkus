@@ -18,6 +18,7 @@ package org.apache.camel.quarkus.component.salesforce.deployment;
 
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
@@ -41,6 +42,8 @@ class SalesforceProcessor {
     private static final String SALESFORCE_EVENTBUS_PACKAGE = "com.sforce.eventbus";
     private static final String SALESFORCE_INTERNAL_DTO_PACKAGE = "org.apache.camel.component.salesforce.internal.dto";
     private static final String FEATURE = "camel-salesforce";
+    private static final DotName SPECIFIC_RECORD = DotName.createSimple("org.apache.avro.specific.SpecificRecord");
+    private static final DotName SPECIFIC_RECORD_BASE = DotName.createSimple("org.apache.avro.specific.SpecificRecordBase");
     private static final DotName JSON_VALUE = DotName.createSimple("com.fasterxml.jackson.annotation.JsonValue");
 
     @BuildStep
@@ -114,5 +117,26 @@ class SalesforceProcessor {
                 .map(classInfo -> classInfo.name().toString())
                 .collect(Collectors.toUnmodifiableSet());
         return new CamelPackageScanClassBuildItem(eventBusDTOClasses);
+    }
+
+    // Avro reads the SCHEMA$ field of SpecificRecord classes reflectively. Quarkus only registers classes annotated
+    // with @AvroGenerated, so register the event classes that do not have it, such as those written by hand
+    @BuildStep
+    void registerEventBusSpecificRecordsForReflection(
+            CombinedIndexBuildItem combinedIndex,
+            BuildProducer<ReflectiveClassBuildItem> reflectiveClass) {
+        IndexView index = combinedIndex.getIndex();
+        // The Avro jar is not indexed, so subclasses of SpecificRecordBase are not known implementations of SpecificRecord
+        String[] specificRecordClasses = Stream.concat(
+                index.getAllKnownImplementations(SPECIFIC_RECORD).stream(),
+                index.getAllKnownSubclasses(SPECIFIC_RECORD_BASE).stream())
+                .filter(classInfo -> classInfo.name().packagePrefix().equals(SALESFORCE_EVENTBUS_PACKAGE))
+                .map(classInfo -> classInfo.name().toString())
+                .distinct()
+                .toArray(String[]::new);
+
+        if (specificRecordClasses.length > 0) {
+            reflectiveClass.produce(ReflectiveClassBuildItem.builder(specificRecordClasses).methods().fields().build());
+        }
     }
 }
