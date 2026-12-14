@@ -21,8 +21,10 @@ import org.apache.camel.builder.RouteBuilder;
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.MESSAGE;
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.OUTCOME;
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.OUTCOME_FAILURE;
+import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.OUTCOME_REPROMPT;
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.OUTCOME_REWRITE;
 import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.OUTCOME_SUCCESS;
+import static org.apache.camel.component.ai.guardrail.AiGuardrailConstants.REPROMPT;
 import static org.apache.camel.quarkus.component.ai.guardrail.it.GuardrailTags.OLLAMA;
 import static org.apache.camel.quarkus.component.ai.guardrail.it.GuardrailTags.SUPPORT;
 
@@ -35,6 +37,7 @@ public class AiGuardrailRoutes extends RouteBuilder {
     static final String SSN_REJECTED = "SSN is not allowed";
     static final String ANSWER_REJECTED = "Answer rejected";
     static final String FORBIDDEN_PROMPT_REJECTED = "Forbidden prompt";
+    static final String SHORTER_ANSWER = "Answer in one sentence";
 
     @Override
     public void configure() {
@@ -54,7 +57,8 @@ public class AiGuardrailRoutes extends RouteBuilder {
                 .setHeader(OUTCOME, constant(OUTCOME_SUCCESS))
                 .end();
 
-        // output: a secret in the answer is redacted, an answer containing "reject" is rejected
+        // output: a secret in the answer is redacted, an answer containing "reject" is rejected,
+        // an answer containing "too long" asks the model again (reprompt)
         from("ai-guardrail:redact-secret-or-reject?type=output&tags=" + SUPPORT)
                 .choice()
                 .when(body().contains("secret"))
@@ -63,6 +67,9 @@ public class AiGuardrailRoutes extends RouteBuilder {
                 .when(body().contains("reject"))
                 .setHeader(OUTCOME, constant(OUTCOME_FAILURE))
                 .setHeader(MESSAGE, constant(ANSWER_REJECTED))
+                .when(body().contains("too long"))
+                .setHeader(OUTCOME, constant(OUTCOME_REPROMPT))
+                .setHeader(REPROMPT, constant(SHORTER_ANSWER))
                 .otherwise()
                 .setHeader(OUTCOME, constant(OUTCOME_SUCCESS))
                 .end();

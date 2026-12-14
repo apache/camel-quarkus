@@ -61,7 +61,7 @@ public class AiGuardrailResource {
 
     /**
      * Runs the guardrail routes of the type ({@code input} or {@code output}) and tags on the text, as an AI framework
-     * adapter does. Returns {@code <outcome>} or {@code <outcome>:<rewritten text or message>}.
+     * adapter does. Returns {@code <outcome>} or {@code <outcome>:<rewritten text, message or reprompt>}.
      */
     @Path("/run-routes/{type}/{tags}")
     @POST
@@ -75,6 +75,7 @@ public class AiGuardrailResource {
         case AiGuardrailResult.Rewrite rewrite -> "rewrite:" + rewrite.text();
         case AiGuardrailResult.Failure failure -> "failure:" + failure.message();
         case AiGuardrailResult.Fatal fatal -> "fatal:" + fatal.message();
+        case AiGuardrailResult.Retry retry -> "retry:" + retry.reprompt();
         };
     }
 
