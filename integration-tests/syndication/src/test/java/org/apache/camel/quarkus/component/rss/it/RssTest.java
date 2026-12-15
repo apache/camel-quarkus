@@ -25,6 +25,7 @@ import io.restassured.path.json.JsonPath;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @QuarkusTest
 class RssTest {
@@ -41,6 +42,23 @@ class RssTest {
                 .jsonPath();
 
         assertFeedContent(json);
+    }
+
+    @Test
+    public void rssComponentConsumeFeedSplitEntries() {
+        JsonPath json = RestAssured.given()
+                .queryParam("test-port", RestAssured.port)
+                .get("/rss/component/split")
+                .then()
+                .statusCode(200)
+                .extract()
+                .body()
+                .jsonPath();
+
+        assertEquals("Camel Quarkus Test Feed Title", json.getString("title"));
+        List<LinkedHashMap<String, String>> items = json.getList("items");
+        assertEquals(1, items.size());
+        assertTrue(items.get(0).get("title").startsWith("Test item title "));
     }
 
     @Test
