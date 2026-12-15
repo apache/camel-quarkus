@@ -69,4 +69,15 @@ class OpenapiValidatorTest {
                 .statusCode(400)
                 .body(containsString("name"));
     }
+
+    @Test
+    void patternMismatchShouldFail() {
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .body("{\"name\":\"apple\",\"description\":\"A fruit\"}")
+                .post("/api/fruits")
+                .then()
+                .statusCode(400)
+                .body(containsString("[A-Z][a-z]+"));
+    }
 }

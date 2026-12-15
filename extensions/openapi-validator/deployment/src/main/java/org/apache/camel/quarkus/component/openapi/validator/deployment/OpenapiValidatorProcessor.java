@@ -77,6 +77,17 @@ class OpenapiValidatorProcessor {
                 JsonSchemaSyntaxMessageBundle.class.getName(),
                 JsonSchemaConfigurationBundle.class.getName(),
                 JsonSchemaValidationBundle.class.getName()).constructors(true).build());
+
+        // RegexECMA262Helper evaluates schema patterns with Rhino, which loads its interpreter and RegExp support by
+        // class name. org.mozilla.javascript.optimizer.Codegen is deliberately left out so that Rhino falls back to the
+        // interpreter instead of generating classes at runtime
+        reflectiveClasses.produce(ReflectiveClassBuildItem.builder(
+                "org.mozilla.javascript.Interpreter",
+                "org.mozilla.javascript.regexp.RegExpImpl").constructors(true).build());
+        reflectiveClasses.produce(ReflectiveClassBuildItem.builder("org.mozilla.javascript.regexp.NativeRegExp")
+                .constructors(true)
+                .methods(true)
+                .build());
     }
 
     @BuildStep

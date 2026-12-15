@@ -48,7 +48,8 @@
         ],
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[A-Z][a-z]+$"
           },
           "description": {
             "type": "string"
