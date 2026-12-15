@@ -97,6 +97,8 @@ class CamelJolokiaRestrictorSubclassNarrowsOnlyTest {
         assertFalse(restrictor.isRemoteAccessAllowed("127.0.0.1"));
         assertFalse(restrictor.isOriginAllowed("http://localhost:8080", false));
         assertFalse(restrictor.isHttpMethodAllowed(HttpMethod.GET));
+        assertFalse(restrictor.isCorsMethodAllowed(HttpMethod.GET));
+        assertFalse(restrictor.isCorsMethodAllowed(HttpMethod.POST));
         assertFalse(restrictor.isTypeAllowed(RequestType.READ));
         assertFalse(restrictor.isOperationAllowed(camelDomain, "dumpRoutesAsXml"));
         assertFalse(restrictor.isAttributeReadAllowed(camelDomain, "CamelId"));
@@ -114,6 +116,8 @@ class CamelJolokiaRestrictorSubclassNarrowsOnlyTest {
         ObjectName camelDomain = new ObjectName("org.apache.camel:type=context");
 
         assertTrue(restrictor.isRemoteAccessAllowed("127.0.0.1"));
+        assertTrue(restrictor.isCorsMethodAllowed(HttpMethod.GET));
+        assertTrue(restrictor.isCorsMethodAllowed(HttpMethod.POST));
         assertTrue(restrictor.isOperationAllowed(camelDomain, "dumpRoutesAsXml"));
         assertFalse(restrictor.isObjectNameHidden(camelDomain));
     }

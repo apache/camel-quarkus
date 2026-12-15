@@ -183,4 +183,11 @@ class CamelJolokiaRestrictorPolicyDelegationTest {
         CamelJolokiaRestrictor restrictor = new CamelJolokiaRestrictor();
         assertFalse(restrictor.isHttpMethodAllowed(HttpMethod.POST));
     }
+
+    @Test
+    void corsPreflightAdvertisesOnlyPolicyAllowedHttpMethods() {
+        CamelJolokiaRestrictor restrictor = new CamelJolokiaRestrictor();
+        assertTrue(restrictor.isCorsMethodAllowed(HttpMethod.GET));
+        assertFalse(restrictor.isCorsMethodAllowed(HttpMethod.POST));
+    }
 }

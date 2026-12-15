@@ -102,6 +102,16 @@ public class CamelJolokiaRestrictor implements Restrictor {
         return delegate.isHttpMethodAllowed(method) && allowsHttpMethod(method);
     }
 
+    /**
+     * Advertises in a CORS preflight response only the methods a request may actually use, so that whatever
+     * withdraws a method, the access policy, a policy that could not be loaded or a subclass, withdraws it from
+     * the preflight response too.
+     */
+    @Override
+    public final boolean isCorsMethodAllowed(HttpMethod method) {
+        return delegate.isCorsMethodAllowed(method) && isHttpMethodAllowed(method);
+    }
+
     @Override
     public final boolean isTypeAllowed(RequestType type) {
         return delegate.isTypeAllowed(type) && allowsRequestType(type);
@@ -473,6 +483,11 @@ public class CamelJolokiaRestrictor implements Restrictor {
         @Override
         public boolean isHttpMethodAllowed(HttpMethod method) {
             return policy == null || policy.isHttpMethodAllowed(method);
+        }
+
+        @Override
+        public boolean isCorsMethodAllowed(HttpMethod method) {
+            return isHttpMethodAllowed(method);
         }
 
         @Override
