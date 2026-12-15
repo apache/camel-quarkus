@@ -45,6 +45,16 @@ ifeval::[{doc-show-user-guide-link} == true]
 Check the xref:user-guide/index.adoc[User guide] for more information about writing Camel Quarkus applications.
 endif::[]
 
+[id="extensions-aws2-kinesis-camel-quarkus-limitations"]
+== Camel Quarkus limitations
+
+[id="extensions-aws2-kinesis-limitations-kcl-consumer-not-supported-in-native-mode"]
+=== KCL consumer not supported in native mode
+
+The Kinesis Client Library (KCL) consumer, enabled with `useKclConsumers=true`, is not supported in native mode.
+It works in JVM mode.
+
+
 [id="extensions-aws2-kinesis-ssl-in-native-mode"]
 == SSL in native mode
 

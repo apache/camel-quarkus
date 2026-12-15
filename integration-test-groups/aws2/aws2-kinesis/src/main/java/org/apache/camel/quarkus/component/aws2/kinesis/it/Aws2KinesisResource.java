@@ -67,6 +67,13 @@ public class Aws2KinesisResource extends BaseAws2Resource {
         super("kinesis");
     }
 
+    @Path("/interceptor/count")
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public int interceptorCount() {
+        return CountingExecutionInterceptor.COUNT.get();
+    }
+
     @Path("/send")
     @POST
     @Consumes(MediaType.TEXT_PLAIN)
