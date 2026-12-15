@@ -53,8 +53,7 @@ class AzureEventhubsProcessor {
                 .stream()
                 .map(ClassInfo::name)
                 .map(DotName::toString)
-                .filter(n -> n.startsWith("com.azure.messaging.eventhubs.models.")
-                        || n.startsWith("com.azure.core.amqp.models."))
+                .filter(n -> n.startsWith("com.azure.messaging.eventhubs.models."))
                 .sorted()
                 .toArray(String[]::new);
         reflectiveClasses.produce(ReflectiveClassBuildItem.builder(modelClasses).fields().build());
