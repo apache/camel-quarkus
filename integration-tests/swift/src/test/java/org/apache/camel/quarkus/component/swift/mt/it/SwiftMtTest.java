@@ -41,6 +41,36 @@ class SwiftMtTest {
     }
 
     @Test
+    void sequences() throws Exception {
+        RestAssured.given()
+                .contentType(ContentType.TEXT)
+                .body(getClass().getResourceAsStream("/mt/message1.txt").readAllBytes())
+                .post("/swift-mt/sequences")
+                .then()
+                .statusCode(200)
+                .body(equalTo("true,true,1,1"));
+    }
+
+    @Test
+    void fromJson() throws Exception {
+        RestAssured.given()
+                .contentType(ContentType.TEXT)
+                .body(getClass().getResourceAsStream("/mt/message1.txt").readAllBytes())
+                .post("/swift-mt/fromJson")
+                .then()
+                .statusCode(200)
+                .body(equalTo("515"));
+    }
+
+    @Test
+    void label() {
+        RestAssured.get("/swift-mt/label/515/20C")
+                .then()
+                .statusCode(200)
+                .body(equalTo("Reference"));
+    }
+
+    @Test
     void testMarshal() throws Exception {
         RestAssured.given() //
                 .contentType(ContentType.TEXT)

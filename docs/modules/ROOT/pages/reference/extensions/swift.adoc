@@ -54,3 +54,8 @@ endif::[]
 The MX message types are not supported in native mode because it drastically slows down the native image build due to an
 excessive amount of classes, methods, and fields to access by reflection that need to be registered.
 
+[id="extensions-swift-limitations-field-labels"]
+=== Field labels
+
+In native mode, `Field.getLabel()` only supports the locales configured with `quarkus.locales`, which defaults to the locale of the build host. For example, to get French field labels, set `quarkus.locales=fr`.
+

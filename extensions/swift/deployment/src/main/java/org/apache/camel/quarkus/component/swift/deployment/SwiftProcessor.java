@@ -16,26 +16,35 @@
  */
 package org.apache.camel.quarkus.component.swift.deployment;
 
+import java.lang.reflect.Modifier;
+import java.util.Objects;
+
 import com.prowidesoftware.swift.model.AbstractMessage;
 import com.prowidesoftware.swift.model.MessageStandardType;
 import com.prowidesoftware.swift.model.SwiftBlock;
+import com.prowidesoftware.swift.model.SwiftTagListBlock;
 import com.prowidesoftware.swift.model.Tag;
 import com.prowidesoftware.swift.model.UnparsedTextList;
 import com.prowidesoftware.swift.model.field.Field;
 import com.prowidesoftware.swift.model.field.Narrative;
 import com.prowidesoftware.swift.model.field.StructuredNarrative;
+import com.prowidesoftware.swift.model.mt.AbstractMT;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.IndexDependencyBuildItem;
+import io.quarkus.deployment.builditem.nativeimage.NativeImageResourceBundleBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
+import io.quarkus.deployment.builditem.nativeimage.ReflectiveMethodBuildItem;
 import org.jboss.jandex.DotName;
 import org.jboss.jandex.IndexView;
+import org.jboss.jandex.Type;
 
 class SwiftProcessor {
 
     private static final String FEATURE = "camel-swift";
+    private static final DotName SWIFT_TAG_LIST_BLOCK = DotName.createSimple(SwiftTagListBlock.class.getName());
 
     @BuildStep
     FeatureBuildItem feature() {
@@ -49,6 +58,39 @@ class SwiftProcessor {
         // indexedDependency.produce(new IndexDependencyBuildItem("com.prowidesoftware", "pw-iso20022"));
         // The dependency for MT message types
         indexedDependency.produce(new IndexDependencyBuildItem("com.prowidesoftware", "pw-swift-core"));
+    }
+
+    @BuildStep
+    NativeImageResourceBundleBuildItem fieldLabels() {
+        // Used by Field.getLabel()
+        return new NativeImageResourceBundleBuildItem("pw_swift_labels");
+    }
+
+    @BuildStep
+    void registerReflectivelyInvokedMethods(BuildProducer<ReflectiveMethodBuildItem> reflectiveMethod,
+            CombinedIndexBuildItem combinedIndex) {
+        IndexView index = combinedIndex.getIndex();
+
+        // AbstractMT.getSequence(), getSequenceList(), containsSequence() and containsSequenceList() invoke the sequence
+        // getters of MT classes reflectively, e.g. MT515.getSequenceA1List() and its static
+        // MT515.getSequenceA1List(SwiftTagListBlock) overload
+        index.getAllKnownSubclasses(DotName.createSimple(AbstractMT.class.getName()))
+                .stream()
+                .flatMap(classInfo -> classInfo.methods().stream())
+                .filter(method -> method.name().startsWith("getSequence") && Modifier.isPublic(method.flags())
+                        && (method.parametersCount() == 0
+                                || (method.parametersCount() == 1
+                                        && method.parameterType(0).name().equals(SWIFT_TAG_LIST_BLOCK))))
+                .map(method -> new ReflectiveMethodBuildItem(getClass().getName(), method))
+                .forEach(reflectiveMethod::produce);
+
+        // Field.fromJson() invokes the static fromJson(String) method of field classes reflectively
+        index.getAllKnownSubclasses(DotName.createSimple(Field.class.getName()))
+                .stream()
+                .map(classInfo -> classInfo.method("fromJson", Type.create(String.class)))
+                .filter(Objects::nonNull)
+                .map(method -> new ReflectiveMethodBuildItem(getClass().getName(), method))
+                .forEach(reflectiveMethod::produce);
     }
 
     @BuildStep
