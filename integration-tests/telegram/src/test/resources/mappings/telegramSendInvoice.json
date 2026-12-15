@@ -1,0 +1,18 @@
+{
+  "name" : "botfake-token_sendinvoice",
+  "request" : {
+    "url" : "/botfake-token/sendInvoice",
+    "method" : "POST",
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\"chat_id\":\"1426416050\",\"title\":\"Camel Quarkus T-shirt\",\"description\":\"A T-shirt with the Camel Quarkus logo\",\"payload\":\"camel-quarkus-t-shirt\",\"currency\":\"XTR\",\"prices\":[{\"label\":\"T-shirt\",\"amount\":100}]}",
+      "ignoreExtraElements" : true
+    } ]
+  },
+  "response" : {
+    "status" : 200,
+    "body" : "{\"ok\":true,\"result\":{\"message_id\":43,\"from\":{\"id\":1459045600,\"is_bot\":true,\"first_name\":\"camel-quarkus-test\",\"username\":\"CamelQuarkusTestBot\"},\"chat\":{\"id\":1426416050,\"first_name\":\"Apache\",\"last_name\":\"Camel\",\"type\":\"private\"},\"date\":1604406366,\"invoice\":{\"title\":\"Camel Quarkus T-shirt\",\"description\":\"A T-shirt with the Camel Quarkus logo\",\"start_parameter\":\"\",\"currency\":\"XTR\",\"total_amount\":100}}}",
+    "headers" : {
+      "Content-Type" : "application/json"
+    }
+  }
+}
