@@ -19,14 +19,21 @@ package org.apache.camel.quarkus.component.swift.mt.it;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
+import java.util.Locale;
 
+import com.prowidesoftware.swift.model.SwiftTagListBlock;
+import com.prowidesoftware.swift.model.field.Field;
+import com.prowidesoftware.swift.model.mt.AbstractMT;
 import com.prowidesoftware.swift.model.mt.mt1xx.MT103;
 import com.prowidesoftware.swift.model.mt.mt5xx.MT515;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import org.apache.camel.ProducerTemplate;
@@ -74,5 +81,33 @@ public class SwiftMtResource {
     public Object marshalJson(byte[] body) throws IOException {
         MT103 message = MT103.parse(new ByteArrayInputStream(body));
         return producerTemplate.requestBody("direct:mt.marshalJson", message);
+    }
+
+    @Path("/sequences")
+    @POST
+    @Consumes(MediaType.TEXT_PLAIN)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String sequences(byte[] message) {
+        final MT515 mt = producerTemplate.requestBody("direct:mt.unmarshal", message, MT515.class);
+        // The overloads that take a block return null if the reflective lookup fails
+        List<SwiftTagListBlock> sequenceA1InA = mt.getSequenceList("A1", mt.getSequenceA());
+        return mt.containsSequence("A") + "," + mt.containsSequenceList("A1") + "," + mt.getSequenceList("A1").size() + ","
+                + (sequenceA1InA == null ? "null" : sequenceA1InA.size());
+    }
+
+    @Path("/fromJson")
+    @POST
+    @Consumes(MediaType.TEXT_PLAIN)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String fromJson(byte[] message) {
+        final MT515 mt = producerTemplate.requestBody("direct:mt.unmarshal", message, MT515.class);
+        return AbstractMT.fromJson(mt.toJson()).getMessageType();
+    }
+
+    @Path("/label/{messageType}/{fieldName}")
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public String label(@PathParam("messageType") String messageType, @PathParam("fieldName") String fieldName) {
+        return Field.getLabel(fieldName, messageType, null, Locale.ENGLISH);
     }
 }
