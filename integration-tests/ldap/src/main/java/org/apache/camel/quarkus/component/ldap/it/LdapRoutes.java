@@ -33,7 +33,7 @@ public class LdapRoutes extends RouteBuilder {
                 .to("ldap://additional?base=ou=system");
 
         from("direct:originalConfig")
-                .to("ldap://additional?base=ou=system");
+                .to("ldap://originalConfig?base=ou=system");
     }
 
 }
