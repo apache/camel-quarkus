@@ -63,6 +63,10 @@
             <groupId>ca.uhn.hapi</groupId>
             <artifactId>hapi-structures-v22</artifactId>
         </dependency>
+        <dependency>
+            <groupId>ca.uhn.hapi</groupId>
+            <artifactId>hapi-structures-v25</artifactId>
+        </dependency>
 
         <!-- test dependencies -->
         <dependency>
@@ -138,10 +142,6 @@
                 <dependency>
                     <groupId>ca.uhn.hapi</groupId>
                     <artifactId>hapi-structures-v24</artifactId>
-                </dependency>
-                <dependency>
-                    <groupId>ca.uhn.hapi</groupId>
-                    <artifactId>hapi-structures-v25</artifactId>
                 </dependency>
                 <dependency>
                     <groupId>ca.uhn.hapi</groupId>

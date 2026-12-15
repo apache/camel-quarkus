@@ -151,6 +151,14 @@ public class Hl7Resource {
         return producerTemplate.requestBody("direct:ack", message, String.class);
     }
 
+    @Path("/structure")
+    @POST
+    @Consumes(MediaType.TEXT_PLAIN)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String messageStructure(String message) {
+        return producerTemplate.requestBody("direct:unmarshalStructure", message, Object.class).getClass().getName();
+    }
+
     @Path("/convert/{version}")
     @POST
     @Consumes(MediaType.TEXT_PLAIN)
