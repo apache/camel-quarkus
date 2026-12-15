@@ -62,4 +62,15 @@ class A2aProcessor {
                 .methods(true)
                 .build();
     }
+
+    @BuildStep(onlyIf = NativeOrNativeSourcesBuild.class)
+    ReflectiveClassBuildItem registerListTasksPageTokenForReflection() {
+        // Serialized with Jackson to build and parse the ListTasks pageToken.
+        // Jackson needs the private no-arg constructor and the public fields, as the class has no accessors
+        return ReflectiveClassBuildItem
+                .builder("org.apache.camel.component.a2a.A2AListTasksSupport$ListPageToken")
+                .constructors(true)
+                .fields(true)
+                .build();
+    }
 }
