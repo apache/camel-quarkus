@@ -18,8 +18,6 @@ package org.apache.camel.quarkus.component.saxon.deployment;
 
 import java.util.Collection;
 
-import org.w3c.dom.Document;
-
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
@@ -51,8 +49,7 @@ class SaxonProcessor {
     void registerReflectiveClasses(BuildProducer<ReflectiveClassBuildItem> reflectiveClasses,
             CombinedIndexBuildItem index) {
 
-        // Needed to register default object models when initializing the net.sf.saxon.java.JavaPlatform
-        reflectiveClasses.produce(ReflectiveClassBuildItem.builder(Document.class).build());
+        // xmlresolver instantiates its default catalog loader by name
         reflectiveClasses.produce(ReflectiveClassBuildItem.builder(XmlLoader.class).build());
 
         // Register saxon functions as reflective
