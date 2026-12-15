@@ -38,13 +38,25 @@ public class CamelQuarkusPackageScanClassResolver extends DefaultPackageScanClas
     @Override
     protected void find(PackageScanFilter test, String packageName, ClassLoader loader, Set<Class<?>> classes) {
         classCache.stream()
-                .filter(clazz -> clazz.getPackageName().replace('.', '/').equals(packageName))
+                .filter(clazz -> isInPackage(clazz, packageName))
                 .filter(test::matches)
                 .forEach(classes::add);
 
-        // Try to fallback on default package scanning
+        // Fall back on default package scanning only when no cached class matches. The cache holds the classes that
+        // extensions register at build time, so when a package and its sub-packages contain both cached and uncached
+        // classes (e.g. split across an indexed jar and a jar without a Jandex index), only the cached ones are found.
+        // Always scanning would find those too, but would also return classes that no extension registered and scan
+        // the class path for every lookup.
         if (classes.isEmpty()) {
             super.find(test, packageName, loader, classes);
         }
+    }
+
+    // Like the default implementation, match classes in the package and in its sub-packages
+    static boolean isInPackage(Class<?> clazz, String packageName) {
+        String classPackageName = clazz.getPackageName().replace('.', '/');
+        return packageName.isEmpty()
+                || classPackageName.equals(packageName)
+                || classPackageName.startsWith(packageName + "/");
     }
 }
