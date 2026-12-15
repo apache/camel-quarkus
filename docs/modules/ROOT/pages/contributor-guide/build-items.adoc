@@ -364,11 +364,13 @@ a|`String sourceCode`
 |===
 | Class name | Attributes
 
-a|https://github.com/apache/camel-quarkus/blob/main/extensions/langchain4j-content-retriever/deployment/src/main/java/org/apache/camel/quarkus/component/langchain4j/content/retriever/deployment/CamelRetrieverDeclaringClassesBuildItem.java[`org.apache.camel.quarkus.component.langchain4j.content.retriever.deployment.CamelRetrieverDeclaringClassesBuildItem`,window=_blank]
+a|https://github.com/apache/camel-quarkus/blob/main/extensions/langchain4j-content-retriever/deployment/src/main/java/org/apache/camel/quarkus/component/langchain4j/content/retriever/deployment/CamelRetrieverDeclarationsBuildItem.java[`org.apache.camel.quarkus.component.langchain4j.content.retriever.deployment.CamelRetrieverDeclarationsBuildItem`,window=_blank]
 
-The classes declaring a valid `@Retriever` method, whose bean resolution is checked once ArC has discovered
-the beans.
-a|`Set<String> declaringClasses`
+The valid retriever declarations, carried from discovery to the steps that need the beans discovered: the check of
+the `@Retriever` declaring beans and the creation of the ArC invoker of each `@Retriever` method.
+a|`List<String> configNames`
+
+`SortedMap<String,MethodInfo> builderMethods`
 |===
 
 == LangChain4j Embedding Store

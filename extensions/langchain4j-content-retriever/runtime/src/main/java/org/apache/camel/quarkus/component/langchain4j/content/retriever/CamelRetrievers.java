@@ -16,8 +16,6 @@
  */
 package org.apache.camel.quarkus.component.langchain4j.content.retriever;
 
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -28,9 +26,7 @@ import java.util.TreeSet;
 
 import io.quarkus.arc.Arc;
 import io.quarkus.arc.ArcContainer;
-import jakarta.enterprise.context.Dependent;
-import jakarta.enterprise.inject.Instance;
-import jakarta.enterprise.inject.spi.CDI;
+import jakarta.enterprise.invoke.Invoker;
 import org.apache.camel.CamelContext;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.component.langchain4j.core.rag.CamelContentRetriever;
@@ -45,8 +41,10 @@ import org.jboss.logging.Logger;
  */
 public class CamelRetrievers {
 
-    public record BuilderEntry(String name, String className, String methodName) {
+    public record BuilderEntry(String name, String className, String methodName, Invoker<Object, Object> invoker) {
     }
+
+    private static final Object[] NO_ARGUMENTS = new Object[0];
 
     private static final Logger LOG = Logger.getLogger(CamelRetrievers.class);
 
@@ -211,39 +209,38 @@ public class CamelRetrievers {
         }
     }
 
-    // the @Consume pattern, as for @Ingest: validated at build time, registered for reflection, run once at startup
+    /**
+     * Calls the method through the ArC invoker generated at build time, with an instance lookup: the invoker resolves
+     * the declaring bean and destroys a {@code @Dependent} instance after the call.
+     *
+     * <p>
+     * A failure during the call is reported as a failed invocation: the exception transformer marks it as a
+     * {@link RetrieverMethodFailure}, or passes a rejected value through as an {@code IllegalArgumentException} for
+     * create() to report with the retriever and the method. A failure to create a {@code @Dependent} or
+     * {@code @Singleton} declaring bean happens at the lookup, before the call, and propagates as is; a normal-scoped
+     * bean is looked up as its client proxy and created during the call, so a failure to create it is reported as a
+     * failed invocation.
+     */
     private static RetrieverSpec invoke(BuilderEntry entry) {
+        RetrieverSpec spec;
         try {
-            Class<?> declaringClass = Thread.currentThread().getContextClassLoader().loadClass(entry.className());
-            Instance.Handle<?> bean = CDI.current().select(declaringClass).getHandle();
-            try {
-                Method method = declaringClass.getDeclaredMethod(entry.methodName());
-                method.setAccessible(true);
-                RetrieverSpec spec = (RetrieverSpec) method.invoke(bean.get());
-                if (spec == null) {
-                    throw new IllegalStateException("@Retriever method " + entry.className() + "#" + entry.methodName()
-                            + " returned null for retriever '" + entry.name() + "'");
-                }
-                return spec;
-            } finally {
-                // a @Dependent declaring bean exists only for this call and would otherwise never be destroyed
-                if (Dependent.class.equals(bean.getBean().getScope())) {
-                    bean.destroy();
-                }
-            }
-        } catch (InvocationTargetException e) {
-            // the method rejected a value: let create() report it with the retriever and the method
-            if (e.getCause() instanceof IllegalArgumentException argument) {
-                throw argument;
-            }
-            throw failedInvocation(entry, e);
-        } catch (ReflectiveOperationException e) {
+            spec = (RetrieverSpec) entry.invoker().invoke(null, NO_ARGUMENTS);
+        } catch (RetrieverMethodFailure e) {
+            throw failedInvocation(entry, e.getCause());
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
             throw failedInvocation(entry, e);
         }
+        if (spec == null) {
+            throw new IllegalStateException("@Retriever method " + entry.className() + "#" + entry.methodName()
+                    + " returned null for retriever '" + entry.name() + "'");
+        }
+        return spec;
     }
 
-    private static IllegalStateException failedInvocation(BuilderEntry entry, ReflectiveOperationException e) {
+    private static IllegalStateException failedInvocation(BuilderEntry entry, Throwable cause) {
         return new IllegalStateException("Failed to invoke @Retriever method " + entry.className() + "#"
-                + entry.methodName() + " for retriever '" + entry.name() + "'", e);
+                + entry.methodName() + " for retriever '" + entry.name() + "'", cause);
     }
 }
