@@ -31,7 +31,7 @@ import org.jboss.logging.Logger;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.services.s3.S3Client;
 
-import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @QuarkusTest
 @QuarkusTestResource(Aws2TestResource.class)
@@ -44,21 +44,6 @@ class Aws2KinesisTest extends BaseAWs2TestSupport {
 
     public Aws2KinesisTest() {
         super("/aws2-kinesis");
-    }
-
-    @Test
-    public void globalExecutionInterceptor() {
-        RestAssured.given()
-                .contentType(ContentType.TEXT)
-                .body("Interceptor test")
-                .post("/aws2-kinesis/send")
-                .then()
-                .statusCode(201);
-
-        RestAssured.get("/aws2-kinesis/interceptor/count")
-                .then()
-                .statusCode(200)
-                .body(not("0"));
     }
 
     @Test
@@ -80,6 +65,13 @@ class Aws2KinesisTest extends BaseAWs2TestSupport {
                     LOG.info("Got " + status + " " + body);
                     return response.statusCode() == 200 && msg.equals(body);
                 });
+
+        // The interceptor listed in the global execution.interceptors resource is applied to the Kinesis client
+        int interceptorCount = Integer.parseInt(RestAssured.get("/aws2-kinesis/interceptor/count")
+                .then()
+                .statusCode(200)
+                .extract().asString());
+        assertTrue(interceptorCount > 0);
     }
 
     @Override
