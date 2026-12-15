@@ -20,14 +20,19 @@ import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import io.restassured.path.json.JsonPath;
 import org.apache.camel.component.a2a.A2AConstants;
 import org.eclipse.microprofile.config.ConfigProvider;
 import org.junit.jupiter.api.Test;
 
+import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.emptyOrNullString;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -258,6 +263,47 @@ class A2aTest {
                 .then()
                 .statusCode(200)
                 .body("count", greaterThanOrEqualTo(2));
+    }
+
+    @Test
+    void listTasksPagination() {
+        for (int i = 1; i <= 2; i++) {
+            RestAssured.given()
+                    .contentType(ContentType.TEXT)
+                    .body("Task for page " + i)
+                    .post("/a2a/send")
+                    .then()
+                    .statusCode(200);
+        }
+
+        JsonPath firstPage = RestAssured.given()
+                .contentType("application/json")
+                .body(jsonRpcRequest("ListTasks", "req-list-page-1", "\"pageSize\":1"))
+                .post("/")
+                .then()
+                .statusCode(200)
+                .body(
+                        "error", nullValue(),
+                        "result.tasks.size()", is(1),
+                        "result.tasks[0].id", notNullValue(),
+                        "result.nextPageToken", not(emptyOrNullString()))
+                .extract()
+                .jsonPath();
+
+        String firstTaskId = firstPage.getString("result.tasks[0].id");
+        String nextPageToken = firstPage.getString("result.nextPageToken");
+
+        RestAssured.given()
+                .contentType("application/json")
+                .body(jsonRpcRequest("ListTasks", "req-list-page-2",
+                        "\"pageSize\":1,\"pageToken\":\"" + nextPageToken + "\""))
+                .post("/")
+                .then()
+                .statusCode(200)
+                .body(
+                        "error", nullValue(),
+                        "result.tasks.size()", is(1),
+                        "result.tasks[0].id", allOf(notNullValue(), not(firstTaskId)));
     }
 
     @Test
