@@ -63,6 +63,8 @@ class CamelJolokiaRestrictorPolicyLoadFailureTest {
         assertFalse(restrictor.isOriginAllowed(null, true));
         assertFalse(restrictor.isOriginAllowed("http://localhost:8080", false));
         assertFalse(restrictor.isHttpMethodAllowed(HttpMethod.GET));
+        assertFalse(restrictor.isCorsMethodAllowed(HttpMethod.GET));
+        assertFalse(restrictor.isCorsMethodAllowed(HttpMethod.POST));
         assertFalse(restrictor.isTypeAllowed(RequestType.READ));
     }
 
