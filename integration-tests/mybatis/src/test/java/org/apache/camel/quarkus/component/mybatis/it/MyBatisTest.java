@@ -38,6 +38,7 @@ public class MyBatisTest {
     @Test
     public void tests() {
         testSelectOne();
+        testSelectOneBean();
         testSelectOneNotFound();
         testSelectList();
         testUpdateOne();
@@ -59,6 +60,19 @@ public class MyBatisTest {
                 .body("firstName", equalTo("Claus"))
                 .body("lastName", equalTo("Ibsen"))
                 .body("emailAddress", equalTo("Noname@gmail.com"));
+    }
+
+    public void testSelectOneBean() {
+        // Annotated mapper, mapper inheriting its annotated methods and mapper with statements only in XML
+        for (String mapper : List.of("AccountService", "AccountServiceChild", "AccountMapper")) {
+            RestAssured.get("/mybatis/selectOneBean/{mapper}?id=456", mapper)
+                    .then()
+                    .statusCode(200)
+                    .body("id", equalTo(456))
+                    .body("firstName", equalTo("Claus"))
+                    .body("lastName", equalTo("Ibsen"))
+                    .body("emailAddress", equalTo("Noname@gmail.com"));
+        }
     }
 
     public void testSelectOneNotFound() {

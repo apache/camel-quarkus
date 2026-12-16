@@ -29,6 +29,7 @@ import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
@@ -51,6 +52,17 @@ public class MybatisResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Account selectOne(@QueryParam("id") Integer id) {
         Account account = template.requestBody("direct:selectOne", id, Account.class);
+        if (account == null) {
+            throw new NotFoundException();
+        }
+        return account;
+    }
+
+    @Path("/selectOneBean/{mapper}")
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public Account selectOneBean(@PathParam("mapper") String mapper, @QueryParam("id") Integer id) {
+        Account account = template.requestBody("direct:selectOneBean-" + mapper, id, Account.class);
         if (account == null) {
             throw new NotFoundException();
         }

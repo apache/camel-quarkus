@@ -31,6 +31,8 @@
     <typeAliases>
         <typeAlias alias="Account" type="org.apache.camel.quarkus.component.mybatis.it.entity.Account"/>
         <typeAlias alias="AccountService" type="org.apache.camel.quarkus.component.mybatis.it.bean.AccountService"/>
+        <typeAlias alias="AccountServiceChild" type="org.apache.camel.quarkus.component.mybatis.it.bean.AccountServiceChild"/>
+        <typeAlias alias="AccountMapper" type="org.apache.camel.quarkus.component.mybatis.it.mapper.AccountMapper"/>
     </typeAliases>
 
     <!-- setup environment with JDBC data source -->
@@ -44,6 +46,7 @@
     <!-- mapping files -->
     <mappers>
         <mapper resource="org/apache/camel/quarkus/component/mybatis/it/entity/Account.xml"/>
+        <mapper resource="org/apache/camel/quarkus/component/mybatis/it/mapper/AccountMapper.xml"/>
         <package name="org.apache.camel.quarkus.component.mybatis.it.bean"/>
     </mappers>
 
