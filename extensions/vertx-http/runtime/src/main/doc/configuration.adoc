@@ -1,3 +1,8 @@
+=== Vert.x instance
+
+The component uses the Vert.x instance managed by Quarkus, so the `vertxOptions` component option has no effect.
+To configure Vert.x, use the options described in the https://quarkus.io/guides/vertx-reference#customizing-the-vert-x-configuration[Quarkus Vert.x reference guide].
+
 == allowJavaSerializedObject option in native mode
 
 When using the `allowJavaSerializedObject` option in native mode, the support of serialization might need to be enabled.
