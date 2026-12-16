@@ -1,7 +1,7 @@
 {
-  "name" : "rest_api_latest_issue_10127_comment",
+  "name" : "rest_api_latest_issue_test-123_comment",
   "request" : {
-    "urlPath" : "/rest/api/latest/issue/10127/comment",
+    "urlPath" : "/rest/api/latest/issue/TEST-123/comment",
     "method" : "POST",
     "bodyPatterns" : [ {
       "equalToJson" : "{\"body\":\"Camel Quarkus Test Issue Comment\"}"

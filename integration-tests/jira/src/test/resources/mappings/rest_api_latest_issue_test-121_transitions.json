@@ -1,7 +1,7 @@
 {
-  "name" : "rest_api_latest_issue_10125_transitions",
+  "name" : "rest_api_latest_issue_test-121_transitions",
   "request" : {
-    "urlPath" : "/rest/api/latest/issue/10125/transitions",
+    "urlPath" : "/rest/api/latest/issue/TEST-121/transitions",
     "method" : "POST",
     "bodyPatterns" : [ {
       "equalToJson" : "{\"transition\":{\"id\":41}}"

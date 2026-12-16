@@ -1,7 +1,7 @@
 {
-  "name" : "rest_api_latest_issue_10132_worklog",
+  "name" : "rest_api_latest_issue_test-128_worklog",
   "request" : {
-    "urlPath" : "/rest/api/latest/issue/10132/worklog",
+    "urlPath" : "/rest/api/latest/issue/TEST-128/worklog",
     "method" : "POST",
     "bodyPatterns" : [ {
       "matchesJsonPath" : "$[?(@.comment == 'Work logged: 30')]"

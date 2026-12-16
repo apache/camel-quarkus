@@ -1,7 +1,7 @@
 {
-  "name" : "rest_api_latest_issue_10126_attachments",
+  "name" : "rest_api_latest_issue_test-122_attachments",
   "request" : {
-    "urlPath" : "/rest/api/latest/issue/10126/attachments",
+    "urlPath" : "/rest/api/latest/issue/TEST-122/attachments",
     "method" : "POST",
     "bodyPatterns" : [ {
       "contains" : "Camel Quarkus Test Issue Attachment"
