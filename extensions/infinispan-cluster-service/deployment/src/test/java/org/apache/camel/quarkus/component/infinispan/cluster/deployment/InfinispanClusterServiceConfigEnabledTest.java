@@ -26,6 +26,7 @@ import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import org.apache.camel.CamelContext;
 import org.apache.camel.component.infinispan.remote.cluster.InfinispanRemoteClusterService;
+import org.infinispan.commons.marshall.ProtoStreamMarshaller;
 import org.jboss.shrinkwrap.api.ShrinkWrap;
 import org.jboss.shrinkwrap.api.asset.Asset;
 import org.jboss.shrinkwrap.api.asset.StringAsset;
@@ -112,6 +113,8 @@ class InfinispanClusterServiceConfigEnabledTest {
         assertEquals("propvalue1", ics.getConfigurationProperties().get("prop1"));
         assertTrue(ics.getConfigurationProperties().containsKey("prop2"));
         assertEquals("propvalue2", ics.getConfigurationProperties().get("prop2"));
+        assertEquals(ProtoStreamMarshaller.class.getName(),
+                ics.getConfigurationProperties().get("infinispan.client.hotrod.marshaller"));
     }
 
 }
