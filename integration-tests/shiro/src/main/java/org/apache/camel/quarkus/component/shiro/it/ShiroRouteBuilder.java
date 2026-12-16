@@ -34,6 +34,7 @@ public class ShiroRouteBuilder extends RouteBuilder {
     public static final String DIRECT_SECURE_ENDPOINT = "direct:secureEndpoint";
     public static final String DIRECT_SECURE_WITH_ROLES = "direct:secureWithRoles";
     public static final String DIRECT_SECURE_WITH_PERMISSIONS = "direct:secureWithPermissions";
+    public static final String DIRECT_SECURE_WITH_HASHED_CREDENTIALS = "direct:secureWithHashedCredentials";
 
     @Override
     public void configure() throws Exception {
@@ -66,6 +67,12 @@ public class ShiroRouteBuilder extends RouteBuilder {
                 ShiroResource.passPhrase, true, permissionsList);
 
         from(DIRECT_SECURE_WITH_PERMISSIONS).policy(securityPolicyWithPermissions).to("mock:success");
+
+        //policy with a credentials matcher configured in the INI [main] section
+        final ShiroSecurityPolicy securityPolicyWithHashedCredentials = new ShiroSecurityPolicy(
+                "classpath:config/hashedSecurityConfig.ini", ShiroResource.passPhrase);
+
+        from(DIRECT_SECURE_WITH_HASHED_CREDENTIALS).policy(securityPolicyWithHashedCredentials).to("mock:success");
 
     }
 }
