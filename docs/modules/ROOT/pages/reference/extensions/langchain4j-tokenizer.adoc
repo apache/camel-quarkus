@@ -7,7 +7,7 @@
 :cq-native-supported: true
 :cq-status: Preview
 :cq-status-deprecation: Preview Deprecated
-:cq-description: Split text into chunks by paragraph, sentence, line, word or character with the LangChain4j document splitters, for example to store them in a vector database
+:cq-description: Deprecated: use camel-langchain4j-chunker, which now contains the Tokenizer EIP implementation, and its Chunk EIP
 :cq-deprecated: true
 :cq-jvm-since: 3.15.0
 :cq-native-since: 3.24.0
@@ -17,7 +17,7 @@ ifeval::[{doc-show-badges} == true]
 [.badge-key]##JVM since##[.badge-supported]##3.15.0## [.badge-key]##Native since##[.badge-supported]##3.24.0## [.badge-key]##⚠️##[.badge-unsupported]##Deprecated##
 endif::[]
 
-Split text into chunks by paragraph, sentence, line, word or character with the LangChain4j document splitters, for example to store them in a vector database
+Deprecated: use camel-langchain4j-chunker, which now contains the Tokenizer EIP implementation, and its Chunk EIP
 
 [id="extensions-langchain4j-tokenizer-whats-inside"]
 == What's inside
