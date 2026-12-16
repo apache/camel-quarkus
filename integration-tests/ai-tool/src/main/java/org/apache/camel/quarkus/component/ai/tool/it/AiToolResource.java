@@ -34,6 +34,7 @@ import jakarta.ws.rs.core.Response;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.ai.tool.AiToolExecutor;
+import org.apache.camel.component.ai.tool.AiToolParameterHelper;
 import org.apache.camel.component.ai.tool.AiToolRegistry;
 import org.apache.camel.component.ai.tool.AiToolResult;
 import org.apache.camel.component.ai.tool.AiToolSpec;
@@ -109,7 +110,7 @@ public class AiToolResource {
             for (String param : params) {
                 String[] parts = param.split("=", 2);
                 if (parts.length == 2) {
-                    arguments.put(parts[0], parts[1]);
+                    arguments.put(parts[0], toDeclaredType(spec, parts[0], parts[1]));
                 }
             }
         }
@@ -125,6 +126,20 @@ public class AiToolResource {
             return Response.status(500).entity(e.message()).build();
         }
         return Response.status(500).entity("Unknown result type").build();
+    }
+
+    // The arguments are validated against the tool JSON schema, so pass them typed, as an LLM does
+    private static Object toDeclaredType(AiToolSpec spec, String name, String value) {
+        AiToolParameterHelper.ParameterDef def = spec.getParameterDefs().get(name);
+        if (def == null) {
+            return value;
+        }
+        return switch (def.getType()) {
+        case "integer" -> Long.valueOf(value);
+        case "number" -> Double.valueOf(value);
+        case "boolean" -> Boolean.valueOf(value);
+        default -> value;
+        };
     }
 
     private AiToolSpec findTool(String toolName) {
