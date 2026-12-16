@@ -151,8 +151,8 @@ class RestOpenapiTest {
 
     @Test
     public void testDateQueryParameterDefaultValue() {
-        // swagger-parser decodes the "format: date" default into a java.util.Date,
-        // which Camel applies as the query parameter header when the request does not set it
+        // swagger-parser decodes the "format: date" default into a java.util.Date, and Camel sets
+        // its toString() value as the query parameter header when the request does not set it
         RestAssured.given()
                 .get("/api/v1/camel/since")
                 .then()
