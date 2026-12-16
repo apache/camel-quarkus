@@ -59,6 +59,12 @@ You will also need to enable serialization for the exception classes that you in
 [id="extensions-vertx-http-additional-camel-quarkus-configuration"]
 == Additional Camel Quarkus configuration
 
+[id="extensions-vertx-http-configuration-vert-x-instance"]
+=== Vert.x instance
+
+The component uses the Vert.x instance managed by Quarkus, so the `vertxOptions` component option has no effect.
+To configure Vert.x, use the options described in the https://quarkus.io/guides/vertx-reference#customizing-the-vert-x-configuration[Quarkus Vert.x reference guide].
+
 [id="extensions-vertx-http-configuration-allowjavaserializedobject-option-in-native-mode"]
 == allowJavaSerializedObject option in native mode
 
