@@ -67,6 +67,11 @@ quarkus.datasource.pgDatasource.password=mysecretpassword
 quarkus.datasource.pgDatasource.jdbc.max-size=16
 -----------
 
+If the `quarkus-jdbc-postgresql` extension is also present, set the JDBC driver explicitly for the pgevent DataSource :
+-----------
+quarkus.datasource.pgDatasource.jdbc.driver=com.impossibl.postgres.jdbc.PGDriver
+-----------
+
 Inject the DataSource name in the camel Route, example :
 -----------
 pgevent:///postgres/testchannel?datasource=#pgDatasource
