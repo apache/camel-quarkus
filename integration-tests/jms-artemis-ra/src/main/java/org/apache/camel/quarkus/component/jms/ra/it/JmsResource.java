@@ -24,8 +24,10 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
+import org.apache.camel.CamelContext;
 import org.apache.camel.Produce;
 import org.apache.camel.ProducerTemplate;
+import org.apache.camel.component.jms.JmsComponent;
 
 @ApplicationScoped
 @Path("/messaging/jms/ra")
@@ -33,6 +35,9 @@ public class JmsResource {
 
     @Inject
     ConnectionFactory connectionFactory;
+
+    @Inject
+    CamelContext context;
 
     @Produce("jms:queue:pojoProduce")
     ProducerTemplate pojoProducer;
@@ -48,5 +53,13 @@ public class JmsResource {
     @Path("/pojo/producer")
     public void pojoProducer(String message) {
         pojoProducer.sendBody(message);
+    }
+
+    @GET
+    @Path("/component/configuration")
+    @Produces(MediaType.TEXT_PLAIN)
+    public String componentConfiguration() {
+        JmsComponent component = context.getComponent("jms", JmsComponent.class);
+        return component.getConfiguration().getCacheLevelName() + "," + component.isServiceLocationEnabled();
     }
 }

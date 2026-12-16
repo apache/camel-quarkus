@@ -55,6 +55,14 @@ class JmsRATest extends AbstractJmsMessagingTest {
                 .body(is(message));
     }
 
+    @Test
+    public void raCustomizerAppliesToJmsComponent() {
+        RestAssured.get("/messaging/jms/ra/component/configuration")
+                .then()
+                .statusCode(200)
+                .body(is("CACHE_NONE,false"));
+    }
+
     @Override
     public void testJmsTopic() {
         //ignore topic test
