@@ -77,5 +77,8 @@ public class RestOpenApiRoutes extends RouteBuilder {
                 .process(e -> {
                     e.getMessage().setBody("smart camel");
                 });
+
+        from("direct:findCamelsSince")
+                .setBody(header("since"));
     }
 }

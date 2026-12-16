@@ -32,6 +32,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
@@ -146,6 +147,25 @@ class RestOpenapiTest {
                 .then()
                 .statusCode(200)
                 .body(is("\"smart camel\""));
+    }
+
+    @Test
+    public void testDateQueryParameterDefaultValue() {
+        // swagger-parser decodes the "format: date" default into a java.util.Date,
+        // which Camel applies as the query parameter header when the request does not set it
+        RestAssured.given()
+                .get("/api/v1/camel/since")
+                .then()
+                .statusCode(200)
+                .body(allOf(containsString("Jan 01"), containsString("2024")));
+
+        // The default is only applied when the request does not set the query parameter
+        RestAssured.given()
+                .queryParam("since", "2025-06-01")
+                .get("/api/v1/camel/since")
+                .then()
+                .statusCode(200)
+                .body(containsString("2025-06-01"));
     }
 
     @Test
