@@ -59,6 +59,27 @@ paths:
                       $ref: "#/components/schemas/Camel"
         "400":
           "description": "Invalid input."
+  /v1/camel/since:
+    get:
+      operationId: findCamelsSince
+      summary: Find camels since a date
+      description: Search for camels born since a date.
+      parameters:
+        - in: query
+          name: since
+          description: The earliest date of birth.
+          required: false
+          schema:
+            type: string
+            format: date
+            default: "2024-01-01"
+      responses:
+        "200":
+          description: The date used for the search is returned.
+          content:
+            application/json:
+              schema:
+                type: string
 
 components:
   schemas:

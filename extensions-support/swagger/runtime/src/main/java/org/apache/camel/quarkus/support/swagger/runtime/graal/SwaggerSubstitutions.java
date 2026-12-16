@@ -16,7 +16,6 @@
  */
 package org.apache.camel.quarkus.support.swagger.runtime.graal;
 
-import java.util.Calendar;
 import java.util.List;
 
 import com.oracle.svm.core.annotate.Alias;
@@ -94,13 +93,5 @@ final class OpenAPIPV3ParserSubstitutions {
     public SwaggerParseResult readContents(String swaggerAsString, List<AuthorizationValue> auth, ParseOptions options,
             String location) {
         return null;
-    }
-}
-
-@TargetClass(Calendar.Builder.class)
-final class CalendarBuilderSubstitutions {
-    @Substitute
-    public Calendar build() {
-        throw new UnsupportedOperationException("Calendar::build is not supported");
     }
 }
