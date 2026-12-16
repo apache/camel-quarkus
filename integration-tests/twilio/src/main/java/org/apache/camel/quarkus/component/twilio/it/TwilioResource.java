@@ -16,6 +16,11 @@
  */
 package org.apache.camel.quarkus.component.twilio.it;
 
+import java.nio.charset.StandardCharsets;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.Signature;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -25,18 +30,23 @@ import com.twilio.http.HttpClient;
 import com.twilio.http.NetworkHttpClient;
 import com.twilio.http.Request;
 import com.twilio.http.TwilioRestClient;
+import com.twilio.jwt.accesstoken.AccessToken;
+import com.twilio.jwt.accesstoken.VideoGrant;
+import com.twilio.jwt.validation.ValidationToken;
 import com.twilio.rest.api.v2010.account.Call;
 import com.twilio.rest.api.v2010.account.IncomingPhoneNumber;
 import com.twilio.rest.api.v2010.account.Message;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.apache.camel.ProducerTemplate;
+import org.apache.hc.core5.http.Header;
 import org.eclipse.microprofile.config.ConfigProvider;
 
 @Path("/twilio")
@@ -72,6 +82,46 @@ public class TwilioResource {
                 "twilio://call/create?from=RAW(+15005550006)&to=RAW(+14108675310)&url=http://demo.twilio.com/docs/voice.xml",
                 null, Call.class);
         return Response.ok(call.getSid()).build();
+    }
+
+    @Path("/access-token")
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public String accessToken() {
+        byte[] secret = "camel-quarkus-twilio-api-key-secret-for-testing".getBytes(StandardCharsets.UTF_8);
+        return new AccessToken.Builder("ACtest", "SKtest", secret)
+                .identity("camel")
+                .grant(new VideoGrant().setRoom("camel-room"))
+                .build()
+                .toJwt();
+    }
+
+    @Path("/validation-token")
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public String validationToken() throws Exception {
+        KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+        generator.initialize(2048);
+        KeyPair keyPair = generator.generateKeyPair();
+
+        String token = new ValidationToken.Builder("ACtest", "CRtest", "SKtest", keyPair.getPrivate())
+                .method("POST")
+                .uri("/2010-04-01/Accounts/ACtest/Messages.json")
+                .headers(new Header[0])
+                .signedHeaders(List.of())
+                .requestBody("")
+                .build()
+                .toJwt();
+
+        // Check the RS256 signature with the JDK, independently of jjwt
+        String[] parts = token.split("\\.");
+        Signature signature = Signature.getInstance("SHA256withRSA");
+        signature.initVerify(keyPair.getPublic());
+        signature.update((parts[0] + "." + parts[1]).getBytes(StandardCharsets.US_ASCII));
+        if (!signature.verify(Base64.getUrlDecoder().decode(parts[2]))) {
+            throw new IllegalStateException("Invalid validation token signature");
+        }
+        return token;
     }
 
     @Named("restClient")
