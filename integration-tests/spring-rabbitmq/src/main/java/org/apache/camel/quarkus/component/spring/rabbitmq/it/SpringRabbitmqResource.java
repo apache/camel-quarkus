@@ -19,6 +19,7 @@ package org.apache.camel.quarkus.component.spring.rabbitmq.it;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedList;
+import java.util.StringJoiner;
 import java.util.concurrent.Executors;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -103,17 +104,24 @@ public class SpringRabbitmqResource {
             @QueryParam("exchange") String exchange,
             @QueryParam("routingKey") String routingKey,
             @QueryParam("exchangeType") String exchangeType,
-            @QueryParam("componentName") String componentName) {
-        String url = String.format(
-                "%s:%s?connectionFactory=#connectionFactory",
-                componentName == null ? "spring-rabbitmq" : componentName, exchange);
-
+            @QueryParam("componentName") String componentName,
+            @QueryParam("componentConnectionFactory") boolean componentConnectionFactory,
+            @QueryParam("confirm") String confirm) {
+        StringJoiner params = new StringJoiner("&", "?", "").setEmptyValue("");
+        if (!componentConnectionFactory) {
+            params.add("connectionFactory=#connectionFactory");
+        }
         if (routingKey != null) {
-            url += "&routingKey=" + routingKey;
+            params.add("routingKey=" + routingKey);
         }
         if (exchangeType != null) {
-            url += "&exchangeType=" + exchangeType;
+            params.add("exchangeType=" + exchangeType);
         }
+        if (confirm != null) {
+            params.add("confirm=" + confirm);
+        }
+        String url = String.format("%s:%s%s", componentName == null ? "spring-rabbitmq" : componentName, exchange,
+                params);
 
         if (headers != null) {
             producerTemplate.sendBodyAndHeaders(url, message, SpringRabbitmqUtil.stringToMap(headers));
