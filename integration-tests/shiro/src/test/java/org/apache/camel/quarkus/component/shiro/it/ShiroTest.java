@@ -28,7 +28,8 @@ class ShiroTest {
     enum AUTHORIZATION {
         none(ShiroRouteBuilder.DIRECT_SECURE_ENDPOINT),
         roles(ShiroRouteBuilder.DIRECT_SECURE_WITH_ROLES),
-        permissions(ShiroRouteBuilder.DIRECT_SECURE_WITH_PERMISSIONS);
+        permissions(ShiroRouteBuilder.DIRECT_SECURE_WITH_PERMISSIONS),
+        hashedCredentials(ShiroRouteBuilder.DIRECT_SECURE_WITH_HASHED_CREDENTIALS);
 
         private String path;
 
@@ -48,6 +49,8 @@ class ShiroTest {
     private static ShiroSecurityToken SEC_LEVEL2 = IRMA_TOKEN;
     private static ShiroSecurityToken SEC_LEVEL3 = FRED_TOKEN;
     private static ShiroSecurityToken WRONG_TOKEN = new ShiroSecurityToken("sheldon", "wrong");
+    private static ShiroSecurityToken HASHED_TOKEN = new ShiroSecurityToken("hashed", "secret");
+    private static ShiroSecurityToken WRONG_HASHED_TOKEN = new ShiroSecurityToken("hashed", "wrong");
 
     @Test
     public void testHeaders() {
@@ -79,6 +82,12 @@ class ShiroTest {
         test("token", SEC_LEVEL1, AUTHORIZATION.permissions, false);
         test("headers", SEC_LEVEL2, AUTHORIZATION.permissions, true);
         test("headers", SEC_LEVEL3, AUTHORIZATION.permissions, true);
+    }
+
+    @Test
+    public void testHashedCredentials() {
+        test("headers", HASHED_TOKEN, AUTHORIZATION.hashedCredentials, true);
+        test("headers", WRONG_HASHED_TOKEN, AUTHORIZATION.hashedCredentials, false);
     }
 
     void test(String path, ShiroSecurityToken token, AUTHORIZATION authorization, boolean expectSuccess) {

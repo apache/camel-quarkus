@@ -17,6 +17,7 @@
 package org.apache.camel.quarkus.component.shiro.deployment;
 
 import java.io.File;
+import java.lang.reflect.Modifier;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.net.URL;
@@ -24,19 +25,38 @@ import java.sql.Time;
 import java.sql.Timestamp;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
+import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.IndexDependencyBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
 import org.apache.shiro.lang.ShiroException;
+import org.jboss.jandex.ClassInfo;
 import org.jboss.jandex.DotName;
+import org.jboss.jandex.IndexView;
+import org.jboss.jandex.MethodInfo;
 
 class ShiroProcessor {
 
     private static final String FEATURE = "camel-shiro";
+
+    private static final List<String> SHIRO_INDEXED_ARTIFACTS = List.of(
+            "shiro-cache",
+            "shiro-config-ogdl",
+            "shiro-core",
+            "shiro-crypto-cipher",
+            "shiro-crypto-core",
+            "shiro-crypto-hash",
+            "shiro-event");
+
+    // Requires the optional commons-configuration2 dependency and is replaced by ReflectionBuilderSubstitute
+    private static final DotName COMMONS_INTERPOLATOR_NAME = DotName
+            .createSimple("org.apache.shiro.config.ogdl.CommonsInterpolator");
 
     private static final DotName SHIRO_EXCEPTION_NAME = DotName.createSimple(ShiroException.class.getName());
 
@@ -97,8 +117,41 @@ class ShiroProcessor {
     }
 
     @BuildStep
-    IndexDependencyBuildItem registerDependencyForIndex() {
-        return new IndexDependencyBuildItem("org.apache.shiro", "shiro-core");
+    ReflectiveClassBuildItem registerIniConfigurableClassesForReflection(CombinedIndexBuildItem combinedIndex) {
+        // The INI [main] section instantiates objects by class name and sets their properties with commons-beanutils,
+        // which also invokes setters inherited from superclasses
+        IndexView index = combinedIndex.getIndex();
+        Set<String> classes = new TreeSet<>();
+        index.getKnownClasses()
+                .stream()
+                .filter(ShiroProcessor::isShiroClass)
+                .filter(classInfo -> !classInfo.name().equals(COMMONS_INTERPOLATOR_NAME))
+                .filter(classInfo -> Modifier.isPublic(classInfo.flags()))
+                .filter(classInfo -> !classInfo.isInterface() && !Modifier.isAbstract(classInfo.flags()))
+                .filter(classInfo -> classInfo.nestingType() == ClassInfo.NestingType.TOP_LEVEL)
+                .filter(classInfo -> {
+                    MethodInfo constructor = classInfo.method("<init>");
+                    return constructor != null && Modifier.isPublic(constructor.flags());
+                })
+                .forEach(classInfo -> {
+                    ClassInfo current = classInfo;
+                    while (current != null && isShiroClass(current)) {
+                        classes.add(current.name().toString());
+                        current = index.getClassByName(current.superName());
+                    }
+                });
+        return ReflectiveClassBuildItem.builder(classes.toArray(new String[0])).methods().build();
+    }
+
+    private static boolean isShiroClass(ClassInfo classInfo) {
+        return classInfo.name().toString().startsWith("org.apache.shiro.");
+    }
+
+    @BuildStep
+    void registerDependenciesForIndex(BuildProducer<IndexDependencyBuildItem> indexDependencies) {
+        for (String artifactId : SHIRO_INDEXED_ARTIFACTS) {
+            indexDependencies.produce(new IndexDependencyBuildItem("org.apache.shiro", artifactId));
+        }
     }
 
 }
