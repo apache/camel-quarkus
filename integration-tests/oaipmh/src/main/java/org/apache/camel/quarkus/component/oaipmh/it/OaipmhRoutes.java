@@ -52,14 +52,14 @@ public class OaipmhRoutes extends RouteBuilder {
                 .to("mock:consumerIdentifyHttps");
 
         from("direct:producerListRecords")
-                .setHeader("CamelOaimphFrom", constant("2020-06-01T00:00:00Z"))
+                .setHeader("CamelOaiPmhFrom", constant("2020-06-01T00:00:00Z"))
                 .toF("oaipmh://%s/oai/request", httpServerAuthority)
                 .split(body())
                 .split(xpath(listRecordsXpath, ns))
                 .to("mock:producerListRecords");
 
         from("direct:producerGetRecord")
-                .setHeader("CamelOaimphVerb", constant("GetRecord"))
+                .setHeader("CamelOaiPmhVerb", constant("GetRecord"))
                 .toF("oaipmh://%s/oai/request", httpServerAuthority)
                 .split(body())
                 .split(xpath(getRecordXpath, ns))

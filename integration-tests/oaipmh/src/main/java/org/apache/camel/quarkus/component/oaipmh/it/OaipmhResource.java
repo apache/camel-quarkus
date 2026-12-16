@@ -87,7 +87,7 @@ public class OaipmhResource {
     public List<String> producerGetRecord(String oaimphIdentifier) {
         LOG.debugf("Calling producerGetRecord(%s)", oaimphIdentifier);
         MockEndpoint mockEndpoint = context.getEndpoint("mock:producerGetRecord", MockEndpoint.class);
-        producerTemplate.requestBodyAndHeader("direct:producerGetRecord", "", "CamelOaimphIdentifier", oaimphIdentifier);
+        producerTemplate.requestBodyAndHeader("direct:producerGetRecord", "", "CamelOaiPmhIdentifier", oaimphIdentifier);
         return mockEndpoint.getExchanges().stream().map(e -> e.getIn().getBody(String.class)).collect(Collectors.toList());
     }
 }
