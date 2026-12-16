@@ -24,18 +24,23 @@ import java.util.function.Supplier;
 import io.quarkus.arc.Arc;
 import io.quarkus.runtime.RuntimeValue;
 import io.quarkus.runtime.annotations.Recorder;
+import jakarta.enterprise.invoke.Invoker;
 import org.apache.camel.CamelContext;
 import org.apache.camel.component.langchain4j.core.rag.CamelContentRetriever;
 
 @Recorder
 public class CamelRetrieverRecorder {
 
-    /** @param flatBuilders triples: name, class name, method name */
-    public RuntimeValue<CamelRetrievers> createRetrievers(List<String> configNames, List<String> flatBuilders) {
-        List<CamelRetrievers.BuilderEntry> builders = new ArrayList<>(flatBuilders.size() / 3);
-        for (int i = 0; i < flatBuilders.size(); i += 3) {
-            builders.add(new CamelRetrievers.BuilderEntry(flatBuilders.get(i), flatBuilders.get(i + 1),
-                    flatBuilders.get(i + 2)));
+    /**
+     * @param flatBuilders triples: name, class name, method name
+     * @param invokers     the ArC invoker generated for each method, in the same order
+     */
+    public RuntimeValue<CamelRetrievers> createRetrievers(List<String> configNames, List<String> flatBuilders,
+            List<RuntimeValue<Invoker<Object, Object>>> invokers) {
+        List<CamelRetrievers.BuilderEntry> builders = new ArrayList<>(invokers.size());
+        for (int i = 0; i < invokers.size(); i++) {
+            builders.add(new CamelRetrievers.BuilderEntry(flatBuilders.get(i * 3), flatBuilders.get(i * 3 + 1),
+                    flatBuilders.get(i * 3 + 2), invokers.get(i).getValue()));
         }
         return new RuntimeValue<>(new CamelRetrievers(new HashSet<>(configNames), builders));
     }
