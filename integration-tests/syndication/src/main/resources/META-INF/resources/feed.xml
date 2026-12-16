@@ -17,7 +17,7 @@
     limitations under the License.
 
 -->
-<rss version="2.0">
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cq="https://camel.apache.org/camel-quarkus">
     <channel>
         <title>Camel Quarkus Test Feed Title</title>
         <link>https://camel.apache.org</link>
@@ -28,6 +28,8 @@
             <description>Test item description 1</description>
             <pubDate>Wed, 01 Sep 2020 00:00:00 +0000</pubDate>
             <author>Apache Camel</author>
+            <dc:subject>Integration</dc:subject>
+            <cq:extension>Foreign markup</cq:extension>
         </item>
         <item>
             <title>Test item title 2</title>

@@ -45,6 +45,14 @@ public class RssResource {
         return processFeed(result);
     }
 
+    @Path("/component/split")
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    public JsonObject componentSplitEntries(@QueryParam("test-port") int port) throws Exception {
+        SyndFeed result = consumerTemplate.receiveBody("rss:http://localhost:" + port + "/feed.xml", 5000, SyndFeed.class);
+        return processFeed(result);
+    }
+
     @Path("/dataformat")
     @GET
     @Produces(MediaType.APPLICATION_JSON)

@@ -26,6 +26,7 @@ import java.util.Properties;
 import com.apptasticsoftware.rssreader.AbstractRssReader;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
+import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.IndexDependencyBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.NativeImageResourceBuildItem;
@@ -72,15 +73,25 @@ class RssProcessor {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
 
-        // Rome does some reflective work on classes that can be cloned
-        String[] clonableClasses = new String[] {
-                "com.rometools.rome.feed.module.DCModuleImpl",
-                "com.rometools.rome.feed.module.SyModuleImpl",
-                "com.rometools.rome.feed.module.ModuleImpl",
-                "java.util.Date",
-        };
-        reflectiveClass.produce(ReflectiveClassBuildItem.builder(clonableClasses).methods().build());
+    @BuildStep
+    void registerCloneableForReflection(
+            CombinedIndexBuildItem combinedIndex,
+            BuildProducer<ReflectiveClassBuildItem> reflectiveClass) {
+        // Rome CloneableBean clones feed beans reflectively (e.g. the feed copy made for each entry with splitEntries=true):
+        // no-arg constructor, getter / setter pairs and public clone() of each property value
+        String[] feedClasses = combinedIndex.getIndex()
+                .getAllKnownImplementations(Cloneable.class)
+                .stream()
+                .filter(classInfo -> !classInfo.isInterface())
+                .map(classInfo -> classInfo.name().toString())
+                .filter(className -> className.startsWith("com.rometools.rome.feed."))
+                .toArray(String[]::new);
+        reflectiveClass.produce(ReflectiveClassBuildItem.builder(feedClasses).methods().build());
+
+        // Property values cloned via their public clone() method (foreign markup, dates)
+        reflectiveClass.produce(ReflectiveClassBuildItem.builder("org.jdom2.Element", "java.util.Date").methods().build());
     }
 
     @BuildStep
