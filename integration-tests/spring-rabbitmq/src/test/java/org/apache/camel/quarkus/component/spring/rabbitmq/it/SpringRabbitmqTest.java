@@ -32,6 +32,8 @@ import org.awaitility.Awaitility;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.amqp.core.AmqpAdmin;
 import org.springframework.amqp.core.AmqpTemplate;
 import org.springframework.amqp.core.BindingBuilder;
@@ -112,6 +114,57 @@ class SpringRabbitmqTest {
             assertThat(messageProperties.getHeaders().size()).isEqualTo(1);
             assertThat(messageProperties.getHeaders()).containsKey("TestHeader");
             assertThat(messageProperties.getHeaders().get("TestHeader")).isEqualTo("testValue");
+        });
+    }
+
+    @Test
+    public void testPublisherConfirms() {
+        //autodeclare does not work for producers, therefore the queue has to be prepared in advance
+        bindQueue("queue-for-confirms", "exchange-for-confirms", "key-for-confirms");
+
+        //the connection factory of confirmsSpringRabbitComponent has publisherConfirmType = CORRELATED
+        RestAssured.given()
+                .queryParam("exchange", "exchange-for-confirms")
+                .queryParam("routingKey", "key-for-confirms")
+                .queryParam("componentName", "confirmsSpringRabbitComponent")
+                .queryParam("componentConnectionFactory", true)
+                .queryParam("confirm", "enabled")
+                .body("Hello confirms")
+                .post("/spring-rabbitmq/send")
+                .then()
+                .statusCode(204);
+
+        AmqpTemplate template = new RabbitTemplate(connectionFactory);
+        Awaitility.await().pollDelay(1, TimeUnit.SECONDS).atMost(30, TimeUnit.SECONDS).untilAsserted(() -> {
+            Message out = template.receive("queue-for-confirms");
+            Assertions.assertNotNull(out, "The message should have been delivered");
+            assertThat(new String(out.getBody())).isEqualTo("Hello confirms");
+        });
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "pooledChannelSpringRabbitComponent", "threadChannelSpringRabbitComponent",
+            "threadChannelNoRecoverySpringRabbitComponent" })
+    public void testChannelConnectionFactories(String componentName) {
+        String queue = "queue-for-" + componentName;
+        //autodeclare does not work for producers, therefore the queue has to be prepared in advance
+        bindQueue(queue, "exchange-for-" + componentName, "key-for-" + componentName);
+
+        RestAssured.given()
+                .queryParam("exchange", "exchange-for-" + componentName)
+                .queryParam("routingKey", "key-for-" + componentName)
+                .queryParam("componentName", componentName)
+                .queryParam("componentConnectionFactory", true)
+                .body("Hello " + componentName)
+                .post("/spring-rabbitmq/send")
+                .then()
+                .statusCode(204);
+
+        AmqpTemplate template = new RabbitTemplate(connectionFactory);
+        Awaitility.await().pollDelay(1, TimeUnit.SECONDS).atMost(30, TimeUnit.SECONDS).untilAsserted(() -> {
+            Message out = template.receive(queue);
+            Assertions.assertNotNull(out, "The message should have been delivered");
+            assertThat(new String(out.getBody())).isEqualTo("Hello " + componentName);
         });
     }
 

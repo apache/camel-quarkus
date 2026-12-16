@@ -16,7 +16,13 @@
  */
 package org.apache.camel.quarkus.component.spring.rabbitmq.deployment;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
+
 import com.rabbitmq.client.ConnectionFactory;
+import com.rabbitmq.client.impl.ChannelN;
+import com.rabbitmq.client.impl.recovery.AutorecoveringChannel;
+import io.quarkus.bootstrap.classloading.QuarkusClassLoader;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
@@ -26,12 +32,15 @@ import io.quarkus.deployment.builditem.nativeimage.RuntimeInitializedClassBuildI
 import org.springframework.amqp.rabbit.connection.AbstractConnectionFactory;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.amqp.rabbit.connection.ChannelProxy;
+import org.springframework.amqp.rabbit.connection.PublisherCallbackChannel;
 import org.springframework.aop.SpringProxy;
 import org.springframework.aop.framework.Advised;
 
 class SpringRabbitmqProcessor {
 
     private static final String FEATURE = "camel-spring-rabbitmq";
+    private static final String DECORATING_PROXY = "org.springframework.core.DecoratingProxy";
+    private static final String COMMONS_POOL2_DEFAULT_EVICTION_POLICY = "org.apache.commons.pool2.impl.DefaultEvictionPolicy";
 
     @BuildStep
     FeatureBuildItem feature() {
@@ -41,13 +50,41 @@ class SpringRabbitmqProcessor {
     @BuildStep
     void initProxies(BuildProducer<NativeImageProxyDefinitionBuildItem> proxies) {
         proxies.produce(new NativeImageProxyDefinitionBuildItem(ChannelProxy.class.getCanonicalName()));
+        // Used by CachingConnectionFactory when publisher confirms (CORRELATED) or publisher returns are enabled
+        proxies.produce(new NativeImageProxyDefinitionBuildItem(ChannelProxy.class.getCanonicalName(),
+                PublisherCallbackChannel.class.getCanonicalName()));
         proxies.produce(new NativeImageProxyDefinitionBuildItem(
                 "org.springframework.amqp.rabbit.listener.AbstractMessageListenerContainer$ContainerDelegate",
                 SpringProxy.class.getCanonicalName(), Advised.class.getCanonicalName(),
                 /* Quarkus build time container cannot load DecoratingProxy via DecoratingProxy.class
                  * although it is present in camel-quarkus-support-spring-core that we depend on here.
                  * It works well with string though */
-                "org.springframework.core.DecoratingProxy"));
+                DECORATING_PROXY));
+
+        // Used by PooledChannelConnectionFactory and ThreadChannelConnectionFactory, which wrap the target channel
+        // in a Spring AOP proxy. Its interfaces depend on the channel class, which depends on whether
+        // automatic recovery is enabled on the RabbitMQ ConnectionFactory
+        proxies.produce(new NativeImageProxyDefinitionBuildItem(channelAopProxyInterfaces(ChannelN.class)));
+        proxies.produce(new NativeImageProxyDefinitionBuildItem(channelAopProxyInterfaces(AutorecoveringChannel.class)));
+    }
+
+    /**
+     * Computes the proxy interfaces in the same order as Spring AOP does for {@code new ProxyFactory(channel)},
+     * {@code addInterface(ChannelProxy.class)} and {@code getProxy()}: the interfaces implemented by the channel class
+     * and its superclasses, then {@link ChannelProxy}, then the interfaces added by {@code JdkDynamicAopProxy}.
+     */
+    private static String[] channelAopProxyInterfaces(Class<?> channelClass) {
+        Set<String> interfaces = new LinkedHashSet<>();
+        for (Class<?> current = channelClass; current != null; current = current.getSuperclass()) {
+            for (Class<?> ifc : current.getInterfaces()) {
+                interfaces.add(ifc.getName());
+            }
+        }
+        interfaces.add(ChannelProxy.class.getName());
+        interfaces.add(SpringProxy.class.getName());
+        interfaces.add(Advised.class.getName());
+        interfaces.add(DECORATING_PROXY);
+        return interfaces.toArray(new String[0]);
     }
 
     @BuildStep
@@ -71,5 +108,14 @@ class SpringRabbitmqProcessor {
                 ConnectionFactory.class)
                 .methods()
                 .build();
+    }
+
+    @BuildStep
+    void registerCommonsPool2EvictionPolicy(BuildProducer<ReflectiveClassBuildItem> reflectiveClass) {
+        // PooledChannelConnectionFactory requires the optional commons-pool2 dependency,
+        // which instantiates its default eviction policy reflectively
+        if (QuarkusClassLoader.isClassPresentAtRuntime(COMMONS_POOL2_DEFAULT_EVICTION_POLICY)) {
+            reflectiveClass.produce(ReflectiveClassBuildItem.builder(COMMONS_POOL2_DEFAULT_EVICTION_POLICY).build());
+        }
     }
 }

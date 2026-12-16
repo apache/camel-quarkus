@@ -88,6 +88,7 @@
         <commons-collections.version>${commons-collections-version}</commons-collections.version>
         <commons-collections4.version>${commons-collections4-version}</commons-collections4.version>
         <commons-exec.version>${commons-exec-version}</commons-exec.version>
+        <commons-pool2.version>${commons-pool2-version}</commons-pool2.version>
         <commons-validator.version>${commons-validator-version}</commons-validator.version>
         <conscrypt.version>2.10.0</conscrypt.version><!-- Transitive of google-cloud-* libraries (2.5.2 / 2.8.0), overridden to fix CVE-2026-132784 -->
         <cxf.version>4.2.4</cxf.version><!-- @sync io.quarkiverse.cxf:quarkus-cxf-parent:${quarkiverse-cxf.version} prop:cxf.version -->
