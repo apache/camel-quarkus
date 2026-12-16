@@ -16,14 +16,28 @@
  */
 package org.apache.camel.quarkus.component.langchain.embeddings.deployment;
 
+import io.quarkus.bootstrap.classloading.QuarkusClassLoader;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
+import org.apache.camel.quarkus.core.deployment.spi.CamelServiceDestination;
+import org.apache.camel.quarkus.core.deployment.spi.CamelServicePatternBuildItem;
 
 class Langchain4jEmbeddingsProcessor {
     private static final String FEATURE = "camel-langchain4j-embeddings";
+    private static final String DOCLING_CHUNK = "ai.docling.serve.api.chunk.response.Chunk";
 
     @BuildStep
     FeatureBuildItem feature() {
         return new FeatureBuildItem(FEATURE);
+    }
+
+    @BuildStep
+    CamelServicePatternBuildItem excludeDoclingChunksTransformer() {
+        // The docling-chunks transformer needs the optional docling-serve-api (e.g. from camel-quarkus-docling)
+        if (!QuarkusClassLoader.isClassPresentAtRuntime(DOCLING_CHUNK)) {
+            return new CamelServicePatternBuildItem(CamelServiceDestination.DISCOVERY, false,
+                    "META-INF/services/org/apache/camel/transformer/langchain4j-embeddings-docling-chunks");
+        }
+        return null;
     }
 }
