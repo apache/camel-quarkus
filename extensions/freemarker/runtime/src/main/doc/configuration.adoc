@@ -7,16 +7,46 @@ The bean can be configured via `quarkus.freemarker.*` properties
 - check https://docs.quarkiverse.io/quarkus-freemarker/dev/index.html[Freemarker Configuration Reference]
 for more details.
 
-If you wish to use your custom `Configuration` bean instead of the default provided by Quarkiverse Freemarker,
-you can let CDI to do the required wiring:
+=== Template locations
+
+Template URIs without a scheme, such as `freemarker:email.ftl`, are resolved by the template loader of the Quarkiverse Freemarker `Configuration`.
+By default, it loads templates relative to the `freemarker/templates` directory of the application classpath.
+For example, the template for `freemarker:email.ftl` is loaded from `src/main/resources/freemarker/templates/email.ftl`.
+
+To load templates from other locations, set `quarkus.freemarker.includes` and optionally `quarkus.freemarker.base-path`.
+When `quarkus.freemarker.base-path` is not set, templates are resolved relative to the root of the classpath.
+For example, to resolve `freemarker:templates/email.ftl` against `src/main/resources/templates/email.ftl`:
+
+[source,properties]
+----
+quarkus.freemarker.includes=templates/**
+----
+
+Templates matched by `quarkus.freemarker.includes` are embedded in the native executable automatically.
+
+Template URIs with a scheme, such as `freemarker:classpath:templates/email.ftl` or `freemarker:file:/path/to/email.ftl`, are loaded by Camel instead.
+To use classpath templates that are not matched by `quarkus.freemarker.includes` in native mode, embed them in the native executable with the `quarkus.native.resources.includes` property:
+
+[source,properties]
+----
+quarkus.native.resources.includes=templates/*.ftl
+----
+
+More information about selecting resources for inclusion in the native executable can be found at xref:user-guide/native-mode.adoc#embedding-resource-in-native-executable[Embedding resource in native executable].
+
+=== Custom `Configuration`
+
+To replace the `Configuration` bean provided by Quarkiverse Freemarker for all `freemarker` endpoints, produce your own `Configuration` bean without a qualifier.
+
+To use a custom `Configuration` for some endpoints only, give the bean an `@Identifier` qualifier, and reference it by name with the `configuration` endpoint option.
+A bean annotated with `@Named` alone also has the `@Default` qualifier, and would replace the Quarkiverse Freemarker `Configuration` for all endpoints.
 
 [source,java]
 ----
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
-import jakarta.inject.Named;
 import freemarker.template.Configuration;
-import io.quarkus.arc.Unremovable;
+import io.smallrye.common.annotation.Identifier;
 import org.apache.camel.builder.RouteBuilder;
 
 @ApplicationScoped
@@ -24,10 +54,9 @@ public class MyRoutes extends RouteBuilder {
 
     @Produces
     @ApplicationScoped
-    @Unremovable
-    @Named("myFreemarkerConfig")
+    @Identifier("myFreemarkerConfig")
     Configuration produceFreemarkerConfig() {
-        Configuration result = new Configuration();
+        Configuration result = new Configuration(Configuration.VERSION_2_3_34);
         ...
         return result;
     }
@@ -35,7 +64,7 @@ public class MyRoutes extends RouteBuilder {
     @Override
     public void configure() {
         from("direct:example")
-            .to("freemarker:templates/email.ftl?configuration=myFreemarkerConfig");
+            .to("freemarker:email.ftl?configuration=#myFreemarkerConfig");
 
     }
 }

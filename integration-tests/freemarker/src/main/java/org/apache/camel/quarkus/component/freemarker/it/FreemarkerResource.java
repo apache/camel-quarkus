@@ -121,4 +121,24 @@ public class FreemarkerResource {
                 String.class);
     }
 
+    @Path("/customConfiguration")
+    @POST
+    @Consumes(MediaType.TEXT_PLAIN)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String customConfiguration(String body) {
+        return producerTemplate.requestBodyAndHeader(
+                "freemarker:dummy?configuration=#customFreemarkerConfig&allowTemplateFromHeader=true",
+                body,
+                FreemarkerConstants.FREEMARKER_TEMPLATE,
+                "${greeting}, ${body}!",
+                String.class);
+    }
+
+    @Path("/classpathScheme")
+    @POST
+    @Consumes(MediaType.TEXT_PLAIN)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String classpathScheme(String body) {
+        return producerTemplate.requestBody("freemarker:classpath:classpath-scheme/Greeting.ftl", body, String.class);
+    }
 }
