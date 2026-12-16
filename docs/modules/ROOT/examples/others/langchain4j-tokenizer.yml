@@ -4,10 +4,10 @@ cqArtifactId: camel-quarkus-langchain4j-tokenizer
 cqArtifactIdBase: langchain4j-tokenizer
 cqNativeSupported: true
 cqStatus: Stable
-cqDeprecated: false
+cqDeprecated: true
 cqJvmSince: 3.15.0
 cqNativeSince: 3.24.0
 cqCamelPartName: langchain4j-tokenizer
 cqCamelPartTitle: LangChain4j Tokenizer
-cqCamelPartDescription: Split text into chunks by paragraph, sentence, line, word or character with the LangChain4j document splitters, for example to store them in a vector database
+cqCamelPartDescription: 'Deprecated: use camel-langchain4j-chunker, which now contains the Tokenizer EIP implementation, and its Chunk EIP'
 cqExtensionPageTitle: LangChain4j Tokenizer
