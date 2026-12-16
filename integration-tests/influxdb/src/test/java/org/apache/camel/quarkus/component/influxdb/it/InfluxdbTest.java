@@ -25,6 +25,7 @@ import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import org.apache.camel.component.influxdb.InfluxDbConstants;
 import org.apache.camel.component.influxdb.converters.CamelInfluxDbConverters;
+import org.influxdb.InfluxDBException;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -56,6 +57,18 @@ class InfluxdbTest {
                 .then()
                 .statusCode(200)
                 .body(is("true"));
+    }
+
+    @Test
+    public void insertIntoUnknownDatabaseTest() {
+        Point point = createBatchPoints().getPoints().get(0);
+        RestAssured.given()
+                .contentType(ContentType.JSON)
+                .body(point)
+                .post("/influxdb/insert/unknown-database")
+                .then()
+                .statusCode(200)
+                .body(is(InfluxDBException.DatabaseNotFoundException.class.getName() + " retryWorth=false"));
     }
 
     @Test

@@ -28,10 +28,13 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
+import org.apache.camel.CamelExecutionException;
 import org.apache.camel.FluentProducerTemplate;
 import org.apache.camel.component.influxdb.InfluxDbConstants;
+import org.apache.camel.util.ObjectHelper;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.influxdb.InfluxDB;
+import org.influxdb.InfluxDBException;
 import org.influxdb.InfluxDBFactory;
 import org.influxdb.dto.BatchPoints;
 import org.influxdb.dto.Pong;
@@ -86,6 +89,27 @@ public class InfluxdbResource {
                 .request(org.influxdb.dto.Point.class);
 
         return result != null;
+    }
+
+    @Path("/insert/unknown-database")
+    @POST
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String insertIntoUnknownDatabase(Point point) {
+        try {
+            producerTemplate.toF(
+                    "influxdb:%s?databaseName=unknownDatabase&operation=insert&retentionPolicy=autogen",
+                    INFLUXDB_CONNECTION_NAME)
+                    .withBody(point.toPoint())
+                    .request();
+            return "No exception";
+        } catch (CamelExecutionException e) {
+            InfluxDBException influxDBException = ObjectHelper.getException(InfluxDBException.class, e);
+            if (influxDBException == null) {
+                throw e;
+            }
+            return influxDBException.getClass().getName() + " retryWorth=" + influxDBException.isRetryWorth();
+        }
     }
 
     @Path("/batch")

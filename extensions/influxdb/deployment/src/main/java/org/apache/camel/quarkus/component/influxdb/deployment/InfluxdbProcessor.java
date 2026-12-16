@@ -16,6 +16,8 @@
  */
 package org.apache.camel.quarkus.component.influxdb.deployment;
 
+import java.util.stream.Stream;
+
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
@@ -29,6 +31,8 @@ import org.jboss.jandex.IndexView;
 
 class InfluxdbProcessor {
     private static String INFLUXDB_DTO_PACKAGE = "org.influxdb.dto";
+    // Deserialized with Moshi to build the InfluxDBException subclass matching an error response
+    private static final String INFLUXDB_ERROR_MESSAGE = "org.influxdb.InfluxDBException$ErrorMessage";
     private static final String FEATURE = "camel-influxdb";
 
     @BuildStep
@@ -51,13 +55,15 @@ class InfluxdbProcessor {
     ReflectiveClassBuildItem registerForReflection(CombinedIndexBuildItem combinedIndex) {
         IndexView index = combinedIndex.getIndex();
 
-        String[] dtos = index.getKnownClasses().stream()
-                .map(ci -> ci.name().toString())
-                .filter(n -> n.startsWith(INFLUXDB_DTO_PACKAGE))
-                .sorted()
+        String[] classes = Stream.concat(
+                index.getKnownClasses().stream()
+                        .map(ci -> ci.name().toString())
+                        .filter(n -> n.startsWith(INFLUXDB_DTO_PACKAGE))
+                        .sorted(),
+                Stream.of(INFLUXDB_ERROR_MESSAGE))
                 .toArray(String[]::new);
 
-        return ReflectiveClassBuildItem.builder(dtos).fields().build();
+        return ReflectiveClassBuildItem.builder(classes).fields().build();
     }
 
     @BuildStep
