@@ -44,7 +44,7 @@ jobs:
             const branch = context.ref.replace(/^refs\/heads\//, '');
             const isMainBranch = branch === 'main';
 
-            const issueNumberRegex = new RegExp(`.*(?:fix(?:e[sd])?|(?:(?:resolve|close)[sd]?)):?\\s(?:https?:\\/\\/github\\.com\\/${owner}\\/${repo}\\/issues\\/|#)(\\d+)`, 'igm');
+            const issueNumberRegex = new RegExp(`\\b(?:fix(?:e[sd])?|(?:resolve|close)[sd]?):?\\s(?:https?:\\/\\/github\\.com\\/${owner}\\/${repo}\\/issues\\/|${owner}\\/${repo}#|#)(\\d+)`, 'ig');
             const findIssueNumbers = (text) => {
               const numbers = [];
               for (const match of (text || '').matchAll(issueNumberRegex)) {
@@ -101,10 +101,17 @@ jobs:
                   continue;
                 }
 
+                // Issues the pull request title or body references are fixed by it, even when no commit message references them
+                const pullRequestIssueNumbers = [
+                  ...findIssueNumbers(pullRequest.title),
+                  ...findIssueNumbers(pullRequest.body),
+                ];
+                if (isMainBranch) {
+                  pullRequestIssueNumbers.forEach(issueNumber => issueNumbers.add(issueNumber));
+                }
+
                 pullRequestNumbers.add(pullRequest.number);
-                if (commitIssueNumbers.length > 0
-                    || findIssueNumbers(pullRequest.title).length > 0
-                    || findIssueNumbers(pullRequest.body).length > 0) {
+                if (commitIssueNumbers.length > 0 || pullRequestIssueNumbers.length > 0) {
                   linkedPullRequestNumbers.add(pullRequest.number);
                 }
               }
