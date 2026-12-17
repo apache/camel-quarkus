@@ -16,6 +16,8 @@
  */
 package org.apache.camel.quarkus.component.as2.deployment;
 
+import java.util.HashMap;
+
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
@@ -57,6 +59,12 @@ class As2Processor {
                 .toArray(String[]::new);
 
         return ReflectiveClassBuildItem.builder(dtos).build();
+    }
+
+    @BuildStep
+    ReflectiveClassBuildItem registerMdnTemplateContextForReflection() {
+        // The MDN description template accesses the request and response headers maps via Velocity introspection
+        return ReflectiveClassBuildItem.builder(HashMap.class).methods().build();
     }
 
     @BuildStep

@@ -37,6 +37,7 @@ import org.slf4j.LoggerFactory;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -67,7 +68,11 @@ public class As2Test {
                 .createClient(ConfigProvider.getConfig().getValue(As2Resource.SERVER_PORT_PARAMETER, Integer.class));
 
         //send message to server
-        client.sendMessage(As2Helper.EDI_MESSAGE);
+        String mdn = client.sendMessage(As2Helper.EDI_MESSAGE);
+        //the MDN description is rendered from a Velocity template by the server component
+        assertNotNull(mdn, "MDN");
+        assertTrue(mdn.contains("Message ID: <"), "MDN template was not rendered: " + mdn);
+        assertFalse(mdn.contains("$requestHeaders"), "MDN template was not rendered: " + mdn);
 
         //wait for the result from the server
         await().atMost(10L, TimeUnit.SECONDS).untilAsserted(() -> {

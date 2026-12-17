@@ -16,12 +16,17 @@
  */
 package org.apache.camel.quarkus.component.as2.it;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 import org.apache.camel.component.as2.api.AS2ClientConnection;
 import org.apache.camel.component.as2.api.AS2ClientManager;
 import org.apache.camel.component.as2.api.AS2MediaType;
 import org.apache.camel.component.as2.api.AS2MessageStructure;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.protocol.HttpCoreContext;
 import org.apache.http.HttpException;
 
 public class As2Sender {
@@ -35,7 +40,7 @@ public class As2Sender {
 
         return ediMessage -> {
             try {
-                clientManager.send(
+                HttpCoreContext context = clientManager.send(
                         ediMessage,
                         As2Helper.REQUEST_URI,
                         As2Helper.SUBJECT,
@@ -50,7 +55,7 @@ public class As2Sender {
                         null,
                         null,
                         null,
-                        null,
+                        As2Helper.FROM,
                         null,
                         null,
                         null,
@@ -59,14 +64,28 @@ public class As2Sender {
                         null,
                         null,
                         null);
-            } catch (org.apache.hc.core5.http.HttpException e) {
+                return readMdn(context);
+            } catch (org.apache.hc.core5.http.HttpException | IOException e) {
                 throw new RuntimeException(e);
             }
         };
     }
 
+    private static String readMdn(HttpCoreContext context) throws IOException {
+        HttpEntity entity = ((ClassicHttpResponse) context.getResponse()).getEntity();
+        if (entity == null) {
+            return null;
+        }
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        entity.writeTo(out);
+        return out.toString(StandardCharsets.UTF_8);
+    }
+
     public interface As2SenderClient {
 
-        void sendMessage(String ediMessage) throws HttpException;
+        /**
+         * Sends the message requesting an MDN and returns the MDN as text.
+         */
+        String sendMessage(String ediMessage) throws HttpException;
     }
 }
