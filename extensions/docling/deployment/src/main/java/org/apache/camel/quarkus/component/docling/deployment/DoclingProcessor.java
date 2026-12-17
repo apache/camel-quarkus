@@ -73,5 +73,15 @@ class DoclingProcessor {
         reflectiveClass.produce(ReflectiveClassBuildItem.builder(doclingCoreBuilderClasses.toArray(new String[0]))
                 .methods(true)
                 .build());
+
+        // Results the component returns in the message body, so that they can be serialized
+        reflectiveClass.produce(ReflectiveClassBuildItem.builder(
+                "org.apache.camel.component.docling.BatchConversionResult",
+                "org.apache.camel.component.docling.BatchProcessingResults",
+                "org.apache.camel.component.docling.ConversionStatus",
+                "org.apache.camel.component.docling.ConversionStatus$Status",
+                "org.apache.camel.component.docling.DocumentMetadata")
+                .methods(true)
+                .build());
     }
 }

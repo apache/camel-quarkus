@@ -1,0 +1,25 @@
+{
+  "id" : "4b1bf92d-8341-4b67-8695-1c95b1b061c0",
+  "name" : "v1_convert_source_async",
+  "request" : {
+    "url" : "/v1/convert/source/async",
+    "method" : "POST",
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\"options\":{\"to_formats\":[\"md\"]},\"sources\":[{\"kind\":\"file\",\"base64_string\":\"IyBTdGF0dXMgVGVzdApUaGlzIGlzIGEgdGVzdCBmb3IgY2hlY2tpbmcgdGhlIGNvbnZlcnNpb24gc3RhdHVzLg==\",\"filename\":\"docling-status-test.md\"}]}",
+      "ignoreArrayOrder" : true,
+      "ignoreExtraElements" : true
+    } ]
+  },
+  "response" : {
+    "status" : 200,
+    "body" : "{\"task_id\":\"a8f92177-496b-477b-8ad8-964f8017fab4\",\"task_type\":\"convert\",\"task_status\":\"pending\",\"task_position\":1,\"task_meta\":null,\"error_message\":null,\"failure\":null}",
+    "headers" : {
+      "date" : "Thu, 17 Dec 2026 07:54:02 GMT",
+      "server" : "uvicorn",
+      "content-type" : "application/json"
+    }
+  },
+  "uuid" : "4b1bf92d-8341-4b67-8695-1c95b1b061c0",
+  "persistent" : true,
+  "insertionIndex" : 24
+}
