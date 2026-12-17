@@ -46,7 +46,8 @@ class PubnubProcessor {
                 .stream()
                 .map(classInfo -> classInfo.name().toString())
                 .filter(name -> name.startsWith("com.pubnub.internal.models")
-                        || name.startsWith("com.pubnub.internal.services"))
+                        || name.startsWith("com.pubnub.internal.services")
+                        || name.startsWith("com.pubnub.api.models.consumer"))
                 .toArray(String[]::new);
 
         return ReflectiveClassBuildItem.builder(reflectiveClasses).fields().build();
@@ -65,8 +66,11 @@ class PubnubProcessor {
     }
 
     @BuildStep
-    IndexDependencyBuildItem indexDependencies() {
-        return new IndexDependencyBuildItem("com.pubnub", "pubnub-kotlin-impl");
+    void indexDependencies(BuildProducer<IndexDependencyBuildItem> indexDependencies) {
+        indexDependencies.produce(new IndexDependencyBuildItem("com.pubnub", "pubnub-kotlin-impl"));
+        // Consumer model classes that Gson populates reflectively, e.g. for message action and App Context subscribe events
+        indexDependencies.produce(new IndexDependencyBuildItem("com.pubnub", "pubnub-kotlin-api-jvm"));
+        indexDependencies.produce(new IndexDependencyBuildItem("com.pubnub", "pubnub-kotlin-core-api-jvm"));
     }
 
 }

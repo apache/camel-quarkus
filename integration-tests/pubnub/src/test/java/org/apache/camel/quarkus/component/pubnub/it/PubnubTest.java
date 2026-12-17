@@ -21,6 +21,7 @@ import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import org.apache.camel.quarkus.test.wiremock.MockServer;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
@@ -72,6 +73,49 @@ class PubnubTest {
         }
 
         // Subscribe and consume the message
+        RestAssured.get("/pubnub/subscribe")
+                .then()
+                .statusCode(200)
+                .body(is(message));
+    }
+
+    @Test
+    public void testSubscribeWithMessageActionAndObjectsEvents() {
+        Assumptions.assumeTrue(server != null, "Requires the WireMock stubbed subscribe response");
+
+        String message = "Test PubNub message after other event types";
+
+        server.stubFor(post(urlPathMatching("/publish/(.*)/(.*)/0/test/0"))
+                .willReturn(aResponse().withStatus(200).withBody("[1,\"Sent\",\"14598111595318003\"]")));
+
+        // A message action event (e=3) and an App Context event (e=2) arrive in the same subscribe response as a regular message
+        server.stubFor(get(urlPathMatching("/v2/subscribe/(.*)/(.*)/0"))
+                .willReturn(aResponse()
+                        .withBody("{\"t\":{\"t\":\"14607577960932488\",\"r\":1},\"m\":["
+                                + "{\"a\":\"4\",\"f\":0,\"e\":3,\"i\":\"Publisher-A\",\"p\":{\"t\":\"14607577960925504\",\"r\":1},"
+                                + "\"k\":\"sub-c-testing\",\"c\":\"test\",\"d\":{\"source\":\"actions\",\"version\":\"1.0\","
+                                + "\"event\":\"added\",\"data\":{\"type\":\"reaction\",\"value\":\"smiley_face\","
+                                + "\"messageTimetoken\":\"14607577960925503\",\"actionTimetoken\":\"14607577960925504\","
+                                + "\"uuid\":\"Publisher-A\"}},\"b\":\"test\"},"
+                                + "{\"a\":\"4\",\"f\":0,\"e\":2,\"i\":\"Publisher-A\",\"p\":{\"t\":\"14607577960925505\",\"r\":1},"
+                                + "\"k\":\"sub-c-testing\",\"c\":\"test\",\"d\":{\"source\":\"objects\",\"version\":\"2.0\","
+                                + "\"event\":\"set\",\"type\":\"channel\",\"data\":{\"id\":\"test\",\"name\":\"Test channel\","
+                                + "\"updated\":\"2026-12-17T10:00:00.000000Z\",\"eTag\":\"AbCdEf\"}},\"b\":\"test\"},"
+                                + "{\"a\":\"4\",\"f\":0,\"i\":\"Publisher-A\",\"p\":{\"t\":\"14607577960925506\",\"r\":1},"
+                                + "\"k\":\"sub-c-testing\",\"c\":\"test\",\"d\":\"" + message + "\",\"b\":\"test\"}]}")));
+
+        server.stubFor(get(urlPathMatching("/v2/presence/sub-key/(.*)/channel/test/heartbeat"))
+                .willReturn(aResponse().withBody("{\"status\": 200, \"message\": \"OK\", \"service\": \"Presence\"}")));
+
+        server.stubFor(get(urlPathMatching("/v2/presence/sub-key/(.*)/channel/test/leave"))
+                .willReturn(aResponse().withBody("{\"status\": 200, \"message\": \"OK\", \"service\": \"Presence\"}")));
+
+        RestAssured.given()
+                .body(message)
+                .post("/pubnub/publish/test")
+                .then()
+                .statusCode(201);
+
         RestAssured.get("/pubnub/subscribe")
                 .then()
                 .statusCode(200)
