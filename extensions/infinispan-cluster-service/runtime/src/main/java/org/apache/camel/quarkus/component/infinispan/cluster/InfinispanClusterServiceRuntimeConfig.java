@@ -87,7 +87,8 @@ public interface InfinispanClusterServiceRuntimeConfig {
     Optional<String> securityServerName();
 
     /**
-     * Additional configuration properties for the Infinispan client.
+     * Additional configuration properties for the Infinispan client. Unless a marshaller is configured here or in the
+     * `configuration-uri` file, the client uses `ProtoStreamMarshaller`.
      */
     Map<String, String> configurationProperties();
 

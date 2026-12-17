@@ -30,3 +30,15 @@ quarkus.camel.cluster.infinispan.password=2s3cr3t
 quarkus.camel.cluster.infinispan.configuration-properties."infinispan.client.hotrod.client_intelligence" = BASIC
 quarkus.camel.cluster.infinispan.configuration-properties."infinispan.client.hotrod.connect_timeout" = 5000
 ----
+
+==== Marshaller
+
+By default, the Infinispan client used by the cluster service is configured with `org.infinispan.commons.marshall.ProtoStreamMarshaller`.
+To use a different marshaller, set it in the additional configuration properties or in the file referenced by `quarkus.camel.cluster.infinispan.configuration-uri`.
+
+[source,properties]
+----
+quarkus.camel.cluster.infinispan.configuration-properties."infinispan.client.hotrod.marshaller" = org.acme.MyMarshaller
+----
+
+In native mode, a custom marshaller class must be registered for reflection, for example with `@RegisterForReflection` or `quarkus.camel.native.reflection.include-patterns`.

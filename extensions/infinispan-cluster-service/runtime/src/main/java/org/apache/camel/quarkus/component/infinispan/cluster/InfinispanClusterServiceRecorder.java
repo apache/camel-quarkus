@@ -20,7 +20,6 @@ import io.quarkus.runtime.RuntimeValue;
 import io.quarkus.runtime.annotations.Recorder;
 import org.apache.camel.component.infinispan.cluster.InfinispanClusterService;
 import org.apache.camel.component.infinispan.remote.cluster.InfinispanRemoteClusterService;
-import org.infinispan.commons.marshall.ProtoStreamMarshaller;
 
 @Recorder
 public class InfinispanClusterServiceRecorder {
@@ -31,7 +30,7 @@ public class InfinispanClusterServiceRecorder {
     }
 
     public RuntimeValue<InfinispanClusterService> createInfinispanClusterService() {
-        InfinispanRemoteClusterService clusterService = new InfinispanRemoteClusterService();
+        InfinispanRemoteClusterService clusterService = new QuarkusInfinispanRemoteClusterService();
         InfinispanClusterServiceRuntimeConfig config = this.config.getValue();
         config.id().ifPresent(clusterService::setId);
         config.order().ifPresent(clusterService::setOrder);
@@ -46,8 +45,6 @@ public class InfinispanClusterServiceRecorder {
         clusterService.setLifespanTimeUnit(config.lifespanTimeUnit());
         clusterService.setLifespan(config.lifespan());
         config.attributes().forEach(clusterService::setAttribute);
-        config.configurationProperties().putIfAbsent("infinispan.client.hotrod.marshaller",
-                ProtoStreamMarshaller.class.getName());
         clusterService.setConfigurationProperties(config.configurationProperties());
 
         return new RuntimeValue<>(clusterService);
