@@ -150,8 +150,10 @@ class PubnubTest {
             server.stubFor(post(urlPathMatching("/publish/(.*)/(.*)/0/(.*)/0"))
                     .willReturn(aResponse().withStatus(200).withBody("[1,\"Sent\",\"14598111595318003\"]")));
 
-            server.stubFor(get(urlPathMatching("/v2/history/sub-key/(.*)/channel/(.*)"))
-                    .willReturn(aResponse().withBody("[[\"Test PubNub history\"],16124441622202741,16127935855440082]")));
+            server.stubFor(get(urlPathMatching("/v3/history/sub-key/(.*)/channel/(.*)"))
+                    .willReturn(aResponse().withBody("{\"status\": 200, \"error\": false, \"error_message\": \"\", "
+                            + "\"channels\": {\"test-history\": [{\"message\": \"Test PubNub history\", "
+                            + "\"timetoken\": \"16124441622202741\"}]}}")));
         }
 
         RestAssured.given()

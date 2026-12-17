@@ -39,7 +39,7 @@ class OaipmhTest {
 
     @Test
     void consumerListRecordsShouldReturn532Records() {
-        await().atMost(10, TimeUnit.SECONDS).until(() -> {
+        await().during(2, TimeUnit.SECONDS).atMost(15, TimeUnit.SECONDS).until(() -> {
             String[] records = get("/oaipmh/consumerListRecords").then().statusCode(200).extract().as(String[].class);
             return records.length == 532;
         });
@@ -47,7 +47,7 @@ class OaipmhTest {
 
     @Test
     void consumerListRecordsParticularCaseShouldReturn45Records() {
-        await().atMost(5, TimeUnit.SECONDS).until(() -> {
+        await().during(2, TimeUnit.SECONDS).atMost(10, TimeUnit.SECONDS).until(() -> {
             String path = "/oaipmh/consumerListRecordsParticularCase";
             String[] records = get(path).then().statusCode(200).extract().as(String[].class);
             return records.length == 45;
@@ -56,7 +56,7 @@ class OaipmhTest {
 
     @Test
     void consumerIdentifyHttpsShouldReturnSingleRecord() {
-        await().atMost(5, TimeUnit.SECONDS).until(() -> {
+        await().during(2, TimeUnit.SECONDS).atMost(10, TimeUnit.SECONDS).until(() -> {
             String[] records = get("/oaipmh/consumerIdentifyHttps").then().statusCode(200).extract().as(String[].class);
             return records.length == 1;
         });

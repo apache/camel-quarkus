@@ -26,7 +26,8 @@ import com.pubnub.api.PubNubException;
 import com.pubnub.api.UserId;
 import com.pubnub.api.java.PubNub;
 import com.pubnub.api.java.v2.PNConfiguration;
-import com.pubnub.api.models.consumer.history.PNHistoryItemResult;
+import com.pubnub.api.models.consumer.history.PNFetchMessageItem;
+import com.pubnub.api.models.consumer.history.PNFetchMessagesResult;
 import com.pubnub.api.models.consumer.presence.PNGetStateResult;
 import com.pubnub.api.models.consumer.presence.PNHereNowResult;
 import com.pubnub.api.models.consumer.pubsub.PNMessageResult;
@@ -140,11 +141,11 @@ public class PubnubResource {
     @Path("/history")
     @GET
     @Produces(MediaType.TEXT_PLAIN)
-    @SuppressWarnings("unchecked")
     public int history() throws Exception {
-        List<PNHistoryItemResult> result = producerTemplate.requestBodyAndHeader("pubnub:test-history?pubNub=#pubNub", null,
-                PubNubConstants.OPERATION, "GETHISTORY", List.class);
-        return result.size();
+        PNFetchMessagesResult result = producerTemplate.requestBodyAndHeader("pubnub:test-history?pubNub=#pubNub", null,
+                PubNubConstants.OPERATION, "GETHISTORY", PNFetchMessagesResult.class);
+        List<PNFetchMessageItem> messages = result.getChannels().get("test-history");
+        return messages != null ? messages.size() : 0;
     }
 
     @Path("/herenow")
