@@ -91,6 +91,10 @@ public class PubnubResource {
             return result.getMessage().getAsString();
         } finally {
             context.getRouteController().stopRoute("subscriber-route");
+            // The stubbed subscribe response can be delivered more than once, so leave nothing behind for other tests
+            while (consumerTemplate.receiveBodyNoWait("seda:messages") != null) {
+                // Discard
+            }
         }
     }
 
