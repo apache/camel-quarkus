@@ -26,6 +26,8 @@ import org.junit.jupiter.api.Test;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.matching;
+import static com.github.tomakehurst.wiremock.client.WireMock.notContaining;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
@@ -120,6 +122,26 @@ class PubnubTest {
                 .then()
                 .statusCode(200)
                 .body(is(message));
+    }
+
+    @Test
+    public void testPublishWithCryptoModule() {
+        Assumptions.assumeTrue(server != null, "Requires WireMock to inspect the published payload");
+
+        String message = "Test PubNub encrypted publish";
+
+        server.stubFor(post(urlPathMatching("/publish/(.*)/(.*)/0/test-encrypted/0"))
+                .willReturn(aResponse().withStatus(200).withBody("[1,\"Sent\",\"14598111595318003\"]")));
+
+        RestAssured.given()
+                .body(message)
+                .post("/pubnub/publish/encrypted")
+                .then()
+                .statusCode(201);
+
+        server.verify(postRequestedFor(urlPathMatching("/publish/(.*)/(.*)/0/test-encrypted/0"))
+                .withRequestBody(notContaining(message))
+                .withRequestBody(matching("\"[A-Za-z0-9+/=]+\"")));
     }
 
     @Test

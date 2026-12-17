@@ -24,6 +24,7 @@ import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.IndexDependencyBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.NativeImageProxyDefinitionBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
+import io.quarkus.deployment.builditem.nativeimage.ReflectiveMethodBuildItem;
 import org.jboss.jandex.IndexView;
 
 class PubnubProcessor {
@@ -51,6 +52,12 @@ class PubnubProcessor {
                 .toArray(String[]::new);
 
         return ReflectiveClassBuildItem.builder(reflectiveClasses).fields().build();
+    }
+
+    @BuildStep
+    ReflectiveMethodBuildItem registerCryptoModuleLookup() {
+        return new ReflectiveMethodBuildItem(getClass().getName(), "com.pubnub.internal.java.v2.PNConfigurationImpl",
+                "getCryptoModuleWithLogConfig", new String[] { "com.pubnub.api.logging.LogConfig" });
     }
 
     @BuildStep

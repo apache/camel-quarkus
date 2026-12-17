@@ -24,6 +24,7 @@ import java.util.Optional;
 
 import com.pubnub.api.PubNubException;
 import com.pubnub.api.UserId;
+import com.pubnub.api.crypto.CryptoModule;
 import com.pubnub.api.java.PubNub;
 import com.pubnub.api.java.v2.PNConfiguration;
 import com.pubnub.api.models.consumer.history.PNHistoryItemResult;
@@ -161,10 +162,31 @@ public class PubnubResource {
         return result.getTotalChannels();
     }
 
+    @Path("/publish/encrypted")
+    @POST
+    @Produces(MediaType.TEXT_PLAIN)
+    public Response publishEncrypted(String message) throws Exception {
+        producerTemplate.sendBody("pubnub:test-encrypted?pubNub=#pubNubEncrypted", message);
+        return Response.created(new URI("https://camel.apache.org")).build();
+    }
+
     @jakarta.enterprise.inject.Produces
     @Singleton
     @Named
     public PubNub pubNub() throws PubNubException {
+        return PubNub.create(createConfiguration().build());
+    }
+
+    @jakarta.enterprise.inject.Produces
+    @Singleton
+    @Named
+    public PubNub pubNubEncrypted() throws PubNubException {
+        return PubNub.create(createConfiguration()
+                .cryptoModule(CryptoModule.createAesCbcCryptoModule("camel-quarkus-cipher-key", true))
+                .build());
+    }
+
+    private PNConfiguration.Builder createConfiguration() throws PubNubException {
         PNConfiguration.Builder configuration = PNConfiguration
                 .builder(new UserId("camel-quarkus-integration-tests"), subscribeKey)
                 .publishKey(publishKey)
@@ -180,6 +202,6 @@ public class PubnubResource {
                             1000));
         }
 
-        return PubNub.create(configuration.build());
+        return configuration;
     }
 }
