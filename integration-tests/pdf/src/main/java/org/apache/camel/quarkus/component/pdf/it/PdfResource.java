@@ -16,10 +16,18 @@
  */
 package org.apache.camel.quarkus.component.pdf.it;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.security.KeyStore;
+import java.security.cert.X509Certificate;
 import java.util.List;
+import java.util.Map;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -37,6 +45,8 @@ import org.apache.camel.component.pdf.PdfHeaderConstants;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.encryption.AccessPermission;
+import org.apache.pdfbox.pdmodel.encryption.PublicKeyProtectionPolicy;
+import org.apache.pdfbox.pdmodel.encryption.PublicKeyRecipient;
 import org.apache.pdfbox.pdmodel.encryption.StandardDecryptionMaterial;
 import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy;
 import org.apache.pdfbox.pdmodel.graphics.color.PDColor;
@@ -48,6 +58,8 @@ import org.jboss.logging.Logger;
 public class PdfResource {
 
     private static final Logger LOG = Logger.getLogger(PdfResource.class);
+    private static final String KEYSTORE_PATH = "target/certs/pdf-keystore.p12";
+    private static final String KEYSTORE_PASSWORD = "secret";
 
     @Inject
     ProducerTemplate producerTemplate;
@@ -133,6 +145,50 @@ public class PdfResource {
                 String.class);
 
         return Response.ok().entity(result).build();
+    }
+
+    @Path("/encrypt/publicKey")
+    @POST
+    @Consumes(MediaType.TEXT_PLAIN)
+    @Produces(MediaType.APPLICATION_OCTET_STREAM)
+    public Response encryptPublicKey(String message) throws Exception {
+        KeyStore keyStore = KeyStore.getInstance("PKCS12");
+        try (InputStream in = new FileInputStream(KEYSTORE_PATH)) {
+            keyStore.load(in, KEYSTORE_PASSWORD.toCharArray());
+        }
+
+        PublicKeyRecipient recipient = new PublicKeyRecipient();
+        recipient.setPermission(AccessPermission.getOwnerAccessPermission());
+        recipient.setX509((X509Certificate) keyStore.getCertificate(keyStore.aliases().nextElement()));
+
+        PublicKeyProtectionPolicy policy = new PublicKeyProtectionPolicy();
+        policy.addRecipient(recipient);
+
+        byte[] emptyDocument = producerTemplate.requestBody(
+                "pdf:create?fontSize=6&pageSize=PAGE_SIZE_A5&font=COURIER", "", byte[].class);
+
+        byte[] document = producerTemplate.requestBodyAndHeaders(
+                "pdf:append?fontSize=6&pageSize=PAGE_SIZE_A5&font=COURIER",
+                message,
+                Map.of(PdfHeaderConstants.PDF_DOCUMENT_HEADER_NAME, Loader.loadPDF(emptyDocument),
+                        PdfHeaderConstants.PROTECTION_POLICY_HEADER_NAME, policy),
+                byte[].class);
+
+        return Response.ok().entity(document).build();
+    }
+
+    @Path("/decrypt/publicKey")
+    @POST
+    @Consumes(MediaType.APPLICATION_OCTET_STREAM)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String decryptPublicKey(byte[] rawDocument) throws Exception {
+        byte[] keyStoreBytes = Files.readAllBytes(Paths.get(KEYSTORE_PATH));
+        KeyStore keyStore = KeyStore.getInstance("PKCS12");
+        keyStore.load(new ByteArrayInputStream(keyStoreBytes), KEYSTORE_PASSWORD.toCharArray());
+        String alias = keyStore.aliases().nextElement();
+
+        PDDocument document = Loader.loadPDF(rawDocument, KEYSTORE_PASSWORD, new ByteArrayInputStream(keyStoreBytes), alias);
+        return producerTemplate.requestBody("pdf:extractText", document, String.class);
     }
 
     @Path("/merge")
