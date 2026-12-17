@@ -44,7 +44,7 @@ jobs:
             const branch = context.ref.replace(/^refs\/heads\//, '');
             const isMainBranch = branch === 'main';
 
-            const issueNumberRegex = new RegExp(`.*(?:fix(?:e[sd])?|(?:(?:resolve|close)[sd]?)):?\\s(?:https?:\\/\\/github\\.com\\/${owner}\\/${repo}\\/issues\\/|#)(\\d+)`, 'igm');
+            const issueNumberRegex = new RegExp(`\\b(?:fix(?:e[sd])?|(?:resolve|close)[sd]?):?\\s(?:https?:\\/\\/github\\.com\\/${owner}\\/${repo}\\/issues\\/|${owner}\\/${repo}#|#)(\\d+)`, 'ig');
             const findIssueNumbers = (text) => {
               const numbers = [];
               for (const match of (text || '').matchAll(issueNumberRegex)) {
