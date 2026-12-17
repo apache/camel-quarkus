@@ -444,8 +444,9 @@ public class CamelQuarkusTestSupport extends AbstractTestSupport
      * Override when using <a href="https://camel.apache.org/manual/advice-with.html">advice with</a> and return
      * <code>true</code>.
      * <p/>
-     * <b>Advice Cleanup:</b> AdviceWith modifications are automatically cleaned up between test methods. This ensures
-     * that advice applied in one test does not persist to subsequent tests, preventing interference between tests.
+     * <b>Advice Cleanup:</b> With the default per-method test lifecycle, AdviceWith changes to the top-level steps of a
+     * route are removed from the route definition only after each test method. Other changes, such as advice on steps
+     * nested in an EIP or a replaced route input, persist to subsequent tests. See the Camel Quarkus testing guide.
      * <p/>
      * <b>Fundamental Limitation:</b> In Camel Quarkus, the CamelContext is assembled at build time and shared across
      * all tests in a module. Unlike standalone Camel or Spring Boot (where the context can be manually started in each
@@ -616,7 +617,7 @@ public class CamelQuarkusTestSupport extends AbstractTestSupport
 
     /**
      * Restores routes to their original state by resetting outputs that were modified by AdviceWith.
-     * This is called after each test to ensure advice doesn't persist across tests.
+     * This is called after each test. Only the top-level outputs of the route definitions are restored.
      */
     void restoreOriginalRouteDefinitions() {
         if (originalRouteDefinitions == null) {
