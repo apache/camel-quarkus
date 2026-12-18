@@ -17,6 +17,8 @@
 package org.apache.camel.quarkus.component.solr.it;
 
 import java.net.URI;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -25,6 +27,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.apache.camel.FluentProducerTemplate;
@@ -39,9 +42,11 @@ public class SolrResource {
     @Inject
     FluentProducerTemplate fluentProducerTemplate;
 
-    @Consumes(MediaType.APPLICATION_JSON)
     @POST
-    public Response insert(Item item) throws Exception {
+    public Response insert(@QueryParam("id") String id, @QueryParam("category") List<String> categories) throws Exception {
+        Item item = new Item();
+        item.setId(id);
+        item.setCategories(categories.toArray(new String[0]));
         fluentProducerTemplate.to("direct:start")
                 .withBody(item)
                 .withHeader(SolrConstants.PARAM_OPERATION, SolrConstants.OPERATION_INSERT)
@@ -58,6 +63,21 @@ public class SolrResource {
                 .withHeader(SolrConstants.PARAM_QUERY_STRING, queryString)
                 .request(QueryResponse.class);
         return Response.ok(response.getResults()).build();
+    }
+
+    @Path("/beans")
+    @Consumes(MediaType.TEXT_PLAIN)
+    @Produces(MediaType.TEXT_PLAIN)
+    @GET
+    public String queryBeans(String queryString) {
+        QueryResponse response = fluentProducerTemplate.to("direct:start")
+                .withHeader(SolrConstants.PARAM_OPERATION, SolrConstants.OPERATION_QUERY)
+                .withHeader(SolrConstants.PARAM_QUERY_STRING, queryString)
+                .request(QueryResponse.class);
+        return response.getBeans(Item.class)
+                .stream()
+                .map(item -> item.getId() + ":" + String.join(",", item.getCategories()))
+                .collect(Collectors.joining("\n"));
     }
 
     @Consumes(MediaType.TEXT_PLAIN)
