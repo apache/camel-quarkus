@@ -137,6 +137,17 @@ public class SshResource {
         return result;
     }
 
+    @Path("/hostConfigAlias")
+    @POST
+    @Consumes(MediaType.TEXT_PLAIN)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String sendToHostConfigAlias(String command) {
+        return producerTemplate.requestBody(
+                String.format("ssh:ssh-config-alias:%s?username=%s&password=%s", port, username, password),
+                command,
+                String.class);
+    }
+
     @Path("/sendToDirect/{direct}")
     @POST
     public String sendToDirect(@PathParam("direct") String direct, String body) throws Exception {
