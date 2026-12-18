@@ -16,8 +16,42 @@
  */
 package org.apache.camel.quarkus.component.mina.sftp.it;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusIntegrationTest;
+import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
+import org.junit.jupiter.api.Test;
+
+import static org.hamcrest.CoreMatchers.is;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @QuarkusIntegrationTest
+@QuarkusTestResource(value = UserHomeTestResource.class, restrictToAnnotatedClass = true)
 class MinaSftpIT extends MinaSftpTest {
+
+    // Native only: the default known_hosts location must follow the runtime user.home, not the one of the image build
+    @Test
+    void testUserKnownHostsFile() {
+        RestAssured.given()
+                .contentType(ContentType.TEXT)
+                .body("User known_hosts test")
+                .post("/mina-sftp/knownHosts/autoCreate/known-hosts.txt")
+                .then()
+                .statusCode(201);
+
+        Path knownHosts = UserHomeTestResource.USER_HOME.resolve(".ssh/known_hosts");
+        assertTrue(Files.isRegularFile(knownHosts), knownHosts + " was not created");
+
+        RestAssured.get("/mina-sftp/knownHosts/strict/known-hosts.txt")
+                .then()
+                .statusCode(200)
+                .body(is("User known_hosts test"));
+
+        RestAssured.delete("/mina-sftp/delete/known-hosts.txt")
+                .then()
+                .statusCode(204);
+    }
 }
