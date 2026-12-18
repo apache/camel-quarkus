@@ -42,7 +42,8 @@ public class DoclingRoutes extends RouteBuilder {
         // Route to extract metadata from document
         from("direct:extractMetadata")
                 .to("docling:convert?allowFilePathSource=true&operation=EXTRACT_METADATA&contentInBody=true")
-                .log("Extracted metadata: ${body}");
+                .log("Extracted metadata: ${body}")
+                .marshal().json();
 
         // Route to convert document to JSON
         from("direct:convertToJson")
@@ -67,8 +68,15 @@ public class DoclingRoutes extends RouteBuilder {
         from("direct:convertToJsonWithCLI")
                 .to("docling:convert?allowFilePathSource=true&operation=CONVERT_TO_JSON&contentInBody=true&useDoclingServe=false");
 
+        from("direct:checkConversionStatus")
+                .to("docling:convert?allowFilePathSource=true&operation=SUBMIT_ASYNC_CONVERSION&contentInBody=true")
+                .to("docling:convert?operation=CHECK_CONVERSION_STATUS")
+                .log("Conversion status: ${body}")
+                .marshal().json();
+
         from("direct:batch-markdown")
                 .to("docling:convert?allowFilePathSource=true&operation=BATCH_CONVERT_TO_MARKDOWN&batchSize=10&batchParallelism=4&contentInBody=true")
-                .log("Converted in batch to Markdown: ${body}");
+                .log("Converted in batch to Markdown: ${body}")
+                .marshal().json();
     }
 }

@@ -33,9 +33,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.emptyOrNullString;
 import static org.hamcrest.Matchers.emptyString;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.oneOf;
 import static org.hamcrest.core.IsEqual.equalTo;
 import static org.hamcrest.core.StringStartsWith.startsWith;
 
@@ -197,6 +199,19 @@ class DoclingTest {
                 .then()
                 .statusCode(200)
                 .body(not(emptyString()));
+    }
+
+    @Test
+    void checkConversionStatus() {
+        RestAssured.given()
+                .contentType(ContentType.TEXT)
+                .body("# Status Test\nThis is a test for checking the conversion status.")
+                .when()
+                .post("/docling/async/status")
+                .then()
+                .statusCode(200)
+                .body("taskId", not(emptyOrNullString()))
+                .body("status", oneOf("PENDING", "IN_PROGRESS", "COMPLETED"));
     }
 
     @Test

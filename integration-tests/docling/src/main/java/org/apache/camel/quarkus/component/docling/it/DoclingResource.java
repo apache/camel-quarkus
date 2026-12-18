@@ -25,7 +25,6 @@ import java.nio.file.StandardCopyOption;
 import java.util.List;
 
 import ai.docling.core.DoclingDocument;
-import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -38,13 +37,10 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.apache.camel.CamelContext;
 import org.apache.camel.ProducerTemplate;
-import org.apache.camel.component.docling.BatchProcessingResults;
-import org.apache.camel.component.docling.DocumentMetadata;
 import org.jboss.logging.Logger;
 
 @Path("/docling")
 @ApplicationScoped
-@RegisterForReflection(targets = DocumentMetadata.class, methods = true)
 public class DoclingResource {
 
     private static final Logger LOG = Logger.getLogger(DoclingResource.class);
@@ -150,12 +146,12 @@ public class DoclingResource {
     @POST
     @Consumes(MediaType.TEXT_PLAIN)
     @Produces(MediaType.APPLICATION_JSON)
-    public DocumentMetadata extractMetadata(String documentContent) throws IOException {
+    public String extractMetadata(String documentContent) throws IOException {
         var tempFile = Paths.get(System.getProperty("java.io.tmpdir"), "docling-test.md");
         Files.writeString(tempFile, documentContent);
         try {
             return producerTemplate.requestBody("direct:extractMetadata", tempFile.toString(),
-                    DocumentMetadata.class);
+                    String.class);
         } finally {
             Files.deleteIfExists(tempFile);
         }
@@ -164,13 +160,13 @@ public class DoclingResource {
     @Path("/metadata/extract/pdf")
     @POST
     @Produces(MediaType.APPLICATION_JSON)
-    public DocumentMetadata extractMetadataFromPdf() throws IOException {
+    public String extractMetadataFromPdf() throws IOException {
         try (InputStream is = getClass().getClassLoader().getResourceAsStream("multi_page.pdf")) {
             var tempFile = Paths.get(System.getProperty("java.io.tmpdir"), "docling-test.pdf");
             Files.copy(is, tempFile.toAbsolutePath(), StandardCopyOption.REPLACE_EXISTING);
             try {
                 return producerTemplate.requestBody("direct:extractMetadata", tempFile.toString(),
-                        DocumentMetadata.class);
+                        String.class);
             } finally {
                 Files.deleteIfExists(tempFile);
             }
@@ -186,15 +182,29 @@ public class DoclingResource {
                 DoclingDocument.class);
     }
 
+    @Path("/async/status")
+    @POST
+    @Consumes(MediaType.TEXT_PLAIN)
+    @Produces(MediaType.APPLICATION_JSON)
+    public String checkConversionStatus(String documentContent) throws IOException {
+        var tempFile = Paths.get(System.getProperty("java.io.tmpdir"), "docling-status-test.md");
+        Files.writeString(tempFile, documentContent);
+        try {
+            return producerTemplate.requestBody("direct:checkConversionStatus", tempFile.toString(), String.class);
+        } finally {
+            Files.deleteIfExists(tempFile);
+        }
+    }
+
     @Path("/batch/convert/markdown")
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public BatchProcessingResults convertBatchToMarkdown(List<String> filePaths) {
+    public String convertBatchToMarkdown(List<String> filePaths) {
         return producerTemplate.requestBody(
                 "direct:batch-markdown",
                 filePaths,
-                BatchProcessingResults.class);
+                String.class);
     }
 
     private Response convert(String documentContent, String endpointUri, String logErrorMessage) throws IOException {
