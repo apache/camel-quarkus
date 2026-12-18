@@ -16,6 +16,7 @@
  */
 package org.apache.camel.quarkus.component.freemarker.it;
 
+import freemarker.cache.ClassTemplateLoader;
 import freemarker.template.Configuration;
 import freemarker.template.TemplateModelException;
 import io.smallrye.common.annotation.Identifier;
@@ -28,7 +29,9 @@ public class FreemarkerProducers {
     @ApplicationScoped
     @Identifier("customFreemarkerConfig")
     Configuration customFreemarkerConfig() throws TemplateModelException {
-        Configuration configuration = new Configuration(Configuration.VERSION_2_3_34);
+        Configuration configuration = new Configuration(Configuration.VERSION_2_3_35);
+        configuration.setTemplateLoader(
+                new ClassTemplateLoader(Thread.currentThread().getContextClassLoader(), "custom-configuration"));
         configuration.setSharedVariable("greeting", "Hello from the custom configuration");
         return configuration;
     }

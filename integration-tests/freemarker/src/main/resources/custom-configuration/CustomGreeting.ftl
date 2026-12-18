@@ -16,4 +16,4 @@
     limitations under the License.
 
 -->
-I am a ${body} whose color is ${headers.color}. I cost ${exchange.properties.price}.
+${greeting}, ${body}!

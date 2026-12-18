@@ -99,10 +99,14 @@ To replace the `Configuration` bean provided by Quarkiverse Freemarker for all `
 To use a custom `Configuration` for some endpoints only, give the bean an `@Identifier` qualifier, and reference it by name with the `configuration` endpoint option.
 A bean annotated with `@Named` alone also has the `@Default` qualifier, and would replace the Quarkiverse Freemarker `Configuration` for all endpoints.
 
+The `quarkus.freemarker.*` properties do not apply to a custom `Configuration`.
+Set its template loader yourself, and embed the templates it loads in the native executable with the `quarkus.native.resources.includes` property, unless they are matched by `quarkus.freemarker.includes`.
+
 [source,java]
 ----
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
+import freemarker.cache.ClassTemplateLoader;
 import freemarker.template.Configuration;
 import io.smallrye.common.annotation.Identifier;
 import org.apache.camel.builder.RouteBuilder;
@@ -114,7 +118,9 @@ public class MyRoutes extends RouteBuilder {
     @ApplicationScoped
     @Identifier("myFreemarkerConfig")
     Configuration produceFreemarkerConfig() {
-        Configuration result = new Configuration(Configuration.VERSION_2_3_34);
+        // Use the Configuration.VERSION_* constant appropriate for your FreeMarker version
+        Configuration result = new Configuration(Configuration.VERSION_2_3_35);
+        result.setTemplateLoader(new ClassTemplateLoader(Thread.currentThread().getContextClassLoader(), "freemarker/templates"));
         ...
         return result;
     }

@@ -126,11 +126,7 @@ public class FreemarkerResource {
     @Consumes(MediaType.TEXT_PLAIN)
     @Produces(MediaType.TEXT_PLAIN)
     public String customConfiguration(String body) {
-        return producerTemplate.requestBodyAndHeader(
-                "freemarker:dummy?configuration=#customFreemarkerConfig&allowTemplateFromHeader=true",
-                body,
-                FreemarkerConstants.FREEMARKER_TEMPLATE,
-                "${greeting}, ${body}!",
+        return producerTemplate.requestBody("freemarker:CustomGreeting.ftl?configuration=#customFreemarkerConfig", body,
                 String.class);
     }
 
