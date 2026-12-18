@@ -2,7 +2,15 @@
   "name" : "now_v1_table_incident_c1a5b0e1db4020505b022ad94b961900",
   "request" : {
     "urlPath" : "/now/v1/table/incident/c1a5b0e1db4020505b022ad94b961900",
-    "method" : "GET"
+    "method" : "GET",
+    "queryParameters" : {
+      "sysparm_exclude_reference_link" : {
+        "equalTo" : "true"
+      },
+      "sysparm_fields" : {
+        "equalTo" : "number,sys_id"
+      }
+    }
   },
   "response" : {
     "status" : 200,
