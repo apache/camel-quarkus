@@ -386,6 +386,21 @@ Produced when the auto-detected default `RetrievalAugmentor` is registered, so t
 a|None
 |===
 
+== LangChain4j Ingest
+
+[width="100%",cols="50,50",options="header"]
+|===
+| Class name | Attributes
+
+a|https://github.com/apache/camel-quarkus/blob/main/extensions/langchain4j-ingest/deployment/src/main/java/org/apache/camel/quarkus/component/langchain4j/ingest/deployment/IngestBuilderMethodBuildItem.java[`org.apache.camel.quarkus.component.langchain4j.ingest.deployment.IngestBuilderMethodBuildItem`,window=_blank]
+
+An `@Ingest` method that passed build-time validation, carried from discovery to the creation of its ArC
+invoker, which needs the beans registered and so cannot run in the discovery step.
+a|`String name`
+
+`MethodInfo method`
+|===
+
 == MapStruct
 
 [width="100%",cols="50,50",options="header"]

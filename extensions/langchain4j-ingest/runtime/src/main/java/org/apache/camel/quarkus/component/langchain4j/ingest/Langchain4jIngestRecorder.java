@@ -23,17 +23,23 @@ import io.quarkus.arc.Arc;
 import io.quarkus.arc.ArcContainer;
 import io.quarkus.runtime.RuntimeValue;
 import io.quarkus.runtime.annotations.Recorder;
+import jakarta.enterprise.invoke.Invoker;
 import org.apache.camel.CamelContext;
 
 @Recorder
 public class Langchain4jIngestRecorder {
 
-    /** @param flatEntries triples: name, class name, method name */
-    public RuntimeValue<IngestBuilderPipelines> createBuilderPipelines(List<String> flatEntries) {
-        List<IngestBuilderPipelines.Entry> entries = new ArrayList<>(flatEntries.size() / 3);
-        for (int i = 0; i < flatEntries.size(); i += 3) {
+    /**
+     * @param flatEntries triples: name, class name, method name
+     * @param invokers    the ArC invoker generated for each method, in the same order
+     */
+    public RuntimeValue<IngestBuilderPipelines> createBuilderPipelines(List<String> flatEntries,
+            List<RuntimeValue<Invoker<Object, Object>>> invokers) {
+        List<IngestBuilderPipelines.Entry> entries = new ArrayList<>(invokers.size());
+        for (int i = 0; i < invokers.size(); i++) {
             entries.add(new IngestBuilderPipelines.Entry(
-                    flatEntries.get(i), flatEntries.get(i + 1), flatEntries.get(i + 2)));
+                    flatEntries.get(i * 3), flatEntries.get(i * 3 + 1), flatEntries.get(i * 3 + 2),
+                    invokers.get(i).getValue()));
         }
         return new RuntimeValue<>(new IngestBuilderPipelines(entries));
     }

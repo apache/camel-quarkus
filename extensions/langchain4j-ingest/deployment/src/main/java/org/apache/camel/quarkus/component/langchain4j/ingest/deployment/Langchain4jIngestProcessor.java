@@ -18,6 +18,7 @@ package org.apache.camel.quarkus.component.langchain4j.ingest.deployment;
 
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -25,9 +26,16 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
+import io.quarkus.arc.deployment.BeanArchiveIndexBuildItem;
+import io.quarkus.arc.deployment.BeanDiscoveryFinishedBuildItem;
+import io.quarkus.arc.deployment.InvokerFactoryBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeansRuntimeInitBuildItem;
 import io.quarkus.arc.deployment.ValidationPhaseBuildItem.ValidationErrorBuildItem;
+import io.quarkus.arc.processor.BeanInfo;
+import io.quarkus.arc.processor.BeanResolver;
+import io.quarkus.arc.processor.DotNames;
+import io.quarkus.arc.processor.InvokerInfo;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.annotations.Consume;
@@ -38,11 +46,16 @@ import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.NativeImageResourceBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
+import io.quarkus.deployment.recording.RecorderContext;
+import io.quarkus.runtime.RuntimeValue;
 import io.quarkus.runtime.configuration.ConfigurationException;
+import jakarta.enterprise.inject.AmbiguousResolutionException;
+import jakarta.enterprise.invoke.Invoker;
 import jakarta.inject.Singleton;
 import org.apache.camel.quarkus.component.langchain4j.ingest.Ingest;
 import org.apache.camel.quarkus.component.langchain4j.ingest.IngestBuildTimeConfig;
 import org.apache.camel.quarkus.component.langchain4j.ingest.IngestBuilderPipelines;
+import org.apache.camel.quarkus.component.langchain4j.ingest.IngestMethodFailure;
 import org.apache.camel.quarkus.component.langchain4j.ingest.IngestPipeline;
 import org.apache.camel.quarkus.component.langchain4j.ingest.IngestRoutes;
 import org.apache.camel.quarkus.component.langchain4j.ingest.Langchain4jIngestRecorder;
@@ -54,10 +67,17 @@ import org.apache.camel.quarkus.core.deployment.util.PathFilter;
 import org.apache.camel.util.URISupport;
 import org.jboss.jandex.AnnotationInstance;
 import org.jboss.jandex.AnnotationTarget;
+import org.jboss.jandex.ClassInfo;
+import org.jboss.jandex.ClassType;
 import org.jboss.jandex.DotName;
+import org.jboss.jandex.IndexView;
 import org.jboss.jandex.MethodInfo;
 
 class Langchain4jIngestProcessor {
+
+    // an empty qualifier set would match beans of any qualifier
+    private static final AnnotationInstance DEFAULT_QUALIFIER = AnnotationInstance.create(DotNames.DEFAULT, null,
+            List.of());
 
     private static final String FEATURE = "camel-langchain4j-ingest";
 
@@ -110,26 +130,26 @@ class Langchain4jIngestProcessor {
 
     /**
      * Discovers {@code @Ingest} builder methods: validated here (name charset, return type, no
-     * parameters, unique names, no collision with configuration-declared pipelines), invoked reflectively once
-     * at startup. Violations are reported as {@link ValidationErrorBuildItem}s — the channel every
-     * build-time check of this extension uses, so dev and test mode see them too, and all of them
-     * at once.
+     * parameters, unique names, no collision with configuration-declared pipelines). Violations are
+     * reported as {@link ValidationErrorBuildItem}s — the channel every build-time check of this
+     * extension uses, so dev and test mode see them too, and all of them at once.
+     *
+     * <p>
+     * The methods that pass are carried to {@link #createBuilderPipelineInvokers} as build items:
+     * generating their invokers needs the beans registered, which this step, by adding the declaring
+     * classes as beans, is still deciding.
      */
     @BuildStep
-    @Record(ExecutionTime.STATIC_INIT)
     void discoverBuilderPipelines(
             CombinedIndexBuildItem combinedIndex,
             IngestBuildTimeConfig config,
-            Langchain4jIngestRecorder recorder,
             BuildProducer<AdditionalBeanBuildItem> beans,
-            BuildProducer<ReflectiveClassBuildItem> reflectiveClasses,
-            BuildProducer<SyntheticBeanBuildItem> syntheticBeans,
+            BuildProducer<IngestBuilderMethodBuildItem> builderMethods,
             BuildProducer<ValidationErrorBuildItem> validationErrors) {
 
         DotName ingestAnnotation = DotName.createSimple(Ingest.class.getName());
         DotName pipelineType = DotName.createSimple(IngestPipeline.class.getName());
 
-        List<String> flatEntries = new ArrayList<>();
         Set<String> names = new HashSet<>();
         Set<String> beanClasses = new HashSet<>();
 
@@ -178,6 +198,13 @@ class Langchain4jIngestProcessor {
                         "@Ingest method " + location + " must not be final, nor declared on a final class")));
                 continue;
             }
+            // the invoker targets the method as declared on the bean class hierarchy, which an
+            // interface default method is not part of
+            if (Modifier.isInterface(method.declaringClass().flags())) {
+                validationErrors.produce(new ValidationErrorBuildItem(new ConfigurationException(
+                        "@Ingest method " + location + " must not be declared on an interface")));
+                continue;
+            }
             if (!names.add(name) || config.pipelines().containsKey(name)) {
                 validationErrors.produce(new ValidationErrorBuildItem(new ConfigurationException(
                         "Ingestion pipeline '" + name + "' is declared more than once "
@@ -185,9 +212,7 @@ class Langchain4jIngestProcessor {
                 continue;
             }
 
-            flatEntries.add(name);
-            flatEntries.add(method.declaringClass().name().toString());
-            flatEntries.add(method.name());
+            builderMethods.produce(new IngestBuilderMethodBuildItem(name, method));
             beanClasses.add(method.declaringClass().name().toString());
         }
 
@@ -196,16 +221,125 @@ class Langchain4jIngestProcessor {
                     .addBeanClasses(beanClasses.toArray(new String[0]))
                     .setUnremovable()
                     .build());
-            reflectiveClasses.produce(ReflectiveClassBuildItem.builder(beanClasses.toArray(new String[0]))
-                    .methods()
-                    .build());
+        }
+    }
+
+    /**
+     * One ArC invoker per {@code @Ingest} method, so the method is called without reflection and a
+     * {@code @Dependent} declaring bean is destroyed after the call.
+     *
+     * <p>
+     * The invoker targets the bean a {@code @Default} lookup of the declaring class resolves, an
+     * enabled alternative such as a test {@code @Mock} subclass included. A
+     * declaring class with no such bean, or with several, fails the build; so does one whose bean
+     * comes from a producer, as an invoker needs a class bean.
+     */
+    @BuildStep
+    @Record(ExecutionTime.RUNTIME_INIT)
+    void createBuilderPipelineInvokers(
+            BeanDiscoveryFinishedBuildItem beanDiscovery,
+            BeanArchiveIndexBuildItem beanArchiveIndex,
+            InvokerFactoryBuildItem invokerFactory,
+            List<IngestBuilderMethodBuildItem> builderMethods,
+            Langchain4jIngestRecorder recorder,
+            RecorderContext recorderContext,
+            BuildProducer<SyntheticBeanBuildItem> syntheticBeans,
+            BuildProducer<ValidationErrorBuildItem> validationErrors) {
+
+        List<String> flatEntries = new ArrayList<>(builderMethods.size() * 3);
+        List<RuntimeValue<Invoker<Object, Object>>> invokers = new ArrayList<>(builderMethods.size());
+        // resolved once per declaring class, so a class with several methods reports one error
+        Map<DotName, BeanInfo> resolvedBeans = new HashMap<>();
+        Set<DotName> failedClasses = new HashSet<>();
+        for (IngestBuilderMethodBuildItem builderMethod : builderMethods) {
+            MethodInfo method = builderMethod.getMethod();
+            DotName className = method.declaringClass().name();
+            if (failedClasses.contains(className)) {
+                continue;
+            }
+            BeanInfo bean = resolvedBeans.get(className);
+            if (bean == null) {
+                List<BeanInfo> beans = defaultBeans(beanDiscovery, className);
+                if (beans.size() != 1) {
+                    List<String> described = beans.stream().map(Langchain4jIngestProcessor::describe).sorted().toList();
+                    validationErrors.produce(new ValidationErrorBuildItem(new ConfigurationException(
+                            "@Ingest method of " + className + " must be declared on a class with exactly one @Default "
+                                    + "CDI bean, but " + (described.isEmpty() ? "none resolves"
+                                            : described.size() + " resolve: " + described)
+                                    + ". Remove custom qualifiers from the class, or declare the method on the bean "
+                                    + "that resolves alone.")));
+                    failedClasses.add(className);
+                    continue;
+                }
+                if (!beans.get(0).isClassBean()) {
+                    validationErrors.produce(new ValidationErrorBuildItem(new ConfigurationException(
+                            "@Ingest method of " + className + " must be declared on a class bean, but its @Default bean is "
+                                    + describe(beans.get(0)) + ". Declare the method on the class of a bean that "
+                                    + "resolves with @Default.")));
+                    failedClasses.add(className);
+                    continue;
+                }
+                bean = beans.get(0);
+                resolvedBeans.put(className, bean);
+            }
+            InvokerInfo invoker = invokerFactory
+                    .createInvoker(bean, beanArchiveMethod(beanArchiveIndex.getIndex(), bean, method))
+                    .withInstanceLookup()
+                    .withExceptionTransformer(IngestMethodFailure.class, "wrap")
+                    .build();
+            flatEntries.add(builderMethod.getName());
+            flatEntries.add(method.declaringClass().name().toString());
+            flatEntries.add(method.name());
+            // getClassName() is deprecated for removal; the recorder needs the binary name of the class descriptor
+            String descriptor = invoker.getClassDesc().descriptorString();
+            invokers.add(recorderContext.newInstance(descriptor.substring(1, descriptor.length() - 1).replace('/', '.')));
         }
 
         syntheticBeans.produce(SyntheticBeanBuildItem.configure(IngestBuilderPipelines.class)
                 .scope(Singleton.class)
                 .unremovable()
-                .runtimeValue(recorder.createBuilderPipelines(flatEntries))
+                .setRuntimeInit()
+                .runtimeValue(recorder.createBuilderPipelines(flatEntries, invokers))
                 .done());
+    }
+
+    /**
+     * The beans a {@code @Default} lookup of the class resolves, with the CDI ambiguity rules
+     * applied: one bean when the lookup resolves; otherwise none, or every candidate when the
+     * ambiguity remains.
+     */
+    private static List<BeanInfo> defaultBeans(BeanDiscoveryFinishedBuildItem beanDiscovery, DotName className) {
+        BeanResolver resolver = beanDiscovery.getBeanResolver();
+        Set<BeanInfo> beans = resolver.resolveBeans(ClassType.create(className), DEFAULT_QUALIFIER);
+        if (beans.size() > 1) {
+            try {
+                return List.of(resolver.resolveAmbiguity(beans));
+            } catch (AmbiguousResolutionException e) {
+                // reported with the candidates
+            }
+        }
+        return List.copyOf(beans);
+    }
+
+    /**
+     * The method as the bean archive index holds it, found from the bean class up: ArC matches the
+     * target method of an invoker against that index by identity, and the combined index may hold
+     * another copy of the class.
+     */
+    private static MethodInfo beanArchiveMethod(IndexView index, BeanInfo bean, MethodInfo method) {
+        ClassInfo clazz = bean.getImplClazz();
+        while (clazz != null) {
+            if (clazz.name().equals(method.declaringClass().name())) {
+                MethodInfo found = clazz.method(method.name(), method.parameterTypes());
+                return found != null ? found : method;
+            }
+            clazz = clazz.superName() != null ? index.getClassByName(clazz.superName()) : null;
+        }
+        return method;
+    }
+
+    private static String describe(BeanInfo bean) {
+        return bean.getBeanClass() != null ? bean.getBeanClass().toString() : bean.getIdentifier();
     }
 
     /**

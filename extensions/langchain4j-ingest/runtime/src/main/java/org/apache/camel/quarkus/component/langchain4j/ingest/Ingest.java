@@ -38,9 +38,11 @@ import java.lang.annotation.Target;
  * {@code ftp} and some 300 more — so a source is written with the component's own typed options
  * rather than a URI string, and with nothing to import.
  *
- * The annotated method must be declared on a CDI bean, return {@link IngestPipeline}, take no
- * parameters and be side-effect free: it runs exactly once, at startup. Pipeline names must not
- * collide with configuration-declared pipelines.
+ * The annotated method must return {@link IngestPipeline}, take no parameters and be side-effect
+ * free: it runs exactly once, at startup. It must not be private, static or final, nor a default
+ * method of an interface, and its declaring class must resolve to exactly one {@code @Default}
+ * class bean, not a producer. Pipeline names must not collide with configuration-declared
+ * pipelines.
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.METHOD)
