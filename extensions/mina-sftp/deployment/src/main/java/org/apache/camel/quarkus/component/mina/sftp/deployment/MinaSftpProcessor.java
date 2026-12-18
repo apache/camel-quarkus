@@ -49,6 +49,10 @@ class MinaSftpProcessor {
         runtimeInitializedClass
                 .produce(
                         new RuntimeInitializedClassBuildItem("org.apache.camel.component.file.remote.mina.MinaSftpOperations"));
+        // MinaSftpServerKeyVerifier resolves the default known_hosts path from user.home in a static field
+        runtimeInitializedClass
+                .produce(new RuntimeInitializedClassBuildItem(
+                        "org.apache.camel.component.file.remote.mina.MinaSftpServerKeyVerifier"));
     }
 
 }
