@@ -16,13 +16,10 @@
  */
 package org.apache.camel.quarkus.component.protobuf.it;
 
-import io.quarkus.runtime.annotations.RegisterForReflection;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.dataformat.protobuf.ProtobufDataFormat;
 import org.apache.camel.quarkus.component.protobuf.it.model.AddressBookProtos.Person;
 
-@RegisterForReflection(targets = {
-        org.apache.camel.quarkus.component.protobuf.it.model.AddressBookProtos.Person.Builder.class })
 public class ProtobufRoute extends RouteBuilder {
 
     @Override
