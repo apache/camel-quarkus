@@ -84,4 +84,29 @@ class FreemarkerTest {
                 .body(equalTo("Hi Claus how are you? Its a nice day.\nGive my regards to the family Ibsen."));
     }
 
+    @Test
+    public void customConfiguration() {
+        RestAssured.given()
+                .contentType(ContentType.TEXT)
+                .accept(ContentType.TEXT)
+                .body("Kermit")
+                .post("/freemarker/customConfiguration")
+                .then()
+                .statusCode(200)
+                .body(equalTo("Hello from the custom configuration, Kermit!"));
+    }
+
+    @Test
+    public void classpathScheme() {
+        // classpath-scheme/Greeting.ftl is outside quarkus.freemarker.includes and is embedded in the native image
+        // through quarkus.native.resources.includes
+        RestAssured.given()
+                .contentType(ContentType.TEXT)
+                .accept(ContentType.TEXT)
+                .body("Kermit")
+                .post("/freemarker/classpathScheme")
+                .then()
+                .statusCode(200)
+                .body(equalTo("Hello Kermit from the classpath!"));
+    }
 }
