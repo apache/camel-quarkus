@@ -28,6 +28,15 @@ public class MyBatisRoute extends RouteBuilder {
         from("direct:selectOne")
                 .to("mybatis:selectAccountById?statementType=SelectOne");
 
+        from("direct:selectOneBean-AccountService")
+                .to("mybatis-bean:AccountService:selectBeanAccountById");
+
+        from("direct:selectOneBean-AccountServiceChild")
+                .to("mybatis-bean:AccountServiceChild:selectBeanAccountById");
+
+        from("direct:selectOneBean-AccountMapper")
+                .to("mybatis-bean:AccountMapper:selectMapperAccountById");
+
         from("direct:selectList")
                 .to("mybatis:selectAllAccounts?statementType=SelectList");
 
