@@ -27,6 +27,7 @@ import io.quarkus.deployment.annotations.ExecutionTime;
 import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.GeneratedClassBuildItem;
+import io.quarkus.deployment.builditem.NativeImageFeatureBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
 import io.quarkus.deployment.pkg.builditem.CurateOutcomeBuildItem;
 import io.quarkus.deployment.pkg.steps.NativeOrNativeSourcesBuild;
@@ -37,6 +38,7 @@ import org.apache.camel.language.groovy.GroovyLanguage;
 import org.apache.camel.quarkus.component.groovy.runtime.GroovyExpressionRecorder;
 import org.apache.camel.quarkus.component.groovy.runtime.GroovyRecorder;
 import org.apache.camel.quarkus.component.groovy.runtime.GroovyStaticScript;
+import org.apache.camel.quarkus.component.groovy.runtime.graal.GroovySystemInitFeature;
 import org.apache.camel.quarkus.core.deployment.spi.CamelBeanBuildItem;
 import org.apache.camel.quarkus.core.deployment.spi.CamelContextBuildItem;
 import org.apache.camel.quarkus.support.language.deployment.ExpressionBuildItem;
@@ -69,6 +71,11 @@ class GroovyProcessor {
     @BuildStep
     FeatureBuildItem feature() {
         return new FeatureBuildItem(FEATURE);
+    }
+
+    @BuildStep
+    NativeImageFeatureBuildItem groovySystemInitFeature() {
+        return new NativeImageFeatureBuildItem(GroovySystemInitFeature.class);
     }
 
     @Record(ExecutionTime.STATIC_INIT)
