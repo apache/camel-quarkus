@@ -93,6 +93,12 @@
                         <goals>
                             <goal>test-jar</goal>
                         </goals>
+                        <configuration>
+                            <excludes>
+                                <!-- Intentionally invalid @CamelQuarkusTest fixtures, which fail the build when the test-jar is used as a dependency (e.g. in the Quarkus Platform) -->
+                                <exclude>org/apache/camel/quarkus/test/internal/**</exclude>
+                            </excludes>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>

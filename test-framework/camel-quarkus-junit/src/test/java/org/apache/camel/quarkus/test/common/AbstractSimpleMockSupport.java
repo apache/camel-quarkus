@@ -26,7 +26,7 @@ import org.apache.camel.quarkus.test.CamelQuarkusTestSupport;
 import org.junit.jupiter.api.Test;
 
 @QuarkusTest
-public abstract class AbstractSimpleMockTest extends CamelQuarkusTestSupport {
+public abstract class AbstractSimpleMockSupport extends CamelQuarkusTestSupport {
 
     @Produce("direct:start")
     protected ProducerTemplate template;
@@ -34,7 +34,7 @@ public abstract class AbstractSimpleMockTest extends CamelQuarkusTestSupport {
     private String msgToSend;
     private String msgToExpect;
 
-    public AbstractSimpleMockTest(String msgToSend, String msgToExpect) {
+    public AbstractSimpleMockSupport(String msgToSend, String msgToExpect) {
         this.msgToSend = msgToSend;
         this.msgToExpect = msgToExpect;
     }
