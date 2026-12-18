@@ -91,16 +91,16 @@ public class ServicenowResource {
         headers.put(ServiceNowConstants.API_VERSION, "v1");
         headers.put(ServiceNowConstants.ACTION, ServiceNowConstants.ACTION_CREATE);
         headers.put(ServiceNowConstants.REQUEST_MODEL, Incident.class);
-        headers.put(ServiceNowConstants.RESPONSE_MODEL, JsonNode.class);
+        headers.put(ServiceNowConstants.RESPONSE_MODEL, IncidentSummary.class);
         headers.put(ServiceNowConstants.RETRIEVE_TARGET_RECORD, true);
         headers.put(ServiceNowParams.PARAM_TABLE_NAME.getHeader(), "u_imp_incident");
 
         Incident incident = new Incident();
         incident.setDescription(message);
 
-        final JsonNode response = producerTemplate.requestBodyAndHeaders(
-                "servicenow:" + instance, incident, headers, JsonNode.class);
-        return response.findPath("number").stringValue();
+        final IncidentSummary response = producerTemplate.requestBodyAndHeaders(
+                "servicenow:" + instance, incident, headers, IncidentSummary.class);
+        return response.getNumber();
     }
 
     @Path("/get")

@@ -50,7 +50,8 @@ class ServicenowProcessor {
         IndexView index = combinedIndex.getIndex();
 
         // Get candidate DTOs annotated with ServiceNowSysParm
-        String[] serviceNowDtos = index.getAnnotations(DotName.createSimple(ServiceNowSysParm.class.getName()))
+        String[] serviceNowDtos = index
+                .getAnnotationsWithRepeatable(DotName.createSimple(ServiceNowSysParm.class.getName()), index)
                 .stream()
                 .map(AnnotationInstance::target)
                 .filter(annotationTarget -> annotationTarget.kind().equals(AnnotationTarget.Kind.CLASS))
@@ -58,6 +59,7 @@ class ServicenowProcessor {
                 .filter(CamelSupport::isConcrete)
                 .filter(CamelSupport::isPublic)
                 .map(classInfo -> classInfo.name().toString())
+                .distinct()
                 .toArray(String[]::new);
 
         reflectiveClass.produce(ReflectiveClassBuildItem.builder(serviceNowDtos).fields().methods().build());
