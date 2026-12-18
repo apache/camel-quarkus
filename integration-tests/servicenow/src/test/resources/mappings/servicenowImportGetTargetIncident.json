@@ -1,0 +1,14 @@
+{
+  "name" : "now_v1_table_incident_c1a5b0e1db4020505b022ad94b961900",
+  "request" : {
+    "urlPath" : "/now/v1/table/incident/c1a5b0e1db4020505b022ad94b961900",
+    "method" : "GET"
+  },
+  "response" : {
+    "status" : 200,
+    "body" : "{\"result\":{\"number\":\"INC0011412\",\"description\":\"Imported incident\",\"sys_id\":\"c1a5b0e1db4020505b022ad94b961900\",\"sys_class_name\":\"incident\"}}",
+    "headers" : {
+      "Content-Type" : "application/json;charset=UTF-8"
+    }
+  }
+}

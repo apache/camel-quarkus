@@ -1,0 +1,18 @@
+{
+  "name" : "now_v1_import_u_imp_incident",
+  "request" : {
+    "urlPath" : "/now/v1/import/u_imp_incident",
+    "method" : "POST",
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\"description\":\"Imported incident\"}",
+      "ignoreExtraElements" : true
+    } ]
+  },
+  "response" : {
+    "status" : 201,
+    "body" : "{\"import_set\":\"ISET0010001\",\"staging_table\":\"u_imp_incident\",\"result\":[{\"transform_map\":\"Incident import\",\"table\":\"incident\",\"display_name\":\"number\",\"display_value\":\"INC0011412\",\"record_link\":\"https://fake.service-now.com/api/now/table/incident/c1a5b0e1db4020505b022ad94b961900\",\"status\":\"inserted\",\"sys_id\":\"c1a5b0e1db4020505b022ad94b961900\"}]}",
+    "headers" : {
+      "Content-Type" : "application/json;charset=UTF-8"
+    }
+  }
+}
