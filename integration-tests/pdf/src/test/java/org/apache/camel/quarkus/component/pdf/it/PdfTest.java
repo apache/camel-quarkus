@@ -25,6 +25,9 @@ import java.nio.file.Path;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import io.smallrye.certs.Format;
+import io.smallrye.certs.junit5.Certificate;
+import io.smallrye.certs.junit5.Certificates;
 import io.smallrye.common.os.OS;
 import org.apache.commons.io.FileUtils;
 import org.apache.pdfbox.Loader;
@@ -45,6 +48,9 @@ import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@Certificates(baseDir = "target/certs", certificates = {
+        @Certificate(name = "pdf", password = "secret", formats = { Format.PKCS12 }),
+})
 @QuarkusTest
 class PdfTest {
 
@@ -203,6 +209,30 @@ class PdfTest {
                 .then()
                 .statusCode(200)
                 .body(containsString("content to be included in the created pdf document"));
+    }
+
+    @Test
+    public void encryptDecryptPublicKey() {
+        final String content = "content to be encrypted for a certificate recipient";
+
+        byte[] bytes = RestAssured.given()
+                .contentType(ContentType.TEXT)
+                .body(content)
+                .post("/pdf/encrypt/publicKey")
+                .then()
+                .statusCode(200)
+                .extract()
+                .asByteArray();
+
+        Assertions.assertThrows(IOException.class, () -> Loader.loadPDF(bytes));
+
+        RestAssured.given()
+                .contentType(ContentType.BINARY)
+                .body(bytes)
+                .post("/pdf/decrypt/publicKey")
+                .then()
+                .statusCode(200)
+                .body(containsString(content));
     }
 
     @Test
