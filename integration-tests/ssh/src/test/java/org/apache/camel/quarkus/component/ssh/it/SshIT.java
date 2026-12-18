@@ -16,9 +16,27 @@
  */
 package org.apache.camel.quarkus.component.ssh.it;
 
+import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusIntegrationTest;
+import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
+import org.junit.jupiter.api.Test;
+
+import static org.hamcrest.Matchers.equalTo;
 
 @QuarkusIntegrationTest
+@QuarkusTestResource(value = UserHomeTestResource.class, restrictToAnnotatedClass = true)
 class SshIT extends SshTest {
 
+    // Native only: the default SSH config location must follow the runtime user.home, not the one of the image build
+    @Test
+    public void testHostConfigAlias() {
+        RestAssured.given()
+                .contentType(ContentType.TEXT)
+                .body("echo Hello Host Config")
+                .post("/ssh/hostConfigAlias")
+                .then()
+                .statusCode(200)
+                .body(equalTo("echo Hello Host Config"));
+    }
 }

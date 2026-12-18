@@ -20,6 +20,7 @@ import java.security.KeyFactory;
 import java.security.KeyPairGenerator;
 import java.security.Signature;
 import java.util.List;
+import java.util.stream.Stream;
 
 import javax.crypto.KeyAgreement;
 import javax.crypto.Mac;
@@ -91,6 +92,16 @@ class SshProcessor {
     void runtimeInitializedClasses(BuildProducer<RuntimeInitializedClassBuildItem> runtimeInitializedClass) {
         runtimeInitializedClass
                 .produce(new RuntimeInitializedClassBuildItem("org.apache.sshd.common.random.JceRandom$Cache"));
+        // Default SSH config, key and known_hosts locations resolved from user.home in static fields
+        Stream.of(
+                "org.apache.sshd.client.ClientBuilder",
+                "org.apache.sshd.client.config.hosts.DefaultConfigFileHostEntryResolver",
+                "org.apache.sshd.client.config.hosts.HostConfigEntry$LazyDefaultConfigFileHolder",
+                "org.apache.sshd.client.config.hosts.KnownHostEntry$LazyDefaultConfigFileHolder",
+                "org.apache.sshd.common.config.keys.PublicKeyEntry$LazyDefaultKeysFolderHolder",
+                "org.apache.sshd.common.util.io.PathUtils$LazyDefaultUserHomeFolderHolder")
+                .map(RuntimeInitializedClassBuildItem::new)
+                .forEach(runtimeInitializedClass::produce);
     }
 
 }
