@@ -26,7 +26,6 @@ import io.restassured.http.ContentType;
 import io.smallrye.certs.Format;
 import io.smallrye.certs.junit5.Certificate;
 import io.smallrye.certs.junit5.Certificates;
-import org.apache.camel.quarkus.component.solr.it.model.Item;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
 
@@ -41,14 +40,12 @@ class SolrTest {
 
     @Test
     void solrOperations() {
-        Item item = new Item();
-        item.setId(UUID.randomUUID().toString());
-        item.setCategories(new String[] { "foo", "bar" });
+        String id = UUID.randomUUID().toString();
 
         // Insert
         RestAssured.given()
-                .contentType(ContentType.JSON)
-                .body(item)
+                .queryParam("id", id)
+                .queryParam("category", "foo", "bar")
                 .post("/solr")
                 .then()
                 .statusCode(201);
@@ -57,19 +54,28 @@ class SolrTest {
         Awaitility.await().pollInterval(Duration.ofMillis(250)).atMost(Duration.ofMinutes(1)).untilAsserted(() -> {
             RestAssured.given()
                     .contentType(ContentType.TEXT)
-                    .body("id:" + item.getId())
+                    .body("id:" + id)
                     .get("/solr")
                     .then()
                     .statusCode(200)
-                    .body("[0].id", is(item.getId()),
+                    .body("[0].id", is(id),
                             "[0].cat[0]", is("foo"),
                             "[0].cat[1]", is("bar"));
         });
 
+        // Query beans
+        RestAssured.given()
+                .contentType(ContentType.TEXT)
+                .body("id:" + id)
+                .get("/solr/beans")
+                .then()
+                .statusCode(200)
+                .body(is(id + ":foo,bar"));
+
         // Delete
         RestAssured.given()
                 .contentType(ContentType.TEXT)
-                .body(item.getId())
+                .body(id)
                 .delete("/solr")
                 .then()
                 .statusCode(204);
@@ -78,7 +84,7 @@ class SolrTest {
         Awaitility.await().pollInterval(Duration.ofMillis(250)).atMost(Duration.ofMinutes(1)).untilAsserted(() -> {
             RestAssured.given()
                     .contentType(ContentType.TEXT)
-                    .body("id:" + item.getId())
+                    .body("id:" + id)
                     .get("/solr")
                     .then()
                     .statusCode(200)
