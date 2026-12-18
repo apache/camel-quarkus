@@ -21,7 +21,9 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledIfEnvironmentVariable;
 
+import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.matchesPattern;
 
 @QuarkusTest
@@ -62,5 +64,20 @@ class ServicenowTest {
                 .get("/servicenow/get")
                 .then()
                 .statusCode(404);
+    }
+
+    // Disabled against a real instance, as it requires manual setup there: an import set table named u_imp_incident
+    // with a description column and a transform map to the incident table. The asserted incident number also only
+    // matches the WireMock stubs.
+    @Test
+    @DisabledIfEnvironmentVariable(named = "SERVICENOW_INSTANCE", matches = ".+")
+    public void importSetRetrieveTargetRecord() {
+        RestAssured.given()
+                .contentType(ContentType.TEXT)
+                .body("Imported incident")
+                .post("/servicenow/import")
+                .then()
+                .statusCode(200)
+                .body(is("INC0011412"));
     }
 }

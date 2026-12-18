@@ -58,7 +58,6 @@ class ServicenowProcessor {
                 .filter(CamelSupport::isConcrete)
                 .filter(CamelSupport::isPublic)
                 .map(classInfo -> classInfo.name().toString())
-                .filter(className -> !className.startsWith("org.apache.camel.component.servicenow.model"))
                 .toArray(String[]::new);
 
         reflectiveClass.produce(ReflectiveClassBuildItem.builder(serviceNowDtos).fields().methods().build());
