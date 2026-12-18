@@ -37,7 +37,7 @@ jobs:
       branch-ref: ${{ steps.setup-dependabot-patches.outputs.branch-ref }}
       pr-number: ${{ steps.setup-dependabot-patches.outputs.pr-number }}
       pr-updated: ${{ steps.push-changes.outputs.updated }}
-    if: github.repository == 'apache/camel-quarkus' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.triggering_actor.login == 'dependabot[bot]'
+    if: github.repository == 'apache/camel-quarkus' && github.event.workflow_run.head_repository.full_name == 'apache/camel-quarkus' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.triggering_actor.login == 'dependabot[bot]'
     steps:
       - name: Download dependabot pull request changes
         id: download-pr-changes
@@ -74,6 +74,7 @@ jobs:
         if: steps.download-pr-changes.outputs.result == 'true'
         env:
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           PR_ZIP="${RUNNER_TEMP:?}/dependabot-pr.zip"
           PR_DIR="${RUNNER_TEMP:?}/dependabot-pr"
@@ -82,7 +83,8 @@ jobs:
             unzip -o "${PR_ZIP}" -d "${PR_DIR}"
 
             PR_HEAD_SHA=$(cat "${PR_DIR}/PR_HEAD_SHA")
-            if [[ ! "${PR_HEAD_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
+            if [[ "${PR_HEAD_SHA}" != "${HEAD_SHA}" ]]; then
+              echo "::error::PR_HEAD_SHA '${PR_HEAD_SHA}' does not match workflow_run head_sha '${HEAD_SHA}'"
               exit 1
             fi
 
@@ -109,7 +111,7 @@ jobs:
             fi
 
             echo "branch-ref=${HEAD_BRANCH}" >> $GITHUB_OUTPUT
-            echo "pr-head-sha=${PR_HEAD_SHA}" >> $GITHUB_OUTPUT
+            echo "pr-head-sha=${HEAD_SHA}" >> $GITHUB_OUTPUT
             echo "pr-number=${PR_NUMBER}" >> $GITHUB_OUTPUT
           fi
       - name: Checkout dependabot branch
