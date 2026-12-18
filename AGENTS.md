@@ -224,7 +224,7 @@ class KafkaIT extends KafkaTest {
 - **No `@Inject` in `@QuarkusIntegrationTest`**: Integration tests run the application as a separate process, so CDI injection does not work. Expose application state via JAX-RS endpoints (using `quarkus-resteasy`) and assert via RestAssured in tests. See `integration-test-groups/foundation/core/` for the pattern.
 - **Every `@QuarkusTest` needs an IT class**: Each `@QuarkusTest` class must have a corresponding `@QuarkusIntegrationTest` class that extends it, to ensure tests also run in native mode.
 - **Grouped test modules share one native application**: Modules under `integration-test-groups/` are compiled into a single grouped native binary per group. Properties in one module's `application.properties` affect ALL modules in the group. Avoid setting properties that alter global Camel behavior (e.g. `camel.main.duration-max-messages`).
-- **Don't let the test application register what the extension should**: JAX-RS resource methods must not return component or library types, because Quarkus registers resource method return types (including nested types) for reflection. IT code must not use `@RegisterForReflection` for them either. Both hide a missing registration in the extension, so the native test passes while user applications fail. Return `String` or `Response`, and serialize in the route instead (e.g. `.marshal().json()`).
+- **Don't let the test application register what the extension should**: Quarkus registers the return types and body parameter types of JAX-RS resource methods (including nested types) for reflection, and `@RegisterForReflection` in IT code does the same. If the component or library accesses such a type reflectively, this hides a missing registration in the extension: the native test passes while user applications fail. Keep those types out of resource method signatures and `@RegisterForReflection`. Create or read them inside the resource or route, and return JDK types (`String`, or a `Map`/`List` of simple values), a `JsonObject` built with `Json.createObjectBuilder()`, or JSON produced in the route (e.g. `.marshal().json()`). Types that nothing accesses reflectively, or that another Quarkus extension already registers, are fine to use.
 
 ## Troubleshooting Native Build Failures
 Native compilation with GraalVM requires explicit registration of classes, resources, and proxies. Register these in the deployment module's `*Processor.java` using `@BuildStep` methods. Common patterns:
@@ -236,6 +236,8 @@ Native compilation with GraalVM requires explicit registration of classes, resou
 | Resource bundles | `MissingResourceException` in native mode | `NativeImageResourceBundleBuildItem` | `extensions/fhir/deployment/.../FhirProcessor.java` |
 | Proxy classes | `ClassNotFoundException` for proxies | `NativeImageProxyDefinitionBuildItem` | `extensions/influxdb/deployment/.../InfluxdbProcessor.java` |
 | Service providers | `ServiceConfigurationError` in native mode | `ServiceProviderBuildItem` | `extensions/fop/deployment/.../FopProcessor.java` |
+
+If a native failure does not reproduce in the integration tests, build with `-Dquarkus.native.sources-only=true` and check `META-INF/native-image/reflect/reachability-metadata.json` in the generated `target/native-sources/*-runner.jar` for registrations that come from the test application itself.
 
 Use `CombinedIndexBuildItem` to discover classes at build time — see `extensions/servicenow/deployment/.../ServicenowProcessor.java`.
 
