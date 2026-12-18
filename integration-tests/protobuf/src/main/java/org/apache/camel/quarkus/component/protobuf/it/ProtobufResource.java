@@ -16,6 +16,9 @@
  */
 package org.apache.camel.quarkus.component.protobuf.it;
 
+import java.util.List;
+import java.util.Map;
+
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -27,6 +30,9 @@ import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.quarkus.component.protobuf.it.model.AddressBookProtos.Person;
+import org.apache.camel.quarkus.component.protobuf.it.model.AddressBookProtos.Person.Address;
+import org.apache.camel.quarkus.component.protobuf.it.model.AddressBookProtos.Person.PhoneNumber;
+import org.apache.camel.quarkus.component.protobuf.it.model.AddressBookProtos.Person.PhoneType;
 
 @Path("/protobuf")
 @ApplicationScoped
@@ -46,6 +52,18 @@ public class ProtobufResource {
         return producerTemplate.requestBody("direct:protobuf-marshal", person, byte[].class);
     }
 
+    @Path("/marshal-map")
+    @GET
+    @Produces(MediaType.APPLICATION_OCTET_STREAM)
+    public byte[] marshalMap(@QueryParam("id") int id, @QueryParam("name") String name) {
+        final Map<String, Object> person = Map.of(
+                "id", id,
+                "name", name,
+                "phone", List.of(Map.of("number", "555-1234", "type", "WORK")),
+                "address", Map.of("street", "Main Street", "street_number", 10));
+        return producerTemplate.requestBody("direct:protobuf-marshal", person, byte[].class);
+    }
+
     @Path("/unmarshal")
     @POST
     @Consumes(MediaType.APPLICATION_OCTET_STREAM)
@@ -62,6 +80,12 @@ public class ProtobufResource {
         final Person person = Person.newBuilder()
                 .setId(id)
                 .setName(name)
+                .addPhone(PhoneNumber.newBuilder()
+                        .setNumber("555-1234")
+                        .setType(PhoneType.WORK))
+                .setAddress(Address.newBuilder()
+                        .setStreet("Main Street")
+                        .setStreetNumber(10))
                 .build();
         return producerTemplate.requestBody("direct:protobuf-marshal-json", person, String.class);
     }
@@ -72,7 +96,8 @@ public class ProtobufResource {
     @Produces(MediaType.TEXT_PLAIN)
     public String unmarshalJson(String body) {
         final Person person = producerTemplate.requestBody("direct:protobuf-unmarshal-json", body, Person.class);
-        return person.getName() + " - " + person.getId();
+        return person.getName() + " - " + person.getId() + " - " + person.getPhone(0).getType() + " - "
+                + person.getAddress().getStreet();
     }
 
 }

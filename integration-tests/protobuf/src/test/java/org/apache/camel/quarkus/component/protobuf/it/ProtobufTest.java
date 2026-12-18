@@ -19,6 +19,9 @@ package org.apache.camel.quarkus.component.protobuf.it;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import org.apache.camel.quarkus.component.protobuf.it.model.AddressBookProtos.Person;
+import org.apache.camel.quarkus.component.protobuf.it.model.AddressBookProtos.Person.Address;
+import org.apache.camel.quarkus.component.protobuf.it.model.AddressBookProtos.Person.PhoneNumber;
+import org.apache.camel.quarkus.component.protobuf.it.model.AddressBookProtos.Person.PhoneType;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -54,6 +57,30 @@ class ProtobufTest {
     }
 
     @Test
+    void marshalMap() {
+
+        final byte[] actual = RestAssured.given()
+                .queryParam("name", name)
+                .queryParam("id", id)
+                .get("/protobuf/marshal-map")
+                .then()
+                .statusCode(200)
+                .extract()
+                .body()
+                .asByteArray();
+
+        final Person expected = person.toBuilder()
+                .addPhone(PhoneNumber.newBuilder()
+                        .setNumber("555-1234")
+                        .setType(PhoneType.WORK))
+                .setAddress(Address.newBuilder()
+                        .setStreet("Main Street")
+                        .setStreetNumber(10))
+                .build();
+        Assertions.assertArrayEquals(expected.toByteArray(), actual);
+    }
+
+    @Test
     void unmarshal() {
 
         RestAssured.given()
@@ -76,19 +103,27 @@ class ProtobufTest {
                 .then()
                 .statusCode(200)
                 .body("name", equalTo(name))
-                .body("id", equalTo(id));
+                .body("id", equalTo(id))
+                .body("phone[0].number", equalTo("555-1234"))
+                .body("phone[0].type", equalTo("WORK"))
+                .body("address.street", equalTo("Main Street"))
+                .body("address.streetNumber", equalTo(10));
 
     }
 
     @Test
     void unmarshalJson() {
 
+        final String personJson = "{\"name\": \"" + name + "\",\"id\": " + id
+                + ",\"phone\": [{\"number\": \"555-1234\",\"type\": \"WORK\"}]"
+                + ",\"address\": {\"street\": \"Main Street\",\"streetNumber\": 10}}";
+
         RestAssured.given()
-                .body(json)
+                .body(personJson)
                 .post("/protobuf/unmarshal-json")
                 .then()
                 .statusCode(200)
-                .body(is("Joe - 2345"));
+                .body(is("Joe - 2345 - WORK - Main Street"));
 
     }
 }

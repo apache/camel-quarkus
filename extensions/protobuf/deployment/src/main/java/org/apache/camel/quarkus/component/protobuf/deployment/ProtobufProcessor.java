@@ -18,6 +18,7 @@ package org.apache.camel.quarkus.component.protobuf.deployment;
 
 import com.google.protobuf.GeneratedMessage;
 import com.google.protobuf.GeneratedMessageV3;
+import com.google.protobuf.ProtocolMessageEnum;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
@@ -34,8 +35,11 @@ class ProtobufProcessor {
     private static final String FEATURE = "camel-protobuf";
     private static final DotName[] MESSAGE_CLASS_DOT_NAMES = new DotName[] {
             DotName.createSimple(GeneratedMessageV3.class.getName()),
-            DotName.createSimple(GeneratedMessage.class.getName())
+            DotName.createSimple(GeneratedMessage.class.getName()),
+            DotName.createSimple(GeneratedMessageV3.Builder.class.getName()),
+            DotName.createSimple(GeneratedMessage.Builder.class.getName())
     };
+    private static final DotName PROTOCOL_MESSAGE_ENUM = DotName.createSimple(ProtocolMessageEnum.class.getName());
 
     @BuildStep
     FeatureBuildItem feature() {
@@ -54,6 +58,12 @@ class ProtobufProcessor {
                             .build())
                     .forEach(reflectiveClasses::produce);
         }
+
+        index.getAllKnownImplementations(PROTOCOL_MESSAGE_ENUM)
+                .stream()
+                .map(classInfo -> ReflectiveClassBuildItem.builder(classInfo.name().toString()).methods()
+                        .build())
+                .forEach(reflectiveClasses::produce);
     }
 
     @BuildStep
