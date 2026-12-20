@@ -16,20 +16,48 @@
  */
 package org.apache.camel.quarkus.jolokia;
 
+import java.io.IOException;
+
 import org.jolokia.jvmagent.JolokiaServer;
+import org.jolokia.jvmagent.JolokiaServerConfig;
+import org.jolokia.server.core.config.ConfigKey;
 
 public class CamelQuarkusJolokiaServer {
-    private final JolokiaServer server;
+    private final JolokiaServerConfig config;
+    private JolokiaServer server;
 
-    CamelQuarkusJolokiaServer(JolokiaServer server) {
-        this.server = server;
+    CamelQuarkusJolokiaServer(JolokiaServerConfig config) {
+        this.config = config;
     }
 
     public synchronized void start() {
-        this.server.start();
+        if (server == null) {
+            JolokiaServer created;
+            try {
+                created = createServer();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            created.start();
+            server = created;
+        } else {
+            server.start();
+        }
     }
 
     public synchronized void stop() {
-        this.server.stop();
+        if (server != null) {
+            JolokiaServer stopped = server;
+            server = null;
+            stopped.stop();
+        }
+    }
+
+    private JolokiaServer createServer() throws IOException {
+        if (config.getJolokiaConfig().containsKey(ConfigKey.LOGHANDLER_CLASS)) {
+            return new JolokiaRecorder.CamelQuarkusJolokiaAgent(config);
+        } else {
+            return new JolokiaRecorder.CamelQuarkusJolokiaAgent(config, new CamelQuarkusJolokiaLogHandler());
+        }
     }
 }

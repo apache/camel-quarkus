@@ -18,16 +18,16 @@ package org.apache.camel.quarkus.jolokia.deployment;
 
 import io.quarkus.builder.item.SimpleBuildItem;
 import io.quarkus.runtime.RuntimeValue;
-import org.jolokia.jvmagent.JolokiaServer;
+import org.apache.camel.quarkus.jolokia.CamelQuarkusJolokiaServer;
 
 final class JolokiaServerBuildItem extends SimpleBuildItem {
-    private final RuntimeValue<JolokiaServer> server;
+    private final RuntimeValue<CamelQuarkusJolokiaServer> server;
 
-    JolokiaServerBuildItem(RuntimeValue<JolokiaServer> server) {
+    JolokiaServerBuildItem(RuntimeValue<CamelQuarkusJolokiaServer> server) {
         this.server = server;
     }
 
-    RuntimeValue<JolokiaServer> getRuntimeValue() {
+    RuntimeValue<CamelQuarkusJolokiaServer> getRuntimeValue() {
         return server;
     }
 }
