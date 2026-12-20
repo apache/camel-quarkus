@@ -16,8 +16,8 @@
  */
 package org.apache.camel.quarkus.component.jolokia.it;
 
+import java.net.ConnectException;
 import java.net.SocketException;
-import java.net.SocketTimeoutException;
 import java.time.Duration;
 import java.util.Map;
 
@@ -45,7 +45,7 @@ class JolokiaDisableAutoStartTest {
                         .setParam("http.socket.timeout", 1000));
 
         RestAssured.port = 8778;
-        assertThrows(SocketTimeoutException.class, () -> {
+        assertThrows(ConnectException.class, () -> {
             RestAssured.get("/jolokia/")
                     .then()
                     .statusCode(204);

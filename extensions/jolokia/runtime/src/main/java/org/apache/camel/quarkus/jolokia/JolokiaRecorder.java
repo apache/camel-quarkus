@@ -148,33 +148,19 @@ public class JolokiaRecorder {
         return new RuntimeValue<>(new JolokiaServerConfig(combinedOptions));
     }
 
-    public RuntimeValue<JolokiaServer> createJolokiaServer(RuntimeValue<JolokiaServerConfig> serverConfig) {
-        try {
-            CamelQuarkusJolokiaAgent agent;
-            if (serverConfig.getValue().getJolokiaConfig().containsKey(ConfigKey.LOGHANDLER_CLASS)) {
-                agent = new CamelQuarkusJolokiaAgent(serverConfig.getValue());
-            } else {
-                agent = new CamelQuarkusJolokiaAgent(serverConfig.getValue(), new CamelQuarkusJolokiaLogHandler());
-            }
-
-            return new RuntimeValue<>(agent);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+    public RuntimeValue<CamelQuarkusJolokiaServer> createJolokiaServer(RuntimeValue<JolokiaServerConfig> serverConfig) {
+        return new RuntimeValue<>(new CamelQuarkusJolokiaServer(serverConfig.getValue()));
     }
 
-    public void startJolokiaServer(RuntimeValue<JolokiaServer> jolokiaServer) {
+    public void startJolokiaServer(RuntimeValue<CamelQuarkusJolokiaServer> jolokiaServer) {
         if (runtimeConfig.getValue().server().autoStart()) {
             jolokiaServer.getValue().start();
         }
     }
 
-    public void registerJolokiaServerShutdownHook(RuntimeValue<JolokiaServer> jolokiaServer, ShutdownContext shutdownContext) {
+    public void registerJolokiaServerShutdownHook(RuntimeValue<CamelQuarkusJolokiaServer> jolokiaServer,
+            ShutdownContext shutdownContext) {
         shutdownContext.addShutdownTask(() -> jolokiaServer.getValue().stop());
-    }
-
-    public RuntimeValue<CamelQuarkusJolokiaServer> createJolokiaServerBean(RuntimeValue<JolokiaServer> jolokiaServer) {
-        return new RuntimeValue<>(new CamelQuarkusJolokiaServer(jolokiaServer.getValue()));
     }
 
     /**

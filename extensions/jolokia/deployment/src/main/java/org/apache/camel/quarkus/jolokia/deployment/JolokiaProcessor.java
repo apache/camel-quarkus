@@ -113,7 +113,7 @@ public class JolokiaProcessor {
         SyntheticBeanBuildItem.ExtendedBeanConfigurator beanConfigurator = SyntheticBeanBuildItem
                 .configure(CamelQuarkusJolokiaServer.class)
                 .scope(ApplicationScoped.class)
-                .runtimeValue(recorder.createJolokiaServerBean(jolokiaServer.getRuntimeValue()))
+                .runtimeValue(jolokiaServer.getRuntimeValue())
                 .setRuntimeInit();
 
         if (launchMode.getLaunchMode().equals(LaunchMode.DEVELOPMENT)) {
