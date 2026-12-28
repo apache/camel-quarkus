@@ -11,6 +11,13 @@ Checks and repositories can also be CDI beans (e.g. annotated with `@Application
 
 Refer to the https://quarkus.io/guides/health-guide[Quarkus health guide] for further information.
 
+When the application starts, the location of the health service is logged, including the actual HTTP port in use (even when a dynamic port is configured). For example:
+
+[source,text]
+----
+Health service enabled on port 8080 with path /q/health
+----
+
 === Provided health checks
 
 Some checks are automatically registered for your application.

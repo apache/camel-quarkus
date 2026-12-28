@@ -24,11 +24,16 @@ import java.util.function.Predicate;
 
 import io.quarkus.arc.deployment.UnremovableBeanBuildItem;
 import io.quarkus.deployment.annotations.BuildStep;
+import io.quarkus.deployment.annotations.Consume;
 import io.quarkus.deployment.annotations.ExecutionTime;
 import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
+import io.quarkus.deployment.builditem.LaunchModeBuildItem;
 import io.quarkus.smallrye.health.deployment.SmallRyeHealthBuildTimeConfig;
+import io.quarkus.vertx.http.deployment.NonApplicationRootPathBuildItem;
+import io.quarkus.vertx.http.deployment.spi.HttpServerStartedBuildItem;
+import io.quarkus.vertx.http.runtime.management.ManagementInterfaceBuildTimeConfig;
 import org.apache.camel.health.HealthCheck;
 import org.apache.camel.health.HealthCheckRegistry;
 import org.apache.camel.health.HealthCheckRepository;
@@ -37,6 +42,7 @@ import org.apache.camel.impl.health.HealthCheckRegistryRepository;
 import org.apache.camel.impl.health.RoutesHealthCheckRepository;
 import org.apache.camel.quarkus.component.microprofile.health.runtime.CamelMicroProfileHealthConfig;
 import org.apache.camel.quarkus.component.microprofile.health.runtime.CamelMicroProfileHealthRecorder;
+import org.apache.camel.quarkus.component.microprofile.health.runtime.CamelMicroProfileHealthServiceRecorder;
 import org.apache.camel.quarkus.core.deployment.spi.CamelBeanBuildItem;
 import org.apache.camel.quarkus.core.deployment.spi.CamelContextCustomizerBuildItem;
 import org.apache.camel.quarkus.core.deployment.spi.CamelServiceDestination;
@@ -98,6 +104,22 @@ class MicroProfileHealthProcessor {
     UnremovableBeanBuildItem unremovableHealthCheckBeans() {
         // Health checks provided as CDI beans are only looked up by type from the Camel registry
         return UnremovableBeanBuildItem.beanTypes(HealthCheck.class, HealthCheckRepository.class);
+    }
+
+    @BuildStep(onlyIf = HealthEnabled.class)
+    @Record(ExecutionTime.RUNTIME_INIT)
+    @Consume(HttpServerStartedBuildItem.class)
+    void logHealthServiceLocation(
+            CamelMicroProfileHealthServiceRecorder recorder,
+            SmallRyeHealthBuildTimeConfig healthConfig,
+            NonApplicationRootPathBuildItem nonApplicationRootPath,
+            ManagementInterfaceBuildTimeConfig managementConfig,
+            LaunchModeBuildItem launchMode) {
+        boolean managementEnabled = managementConfig.enabled() && healthConfig.managementEnabled();
+        String path = managementEnabled
+                ? nonApplicationRootPath.resolveManagementPath(healthConfig.rootPath(), managementConfig, launchMode, false)
+                : nonApplicationRootPath.resolvePath(healthConfig.rootPath());
+        recorder.logHealthServiceLocation(path, managementEnabled);
     }
 
     @BuildStep(onlyIf = HealthEnabled.class)
