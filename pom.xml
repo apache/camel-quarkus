@@ -131,7 +131,7 @@
         <jodatime.version>${jodatime2-version}</jodatime.version><!-- Mess in transitive dependencies of Splunk -->
         <javassist.version>${javassist-version}</javassist.version><!-- debezium -->
         <jetty.version>${jetty-version}</jetty.version>
-        <jgroups.version>${jgroups-version}</jgroups.version>
+        <jgroups.version>5.5.9.Final</jgroups.version><!-- Newer than jgroups-version in Camel; go back to ${jgroups-version} once Camel has 5.5.9.Final or newer -->
         <jira-rest-client.version>${jira-rest-client-api-version}</jira-rest-client.version>
         <jnr-constants.version>0.9.11</jnr-constants.version><!-- Mess in web3j transitive deps -->
         <jnr-ffi.version>2.2.13</jnr-ffi.version><!-- Mess in web3j transitive deps -->
