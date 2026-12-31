@@ -1,11 +1,107 @@
 = Kubernetes
 :page-aliases: kubernetes.adoc
 
-This guide describes different ways to configure and deploy a Camel Quarkus application on kubernetes. It also describes some specific use cases for Knative and Service Binding.
+This guide describes how to build container images and deploy JVM or native Camel Quarkus applications on Kubernetes, OpenShift and Knative.
+It also covers Service Binding and common configuration pitfalls when running in a cluster.
+
+== Container images
+
+Before deploying to a cluster, your application must be packaged as a container image.
+Quarkus provides several container-image extensions documented in the https://quarkus.io/guides/container-image[Quarkus Container Images guide]:
+
+- `quarkus-container-image-jib` (builds layered images without requiring a local Docker daemon when pushing to a registry; without pushing, a local Docker daemon is required by default)
+- `quarkus-container-image-docker`
+- `quarkus-container-image-podman`
+- `quarkus-container-image-openshift`
+- `quarkus-container-image-buildpack`
+
+To build a container image for a JVM application, add one of these extensions to your project and run:
+
+[source,shell]
+----
+./mvnw package -Dquarkus.container-image.build=true
+----
+
+To build a container image for a native executable instead:
+
+[source,shell]
+----
+./mvnw package -Dnative -Dquarkus.container-image.build=true
+----
+
+Add `-Dquarkus.native.container-build=true` if GraalVM is not installed locally, or when building a Linux container image on macOS or Windows even with a local GraalVM installation.
+See xref:user-guide/native-mode.adoc[Native mode] and the https://quarkus.io/guides/building-native-image[Quarkus Native executable guide] for more details on native builds.
+
+Add `-Dquarkus.container-image.push=true` to push the built image to your configured container registry.
 
 == Kubernetes
-Quarkus supports generating resources for vanilla Kubernetes, OpenShift and Knative. Furthermore, Quarkus can deploy the application to a target Kubernetes cluster by applying the generated manifests to the target cluster's API Server.
-More information in the https://quarkus.io/guides/deploying-to-kubernetes[`Quarkus Kubernetes guide`].
+
+Quarkus supports generating resources for vanilla Kubernetes, OpenShift and Knative.
+Furthermore, Quarkus can deploy the application to a target Kubernetes cluster by applying the generated manifests to the target cluster's API Server.
+More information is available in the https://quarkus.io/guides/deploying-to-kubernetes[Quarkus Kubernetes guide].
+
+To generate manifests and deploy to Kubernetes, add `quarkus-kubernetes` along with a container-image extension such as `quarkus-container-image-jib`:
+
+[source,xml]
+----
+<dependency>
+    <groupId>io.quarkus</groupId>
+    <artifactId>quarkus-kubernetes</artifactId>
+</dependency>
+<dependency>
+    <groupId>io.quarkus</groupId>
+    <artifactId>quarkus-container-image-jib</artifactId>
+</dependency>
+----
+
+Packaging the project writes `kubernetes.yml` and `kubernetes.json` to `target/kubernetes/`.
+
+To build the container image and deploy the application to the cluster configured in `.kube/config` (the same cluster and credentials used by `kubectl`):
+
+[source,shell]
+----
+# JVM mode
+./mvnw clean package -Dquarkus.kubernetes.deploy=true
+
+# Native mode (add -Dquarkus.native.container-build=true without local GraalVM, or on macOS/Windows)
+./mvnw clean package -Dnative -Dquarkus.kubernetes.deploy=true
+----
+
+When `quarkus.kubernetes.deploy=true` is set, Quarkus implicitly triggers the container image build before applying the generated manifests.
+When deploying to a remote cluster, the image is also pushed implicitly, so your container registry and credentials must be configured (see the https://quarkus.io/guides/container-image[Quarkus Container Images guide]).
+
+TIP: See xref:user-guide/observability.adoc[Observability] for configuring health endpoints and the https://quarkus.io/guides/deploying-to-kubernetes#add-readiness-and-liveness-probes[Quarkus readiness and liveness probes] section for probe configuration.
+
+== OpenShift
+
+To build and deploy to OpenShift, add the `quarkus-openshift` extension to your project:
+
+[source,xml]
+----
+<dependency>
+    <groupId>io.quarkus</groupId>
+    <artifactId>quarkus-openshift</artifactId>
+</dependency>
+----
+
+By default, `quarkus-openshift` uses a Source-to-Image (S2I) binary build and generates OpenShift resources such as `ImageStream`, `BuildConfig`, `Deployment` and `Service` manifests.
+Non-S2I strategies are also supported, either via OpenShift's in-cluster Docker build strategy (`quarkus.openshift.build-strategy=docker`) or by building externally with container-image extensions such as `quarkus-container-image-docker` or `quarkus-container-image-jib`.
+See the https://quarkus.io/guides/deploying-to-openshift[Quarkus OpenShift guide] for full details.
+
+Log in to your cluster with `oc login` and select the target project with `oc project <project-name>`, then build and deploy:
+
+[source,shell]
+----
+# JVM mode
+./mvnw clean package -Dquarkus.openshift.deploy=true
+
+# Native mode (add -Dquarkus.native.container-build=true without local GraalVM, or on macOS/Windows)
+./mvnw clean package -Dnative -Dquarkus.openshift.build-strategy=docker -Dquarkus.openshift.deploy=true
+----
+
+See the https://quarkus.io/guides/deploying-to-openshift-native-howto[OpenShift native deployment guide] for native build options on OpenShift, including configuring `quarkus.openshift.build-strategy=docker` in `application.properties`.
+
+To expose the deployed service via an OpenShift `Route`, pass `-Dquarkus.openshift.route.expose=true` (or set `quarkus.openshift.route.expose=true` in `application.properties`).
 
 == Knative
 The Camel Quarkus extensions whose consumers support Knative deployment are:
@@ -26,3 +122,44 @@ Quarkus also supports the https://quarkus.io/guides/deploying-to-kubernetes#serv
 The following Camel Quarkus extensions can be used with Service Binding:
 
 - xref:reference/extensions/kafka.adoc[`camel-quarkus-kafka`]
+
+== Common pitfalls
+
+=== Configuration property collisions with Kubernetes service environment variables
+
+By default, Kubernetes injects environment variables into every pod for each active `Service` in the same namespace (see https://kubernetes.io/docs/concepts/services-networking/service/#environment-variables[Kubernetes Service environment variables]).
+For example, if a `Service` named `sftp` exists in the namespace, Kubernetes injects variables such as `SFTP_PORT=tcp://10.0.0.11:22`.
+
+Quarkus follows MicroProfile Config and SmallRye Config resolution rules:
+
+- Environment variables (ordinal `300`) take precedence over `application.properties` (ordinal `250`). See https://quarkus.io/guides/config-reference#configuration-sources[Quarkus Config Sources].
+- Property names are matched against environment variables by replacing non-alphanumeric characters (other than `_`) with `_` and converting to uppercase. See https://quarkus.io/guides/config-reference#environment-variables[Quarkus Environment variables].
+
+If your `application.properties` defines a generic property such as:
+
+[source,properties]
+----
+sftp.port = 2222
+----
+
+The injected `SFTP_PORT` environment variable overrides `sftp.port` to `tcp://10.0.0.11:22`, which is not a valid port value for a Camel `sftp` endpoint.
+The same collision can affect any property whose mapped name matches an injected service variable (for example, `<SERVICE>_SERVICE_HOST`, `<SERVICE>_SERVICE_PORT` or `<SERVICE>_PORT`).
+
+To avoid this collision:
+
+- Use a more specific property name that will not collide with Kubernetes service variables, for example `app.sftp.port = 2222` (which maps to `APP_SFTP_PORT`), and reference it in your route URI as `{{app.sftp.port}}`.
+- Disable automatic service link injection by setting `enableServiceLinks: false` on the pod spec and relying on Kubernetes DNS for service discovery.
+  When using `quarkus-kubernetes` or `quarkus-openshift`, you can merge this field via a partial resource fragment in `src/main/kubernetes/kubernetes.yml` (or `src/main/kubernetes/openshift.yml`), as described in https://quarkus.io/guides/deploying-to-kubernetes#using-existing-resources[Using existing resources]:
++
+[source,yaml]
+----
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app # <1>
+spec:
+  template:
+    spec:
+      enableServiceLinks: false
+----
+<1> Must match your generated resource name (resolved from `quarkus.kubernetes.name` or `quarkus.openshift.name`, falling back to `quarkus.application.name`, then the Maven `artifactId`).
