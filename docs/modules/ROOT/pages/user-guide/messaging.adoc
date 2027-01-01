@@ -44,6 +44,9 @@ Camel Quarkus provides support for various messaging platforms, brokers and prot
 |Google PubSub
 |xref:reference/extensions/google-pubsub.adoc[`camel-quarkus-google-pubsub`]
 
+|IBM MQ
+|xref:reference/extensions/jms.adoc[`camel-quarkus-jms`] in conjunction with the IBM MQ Jakarta client `com.ibm.mq:com.ibm.mq.jakarta.client`. There is no Quarkus extension for this client, so you produce the `ConnectionFactory` bean yourself, as the {link-camel-quarkus-source}/integration-tests/jms-ibmmq-client/src/main/java/org/apache/camel/quarkus/component/jms/ibmmq/it/IBMMQConnectionFactory.java[`IBMMQConnectionFactory`] of the integration tests does.
+
 |Ignite
 |xref:reference/extensions/ignite.adoc[`camel-quarkus-ignite`] (JVM mode only)
 
@@ -62,3 +65,56 @@ Camel Quarkus provides support for various messaging platforms, brokers and prot
 |===
 
 NOTE: For JMS brokers not listed in the table above, use `camel-quarkus-jms`, `camel-quarkus-sjms` or `camel-quarkus-sjms2`. Then add your preferred JMS client libraries to the project dependencies. Not all third party client libraries are guaranteed to work out of the box in native mode.
+
+== More than one broker
+
+The default `jms` component looks up the `jakarta.jms.ConnectionFactory` beans when neither `connectionFactory` nor `transactionManager` is configured, and uses it only if it finds exactly one.
+If the application has more than one `ConnectionFactory` bean, for example a second one with `@Named`, the `jms` component does not pick any of them.
+
+To connect to a second broker, produce a second `JmsComponent` bean with its own `ConnectionFactory`.
+Camel looks up components by the URI scheme in its registry, so a `@Named("jms2")` bean is used by the `jms2:` endpoints.
+See xref:user-guide/configuration.adoc#_producing_a_named_component_instance[Producing a `@Named` component instance] for more about this approach.
+
+[source,java]
+----
+import com.ibm.mq.jakarta.jms.MQConnectionFactory;
+import com.ibm.msg.client.jakarta.wmq.WMQConstants;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Produces;
+import jakarta.inject.Named;
+import jakarta.inject.Singleton;
+import jakarta.jms.JMSException;
+import org.apache.camel.component.jms.JmsComponent;
+
+@ApplicationScoped
+public class JmsBrokers {
+
+    @Produces
+    @Singleton
+    @Named("jms2") // <1>
+    JmsComponent jms2() throws JMSException {
+        MQConnectionFactory connectionFactory = new MQConnectionFactory(); // <2>
+        connectionFactory.setHostName("ibmmq.example.com");
+        connectionFactory.setPort(1414);
+        connectionFactory.setChannel("DEV.APP.SVRCONN");
+        connectionFactory.setQueueManager("QM1");
+        connectionFactory.setTransportType(WMQConstants.WMQ_CM_CLIENT);
+
+        JmsComponent component = new JmsComponent();
+        component.setConnectionFactory(connectionFactory);
+        return component;
+    }
+}
+----
+<1> The name of the component in endpoint URIs, such as `jms2:queue:orders`.
+<2> The `ConnectionFactory` of the second broker is created inside the producer method and is not a CDI bean. The default `jms` component still finds exactly one `ConnectionFactory` bean, the one of the first broker, and uses it.
+
+The routes then use both brokers:
+
+[source,java]
+----
+from("jms:queue:orders")
+    .to("jms2:queue:orders");
+----
+
+If both `ConnectionFactory` instances must be CDI beans, the `jms` component does not pick one. Then configure the `connectionFactory` option of each endpoint with a reference to the bean, such as `jms:queue:orders?connectionFactory=#broker1`.
