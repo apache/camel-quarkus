@@ -19,6 +19,7 @@ package org.apache.camel.quarkus.core;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Objects;
+import java.util.concurrent.locks.Lock;
 
 import org.apache.camel.CatalogCamelContext;
 import org.apache.camel.Component;
@@ -55,6 +56,7 @@ public class FastCamelContext extends DefaultCamelContext implements CatalogCame
     private final String version;
     private final ModelToXMLDumper xmlModelDumper;
     private final ModelToYAMLDumper yamlModelDumper;
+    private volatile boolean stopped;
 
     public FastCamelContext(String version, ModelToXMLDumper xmlModelDumper, ModelToYAMLDumper yamlModelDumper) {
         super(false);
@@ -69,6 +71,46 @@ public class FastCamelContext extends DefaultCamelContext implements CatalogCame
         super.build();
         // we are fast build so the time should be reset to 0
         resetBuildTime();
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @throws UnsupportedOperationException if this context has already been stopped
+     */
+    @Override
+    public void init() {
+        Lock lock = getInternalLock();
+        lock.lock();
+        try {
+            ensureNotStopped();
+            super.init();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @throws UnsupportedOperationException if this context has already been stopped
+     */
+    @Override
+    public void start() {
+        ensureNotStopped();
+        super.start();
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        stopped = true;
+        super.doStop();
+    }
+
+    private void ensureNotStopped() {
+        if (stopped) {
+            throw new UnsupportedOperationException("Restarting a stopped CamelContext is not supported");
+        }
     }
 
     @Override
